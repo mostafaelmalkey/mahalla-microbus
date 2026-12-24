@@ -29,8 +29,8 @@ const C = {
 
 /* ---------- حفظ التقدم ---------- */
 
-type Save = { best: number; wallet: number; peak: number; upgrades: Upgrades; muted: boolean; pending: number; shifts: number; condition: number };
-const emptySave: Save = { best: 0, wallet: 0, peak: 0, upgrades: { engine: 0, brakes: 0, capacity: 0, horn: 0, door: 0 }, muted: false, pending: 0, shifts: 0, condition: 100 };
+type Save = { best: number; wallet: number; peak: number; upgrades: Upgrades; muted: boolean; vibe: boolean; vol: number; pending: number; shifts: number; condition: number };
+const emptySave: Save = { best: 0, wallet: 0, peak: 0, upgrades: { engine: 0, brakes: 0, capacity: 0, horn: 0, door: 0 }, muted: false, vibe: true, vol: 1, pending: 0, shifts: 0, condition: 100 };
 
 function normalizeSave(parsed: Save): Save {
     return {
@@ -39,6 +39,8 @@ function normalizeSave(parsed: Save): Save {
             peak: Math.max(Number(parsed.peak) || 0, Number(parsed.wallet) || 0),
             upgrades: { ...emptySave.upgrades, ...(parsed.upgrades || {}) },
             muted: parsed.muted === true,
+        vibe: parsed.vibe !== false,
+        vol: [1, 0.6, 0.3].includes(Number(parsed.vol)) ? Number(parsed.vol) : 1,
             pending: Number(parsed.pending) || 0,
             shifts: Number(parsed.shifts) || 0,
         condition: parsed.condition === undefined ? 100 : Math.max(0, Math.min(100, Number(parsed.condition) || 0)),
@@ -80,6 +82,8 @@ function loadSave(): Save {
             shifts: Math.max(main.shifts, bak.shifts),
             pending: Math.max(main.pending, bak.pending),
             muted: main.muted,
+            vibe: main.vibe,
+            vol: main.vol,
             condition: main.condition,
             upgrades: {
                 engine: Math.max(main.upgrades.engine, bak.upgrades.engine),
@@ -206,7 +210,7 @@ function initAudio() {
     try {
         void ctx.resume();
         const master = ctx.createGain();
-        master.gain.value = save.muted === true ? 0 : 0.42;
+        master.gain.value = save.muted === true ? 0 : 0.42 * (save.vol || 1);
         const comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -18;
         comp.knee.value = 14;
@@ -432,6 +436,16 @@ function sayPool(pool: string, kind: 'manadi' | 'rider' | 'driver' = 'manadi', g
     const start = Math.max(now + 0.03 + Math.random() * 0.12, gate, voiceFloor);
     poolUntil[pool] = start + dur + gap;
     voiceFloor = start + 0.4;
+    // نوطّي الموتور والشارع شوية عشان الصوت يتسمع
+    if (!muted && !paused) {
+        try {
+            const t0 = kit.ctx.currentTime + Math.max(0, start - now) + 0.02;
+            kit.master.gain.setTargetAtTime(baseGain() * 0.68, t0, 0.06);
+            kit.master.gain.setTargetAtTime(baseGain(), t0 + Math.min(0.5, dur * 0.6), 0.12);
+        } catch {
+            /* مفيش صوت */
+        }
+    }
     say(key, kind, start - now);
 }
 
@@ -507,6 +521,13 @@ const sfx = {
         setTimeout(() => tone(523, 0.34, 'sine', 0.12), 520);
     },
     brake: () => tone(1150, 0.3, 'sawtooth', 0.035, 620),
+    tip: () => {
+        tone(988, 0.1, 'triangle', 0.12);
+        setTimeout(() => tone(1319, 0.16, 'triangle', 0.12), 95);
+    },
+    pauseOpen: () => tone(520, 0.09, 'sine', 0.09, 380),
+    pauseClose: () => tone(380, 0.1, 'sine', 0.09, 560),
+    click: () => tone(700, 0.06, 'square', 0.05, 820),
     murmur: () => noiseSweep(0.22, 400, 240, 0.05),
     farHorn: () => {
         tone(300, 0.18, 'square', 0.018);
@@ -536,11 +557,15 @@ const sfx = {
     },
 };
 
+function baseGain(): number {
+    return 0.42 * (save.vol || 1);
+}
+
 function setMuted(muted: boolean) {
     if (!kit) return;
     kit.muted = muted;
     try {
-        kit.master.gain.setTargetAtTime(muted ? 0 : 0.42, kit.ctx.currentTime, 0.05);
+        kit.master.gain.setTargetAtTime(muted ? 0 : baseGain(), kit.ctx.currentTime, 0.05);
         if (muted) void kit.ctx.suspend();
         else void kit.ctx.resume();
     } catch {
@@ -807,6 +832,19 @@ function drawBusBody(ctx: CanvasRenderingContext2D, g: Game, x: number, y: numbe
     ctx.fillRect(x + w * 0.04, top + h * 0.31, w * 0.94, h * 0.035);
     ctx.fillStyle = '#1f8071';
     ctx.fillRect(x + w * 0.04, top + h * 0.355, w * 0.94, h * 0.085);
+    // ستيكر الأجرة على جسم العربية
+    ctx.fillStyle = '#fdfbf7';
+    rr(ctx, x + w * 0.58, top + h * 0.40, w * 0.20, h * 0.17, h * 0.03);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(31,128,113,0.85)';
+    ctx.lineWidth = Math.max(0.8, h * 0.014);
+    ctx.stroke();
+    ctx.fillStyle = '#1f8071';
+    ctx.font = '800 ' + (h * 0.115).toFixed(1) + 'px Tahoma, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('6.5', x + w * 0.68, top + h * 0.487);
+    ctx.textBaseline = 'alphabetic';
     // فانوس أمامي وشبكة
     ctx.fillStyle = '#ffe9a8';
     rr(ctx, x + w * 0.035, top + h * 0.40, w * 0.055, h * 0.075, h * 0.025);
@@ -1465,6 +1503,7 @@ let phase: Game['phase'] = 'menu';
 let lastCrash = 0;
 const warnedAt = new Set<number>();
 function buzz(pattern: number | number[]) {
+    if (save.vibe === false) return;
     try {
         const nav = navigator as Navigator & { vibrate?: (p: number | number[]) => boolean };
         if (typeof nav.vibrate === 'function') nav.vibrate(pattern);
@@ -1475,8 +1514,13 @@ function buzz(pattern: number | number[]) {
 const spoken = new Set<number>();
 let muted = save.muted === true;
 
+function egp(n: number): string {
+    const v = Math.round((Number(n) || 0) * 10) / 10;
+    return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
+
 function bestLabel(): string {
-    return save.best > 0 ? 'أعلى نتيجة: ' + save.best + ' جنيه' : '';
+    return save.best > 0 ? 'أعلى نتيجة: ' + egp(save.best) + ' جنيه' : '';
 }
 
 function renderPad() {
@@ -1518,6 +1562,7 @@ const goBtn = document.getElementById('go') as HTMLButtonElement;
 }
 
 function toggleMute() {
+    if (muted) sfx.click();
     muted = !muted;
     save.muted = muted;
     writeSave(save);
@@ -1619,7 +1664,7 @@ function renderHud() {
     hud.className = 'hud';
     hud.innerHTML =
         '<div class="hrow">' +
-        '<div class="chip' + (punch ? ' punch' : '') + '"><i>أجرة الشيفت</i><b>' + game.fares + '</b></div>' +
+        '<div class="chip' + (punch ? ' punch' : '') + '"><i>أجرة الشيفت</i><b>' + egp(game.fares) + '</b></div>' +
         '<div class="chip"><i>الركاب</i><b>' + game.riders.length + '/' + capacityOf(game) + '</b></div>' +
         '<div class="chip' + (game.left < 15 ? ' warn' : '') + (game.lastLap ? ' lastlap' : '') + '"><i>الوقت</i><b>' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + '</b></div>' +
         '</div>' +
@@ -1667,7 +1712,7 @@ function renderStrip() {
     const rest = line.stops.length - 3;
     const dmg = Math.round(game.damage);
     strip.innerHTML = shown.join('') + (rest > 0 ? '<span class="stop more">و ' + rest + ' كمان</span>' : '') +
-        '<span class="stop dmgchip' + (dmg >= 65 ? ' crit' : '') + '">' + (dmg >= 85 ? 'هتسيبك · ' : '') + 'سمكرة ' + repairCost(game) + ' جنيه' + '</span>' +
+        '<span class="stop dmgchip' + (dmg >= 65 ? ' crit' : '') + '">' + (dmg >= 85 ? 'هتسيبك · ' : '') + 'سمكرة ' + egp(repairCost(game)) + ' جنيه' + '</span>' +
         '<span class="stop repchip">سمعة ' + (game.reputation >= 0 ? '+' : '') + game.reputation + '</span>';
     const now = strip.querySelector('.now') as HTMLElement | null;
     if (now) strip.scrollLeft = now.offsetLeft - strip.clientWidth / 2 + now.clientWidth / 2;
@@ -1735,7 +1780,7 @@ function cardDate(): string {
 
 function shareText(): string {
     const r = result(game);
-    return rating(game).title + ' — ' + r.total + ' جنيه في شيفت واحد على خط ' + lineOf(game).short + '. العب: ' + CARD_URL;
+    return rating(game).title + ' — ' + egp(r.total) + ' جنيه في شيفت واحد على خط ' + lineOf(game).short + '. العب: ' + CARD_URL;
 }
 
 const busImg = (() => {
@@ -1837,7 +1882,7 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
     y += px(38);
     x.fillStyle = '#8ba0a8';
     x.font = font(700, 23);
-    x.fillText('أجرة ' + r.fares + ' + بقشيش ' + r.tips + ' + مهمة ' + r.goalBonus + ' + سمعة ' + r.repMoney + ' − غرامات ' + r.fines + ' − سمكرة ' + r.repairs, W / 2, y);
+    x.fillText('أجرة ' + egp(r.fares) + ' + بقشيش ' + egp(r.tips) + ' + مهمة ' + egp(r.goalBonus) + ' + سمعة ' + egp(r.repMoney) + ' − غرامات ' + egp(r.fines) + ' − سمكرة ' + egp(r.repairs), W / 2, y);
 
     y += px(60);
     x.fillStyle = '#f8f1e4';
@@ -1855,7 +1900,7 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
     const rows: [string, string][] = [
         ['خبطات', pCrash(r.crashes)],
         ['وقفات فاتت', pStop(r.missed)],
-        ['بقشيش', r.tips + ' جنيه'],
+        ['بقشيش', egp(r.tips) + ' جنيه'],
         ['أطول سلسلة', '×' + r.streak],
     ];
     y += px(54);
@@ -1931,7 +1976,7 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
     if (save.best > 0) {
         x.fillStyle = '#f8f1e4';
         x.font = font(800, 30);
-        x.fillText('أعلى نتيجة عندي: ' + save.best + ' جنيه · تكسبني؟', W / 2, y);
+        x.fillText('أعلى نتيجة عندي: ' + egp(save.best) + ' جنيه · تكسبني؟', W / 2, y);
         y += px(40);
     }
 
@@ -2018,19 +2063,19 @@ function bestMoment(r: ReturnType<typeof result>): string {
 
 function biggestLoss(r: ReturnType<typeof result>): { loss: string; next: string } {
     if (r.crashes >= 3) {
-        return { loss: 'أكبر خسارة: ' + pCrash(r.crashes) + ' وسمكرة ' + r.repairs + ' جنيه', next: 'خلي مسافة ورا التوك توك واستخدم الكلاكس قبل ما تعدي' };
+        return { loss: 'أكبر خسارة: ' + pCrash(r.crashes) + ' وسمكرة ' + egp(r.repairs) + ' جنيه', next: 'خلي مسافة ورا التوك توك واستخدم الكلاكس قبل ما تعدي' };
     }
     if (r.missed >= 3) {
         return { loss: 'أكبر خسارة: ' + pMissed(r.missed), next: 'اهدي قبل الوقف واقف في نص الشارع' };
     }
     if (r.repairs >= 20 && r.repairs >= r.missed * 5) {
-        return { loss: 'أكبر خسارة: سمكرة ' + r.repairs + ' جنيه', next: 'جرّب من غير خبطة، العربية بتاكل فلوس' };
+        return { loss: 'أكبر خسارة: سمكرة ' + egp(r.repairs) + ' جنيه', next: 'جرّب من غير خبطة، العربية بتاكل فلوس' };
     }
     if (r.missed > 0) {
         return { loss: 'أكبر خسارة: ' + pMissed(r.missed), next: 'خد بالك من الوقف الجاي ووقّف قبله بشوية' };
     }
     if (r.tips < 6) {
-        return { loss: 'أكبر خسارة: بقشيش قليل (' + r.tips + ' جنيه)', next: 'اهدي قبل الوقف عشان يدوك بقشيش' };
+        return { loss: 'أكبر خسارة: بقشيش قليل (' + egp(r.tips) + ' جنيه)', next: 'اهدي قبل الوقف عشان يدوك بقشيش' };
     }
     return { loss: 'مفيش خسارة كبيرة', next: 'جرّب خط أبعد أو مهمة أصعب' };
 }
@@ -2044,8 +2089,8 @@ function renderVeil() {
             return (
                 '<button class="route' + (locked ? ' locked' : '') + '" type="button" data-line="' + i + '"' + (locked ? ' disabled' : '') + '>' +
                 '<span class="badge" style="--c:' + (LINE_COLOR[i] || '#2f9c8a') + '">' + (AR_NUM[i] || i + 1) + '</span>' +
-                '<span class="rb"><b>' + l.name + '</b><i>' + (locked ? 'محتاج ' + (l.unlock - held) + ' جنيه كمان' : l.note) + '</i>' +
-                '<em class="econ">' + (locked ? 'لما توصل ' + l.unlock + ' جنيه، الخط بيفضل مفتوح على طول' : l.econ) + '</em></span>' +
+                '<span class="rb"><b>' + l.name + '</b><i>' + (locked ? 'محتاج ' + egp(l.unlock - held) + ' جنيه كمان' : l.note) + '</i>' +
+                '<em class="econ">' + (locked ? 'لما توصل ' + egp(l.unlock) + ' جنيه، الخط بيفضل مفتوح على طول' : l.econ) + '</em></span>' +
                 '<span class="chev">' + (locked ? '🔒' : '←') + '</span></button>'
             );
         }).join('');
@@ -2057,11 +2102,11 @@ function renderVeil() {
             '<p class="tag">لمّ الركاب من الموقف، وقّف في وقفهم، وخد الأجرة والبقشيش. الشيفت 5 دقايق.</p></div>' +
             '</div>' +
             '<div class="stats">' +
-            '<div class="st"><i>أفضل شيفت</i><b class="gold">' + save.best + ' جنيه</b></div>' +
-            '<div class="st"><i>الفلوس اللي في جيبك</i><b>' + save.wallet + ' جنيه</b></div>' +
+            '<div class="st"><i>أفضل شيفت</i><b class="gold">' + egp(save.best) + ' جنيه</b></div>' +
+            '<div class="st"><i>الفلوس اللي في جيبك</i><b>' + egp(save.wallet) + ' جنيه</b></div>' +
             '<div class="st"><i>حالة العربية</i><b class="' + (save.condition < 60 ? 'red' : '') + '">' + Math.round(save.condition) + '%</b></div>' +
             '</div>' +
-            (interruptedShift > 0 ? '<p class="fine">الشيفت اللي فات اتقطع قبل ما يخلص، والـ' + interruptedShift + ' جنيه اللي كانوا فيه ضاعوا. الفلوس بتتحسب لما الشيفت يخلص بس.</p>' : '') +
+            (interruptedShift > 0 ? '<p class="fine">الشيفت اللي فات اتقطع قبل ما يخلص، والـ' + egp(interruptedShift) + ' جنيه اللي كانوا فيه ضاعوا. الفلوس بتتحسب لما الشيفت يخلص بس.</p>' : '') +
             '<p class="label">اختار خطك</p>' +
             '<div class="routes">' + routes + '</div>' +
             '<div class="controls">' +
@@ -2113,16 +2158,16 @@ function renderVeil() {
             return '<button class="up' + (can ? '' : ' off') + '" type="button" data-up="' + k + '"' + (can ? '' : ' disabled') + '>' +
                 '<b>' + UPGRADE_LABEL[k] + '</b><span class="lvl">' + dots + '</span>' +
                 '<span class="eff">' + (level >= max ? 'وصل لآخره' : upgradeEffect(k, level)) + '</span>' +
-                '<em>' + (level >= max ? 'مكتمل' : cost + ' جنيه') + '</em></button>';
+                '<em>' + (level >= max ? 'مكتمل' : egp(cost) + ' جنيه') + '</em></button>';
         }).join('');
         veil.innerHTML =
             '<div class="sheet">' +
             '<p class="kick">الشيفت #' + Math.max(1, save.shifts) + ' · ' + lineOf(game).name + '</p>' +
             '<h1 class="t">' + rate.title + '</h1>' +
             '<div class="purse"><b>' + r.total + '</b><i>نتيجة الشيفت</i></div>' +
-            '<p class="fine">الشيفت: +' + (r.fares + r.tips + r.goalBonus + r.repMoney) + ' · غرامات: -' + r.fines + ' · صيانة: -' + r.repairs + ' · في جيبك: ' + save.wallet + ' جنيه</p>' +
+            '<p class="fine">الشيفت: +' + egp(r.fares + r.tips + r.goalBonus + r.repMoney) + ' · غرامات: -' + egp(r.fines) + ' · صيانة: -' + egp(r.repairs) + ' · في جيبك: ' + egp(save.wallet) + ' جنيه</p>' +
             '<div class="bd">' +
-            '<div><i>أجرة</i><b class="pos">' + r.fares + '</b></div>' +
+            '<div><i>أجرة</i><b class="pos">' + egp(r.fares) + '</b></div>' +
             '<div><i>بقشيش</i><b class="pos">' + r.tips + '</b></div>' +
             '<div><i>غرامات وتعويضات</i><b class="' + (r.fines > 0 ? 'neg' : '') + '">' + (r.fines > 0 ? '-' : '') + r.fines + '</b></div>' +
             '<div><i>سمكرة وحفر</i><b class="' + (r.repairs > 0 ? 'neg' : '') + '">' + (r.repairs > 0 ? '-' : '') + r.repairs + '</b></div>' +
@@ -2138,20 +2183,20 @@ function renderVeil() {
             '<div><i>خبطات</i><b class="' + (r.crashes > 0 ? 'neg' : '') + '">' + pCrash(r.crashes) + '</b></div>' +
             '</div>' +
             '<div class="fixbox">' +
-            '<p class="label">العربية مخبوطة ' + Math.round(game.damage) + '% · السمكرة ' + r.repairs + ' جنيه</p>' +
+            '<p class="label">العربية مخبوطة ' + Math.round(game.damage) + '% · السمكرة ' + egp(r.repairs) + ' جنيه</p>' +
             (r.repairs > 0
                 ? repairDeferred
-                    ? '<p class="fine">أجّلت الصيانة وخدت ' + r.repairs + ' جنيه في جيبك. الشيفت الجاي هتبدأ والسمكرة ' + Math.round(game.damage) + '% والعربية أضعف.</p>'
-                    : '<button id="defer" class="cta ghost" type="button">أجّل الصيانة وخد ' + r.repairs + ' جنيه</button><p class="fine">لو أجّلت، الـ' + r.repairs + ' جنيه هتفضل في جيبك، بس العربية هتفضل مخبوطة وهتجري أبطأ في الشيفت الجاي.</p>'
+                    ? '<p class="fine">أجّلت الصيانة وخدت ' + egp(r.repairs) + ' جنيه في جيبك. الشيفت الجاي هتبدأ والسمكرة ' + Math.round(game.damage) + '% والعربية أضعف.</p>'
+                    : '<button id="defer" class="cta ghost" type="button">أجّل الصيانة وخد ' + egp(r.repairs) + ' جنيه</button><p class="fine">لو أجّلت، الـ' + egp(r.repairs) + ' جنيه هتفضل في جيبك، بس العربية هتفضل مخبوطة وهتجري أبطأ في الشيفت الجاي.</p>'
                 : '<p class="fine">العربية سليمة، مفيش صيانة.</p>') +
             '</div>' +
-            '<p class="label">طوّر العربية · في جيبك ' + save.wallet + ' جنيه</p>' +
+            '<p class="label">طوّر العربية · في جيبك ' + egp(save.wallet) + ' جنيه</p>' +
             '<div class="shop">' + shop + '</div>' +
             '<p class="fine">كل جنيه في الترقية مش في الصيانة. الزرار الرمادي معناه إن معاكش فلوس كفاية.</p>' +
             '<p class="fine">' + biggestLoss(r).loss + ' · المرة الجاية: ' + biggestLoss(r).next + '</p>' +
             '<div class="stickybar"><button id="share" class="cta ghost" type="button">شارك النتيجة</button><button id="again" class="cta" type="button">شيفت تاني</button></div>' +
             '<div id="cardbox" class="cardbox"></div>' +
-            '<p class="fine">أعلى نتيجة: ' + save.best + ' جنيه. التقدم محفوظ على الجهاز. · ' + VERSION + '</p>' +
+            '<p class="fine">أعلى نتيجة: ' + egp(save.best) + ' جنيه. التقدم محفوظ على الجهاز. · ' + VERSION + '</p>' +
             '</div>';
         for (const b of Array.from(veil.querySelectorAll('.up'))) {
             b.addEventListener('click', () => {
@@ -2205,9 +2250,15 @@ async function doShare() {
         '<p class="fine">' + txt + '</p>';
     box.classList.add('show');
 
+    const openNow = LINES.filter((l) => l.unlock > 0 && heldMoney() >= l.unlock).length;
+    if (openNow > unlockedSeen) {
+        unlockedSeen = openNow;
+        sfx.unlock();
+    }
     const copyBtn = document.getElementById('copyshare') as HTMLButtonElement | null;
     if (copyBtn) {
         copyBtn.addEventListener('click', () => {
+            sfx.click();
             const done = () => {
                 copyBtn.textContent = 'اتنسخ ✓';
             };
@@ -2233,6 +2284,9 @@ async function doShare() {
         });
     }
     const sqBtn = document.getElementById('sqshare') as HTMLButtonElement | null;
+    if (sqBtn) sqBtn.addEventListener('click', () => sfx.click());
+    const dlBtn = document.getElementById('dlshare') as HTMLAnchorElement | null;
+    if (dlBtn) dlBtn.addEventListener('click', () => sfx.click());
     if (sqBtn) {
         sqBtn.addEventListener('click', () => {
             void (async () => {
@@ -2267,20 +2321,68 @@ function clearHeld() {
 }
 
 let paused = false;
+let unlockedSeen = LINES.filter((l) => l.unlock > 0 && heldMoney() >= l.unlock).length;
+let lastBrakeSfx = 0;
+let lastThud = 0;
 const pauseBtn = document.getElementById('pauseBtn') as HTMLButtonElement | null;
 const pauseBox = document.getElementById('pausebox') as HTMLDivElement | null;
 const pauseGo = document.getElementById('pausego') as HTMLButtonElement | null;
 const pauseExit = document.getElementById('pauseexit') as HTMLButtonElement | null;
+function duckAll(on: boolean) {
+    if (!kit) return;
+    try {
+        kit.master.gain.setTargetAtTime(on || muted ? 0 : baseGain(), kit.ctx.currentTime, 0.05);
+    } catch {
+        /* مفيش صوت */
+    }
+}
+
 function openPause() {
     if (!pauseBox) return;
     paused = true;
+    duckAll(true);
+    sfx.pauseOpen();
     pauseBox.classList.add('show');
 }
 function closePause() {
     if (!pauseBox) return;
     paused = false;
+    duckAll(false);
+    sfx.pauseClose();
     pauseBox.classList.remove('show');
 }
+const vibeBtn = document.getElementById('vibeBtn') as HTMLButtonElement | null;
+const volBtn = document.getElementById('volBtn') as HTMLButtonElement | null;
+function renderTogs() {
+    if (vibeBtn) {
+        vibeBtn.textContent = 'الاهتزاز: ' + (save.vibe === false ? 'مقفول' : 'شغّال');
+        vibeBtn.setAttribute('aria-pressed', save.vibe === false ? 'false' : 'true');
+    }
+    if (volBtn) {
+        const label = save.vol === 0.3 ? 'واطي' : save.vol === 0.6 ? 'متوسط' : 'عالي';
+        volBtn.textContent = 'الصوت: ' + label;
+        volBtn.setAttribute('aria-pressed', save.vol === 1 ? 'true' : 'false');
+    }
+}
+if (vibeBtn) {
+    vibeBtn.addEventListener('click', () => {
+        save.vibe = save.vibe === false;
+        writeSave(save);
+        renderTogs();
+        if (save.vibe !== false) buzz(40);
+        sfx.click();
+    });
+}
+if (volBtn) {
+    volBtn.addEventListener('click', () => {
+        save.vol = save.vol === 1 ? 0.6 : save.vol === 0.6 ? 0.3 : 1;
+        writeSave(save);
+        renderTogs();
+        if (!muted) duckAll(false);
+        sfx.click();
+    });
+}
+renderTogs();
 if (pauseBtn) pauseBtn.addEventListener('click', openPause);
 if (pauseGo) pauseGo.addEventListener('click', closePause);
 if (pauseExit) {
@@ -2348,6 +2450,7 @@ function tick(now: number) {
     const crashesBefore = game.crashes;
     const damageBefore = game.damage;
     const servedBefore = game.stops;
+    const tipsBefore = result(game).tips;
     const doorBefore = game.doorHold;
     const streakBefore = game.streak;
     step(game, dt, input);
@@ -2371,7 +2474,8 @@ function tick(now: number) {
         sayPool('stopCall', 'manadi', 0.5);
         if (Math.random() < 0.7) sayPool('board', 'rider', 1.8);
     }
-    if (game.damage > damageBefore && game.crashes === crashesBefore) {
+    if (game.damage > damageBefore && game.crashes === crashesBefore && now - lastThud > 420) {
+        lastThud = now;
         sfx.thud();
         buzz(35);
     }
@@ -2389,11 +2493,13 @@ function tick(now: number) {
     }
     if (game.stops > servedBefore && game.money > 0) {
         sfx.coin();
+        if (result(game).tips > tipsBefore) sfx.tip();
         save.pending = Math.max(0, result(game).total);
         writeSave(save);
         if (Math.random() < 0.55) sayPool('getOff', 'rider', 0.7);
     }
-    if (game.hardBrake > 2.4) {
+    if (game.hardBrake > 2.4 && now - lastBrakeSfx > 500) {
+        lastBrakeSfx = now;
         sfx.brake();
         if (Math.random() < 0.45) sayPool('complain', 'rider', 1.4);
     }

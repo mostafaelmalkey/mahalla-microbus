@@ -2,7 +2,7 @@
 // ركاب بيركبوا واحد واحد، باب بيتفتح، عربيات بتقطع الطريق، شيفت بيعدّي من الصبح للمغرب، وأبجريد.
 
 export type Stop = { name: string; short: string };
-export type Line = { name: string; short: string; stops: Stop[]; note: string; unlock: number; fareBase: number; fareHop: number; gap: number; queueMin: number; queueMax: number; density: number; econ: string };
+export type Line = { name: string; short: string; stops: Stop[]; note: string; unlock: number; fareBase: number; fareHop: number; flat?: number; gap: number; queueMin: number; queueMax: number; density: number; econ: string };
 
 export const LINES: Line[] = [
     {
@@ -18,8 +18,8 @@ export const LINES: Line[] = [
         ],
         note: 'الشون ← البحر ← القوتلي ← رضا حافظ ← أبو راضي ← المشحمة',
         unlock: 0,
-        fareBase: 5, fareHop: 2, gap: 700, queueMin: 1, queueMax: 3, density: 1,
-        econ: 'أجرة 5–13 · وقف قريب · ركاب 1–3',
+        fareBase: 6.5, fareHop: 0, flat: 6.5, gap: 700, queueMin: 1, queueMax: 3, density: 1,
+        econ: 'أجرة 6.5 ثابتة · وقف قريب · ركاب 1–3',
     },
     {
         name: 'خط الميناء البري',
@@ -214,8 +214,10 @@ function freshQueue(line: number, at: number, n: number): number[] {
 }
 
 export function fareFor(line: number, from: number, dest: number, n: number): number {
-    const hops = ((dest - from + n) % n) || 1;
     const L = LINES[line] || LINES[0];
+    // خط السرفيس الداخلي أجرة واحدة ثابتة مهما بعد المشوار
+    if (L.flat !== undefined) return L.flat;
+    const hops = ((dest - from + n) % n) || 1;
     return L.fareBase + L.fareHop * (hops - 1);
 }
 

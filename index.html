@@ -63,6 +63,7 @@
     }
     .snd:active { background: rgba(255,255,255,0.14); }
     .snd.off { opacity: 0.45; }
+    #mute { position: fixed; top: 12px; left: 60px; z-index: 40; width: 40px; height: 40px; }
     /* ---------- الكانفس ---------- */
     .stage {
         flex: 0 0 auto; position: relative; border-radius: 18px; overflow: hidden; background: #dbe9ef;
@@ -188,6 +189,12 @@
     }
     .klaxon:active { background: rgba(255,255,255,0.18); }
     .klaxon small { display: block; font-size: 10px; font-weight: 600; opacity: 0.7; margin-top: 1px; }
+    .togs { display: flex; gap: 8px; margin: 10px 0 4px; }
+    .tog {
+        flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.22);
+        background: rgba(255,255,255,0.08); color: var(--cream); font: 700 13px var(--font); cursor: pointer;
+    }
+    .tog[aria-pressed="false"] { opacity: 0.6; }
     .klaxon.lane {
         grid-area: lane; background: rgba(242,181,60,0.16); border-color: rgba(242,181,60,0.45);
         color: var(--gold2); font-weight: 800;
@@ -457,6 +464,10 @@
             <li><b>آخر دقيقة</b>: الأجرة بتبقى ونص.</li>
             <li><b>الصيانة</b>: السمكرة بتتخصم من النتيجة، وكل ما العربية تخرب أكتر السمكرة بتغلى.</li>
         </ul>
+        <div class="togs">
+            <button id="vibeBtn" class="tog" type="button" aria-pressed="true">الاهتزاز: شغّال</button>
+            <button id="volBtn" class="tog" type="button" aria-pressed="false">الصوت: عالي</button>
+        </div>
         <button id="pausego" class="cta" type="button">كمّل الشيفت</button>
         <button id="pauseexit" class="cta ghost" type="button">خروج الشيفت</button>
         <p class="fine">لو خرجت، الشيفت بيقفل وتشوف نتيجتك. · <span id="ver">mb-v14</span></p>
@@ -513,13 +524,14 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       ],
       note: "\u0627\u0644\u0634\u0648\u0646 \u2190 \u0627\u0644\u0628\u062D\u0631 \u2190 \u0627\u0644\u0642\u0648\u062A\u0644\u064A \u2190 \u0631\u0636\u0627 \u062D\u0627\u0641\u0638 \u2190 \u0623\u0628\u0648 \u0631\u0627\u0636\u064A \u2190 \u0627\u0644\u0645\u0634\u062D\u0645\u0629",
       unlock: 0,
-      fareBase: 5,
-      fareHop: 2,
+      fareBase: 6.5,
+      fareHop: 0,
+      flat: 6.5,
       gap: 700,
       queueMin: 1,
       queueMax: 3,
       density: 1,
-      econ: "\u0623\u062C\u0631\u0629 5\u201313 \xB7 \u0648\u0642\u0641 \u0642\u0631\u064A\u0628 \xB7 \u0631\u0643\u0627\u0628 1\u20133"
+      econ: "\u0623\u062C\u0631\u0629 6.5 \u062B\u0627\u0628\u062A\u0629 \xB7 \u0648\u0642\u0641 \u0642\u0631\u064A\u0628 \xB7 \u0631\u0643\u0627\u0628 1\u20133"
     },
     {
       name: "\u062E\u0637 \u0627\u0644\u0645\u064A\u0646\u0627\u0621 \u0627\u0644\u0628\u0631\u064A",
@@ -629,8 +641,9 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     return queue;
   }
   function fareFor(line, from, dest, n) {
-    const hops = (dest - from + n) % n || 1;
     const L = LINES[line] || LINES[0];
+    if (L.flat !== void 0) return L.flat;
+    const hops = (dest - from + n) % n || 1;
     return L.fareBase + L.fareHop * (hops - 1);
   }
   function gapOf(g) {
@@ -1281,7 +1294,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     road: "#5b5551",
     skin: ["#c98f68", "#a9683f", "#e3b892", "#8a5a3b"]
   };
-  var emptySave = { best: 0, wallet: 0, peak: 0, upgrades: { engine: 0, brakes: 0, capacity: 0, horn: 0, door: 0 }, muted: false, pending: 0, shifts: 0, condition: 100 };
+  var emptySave = { best: 0, wallet: 0, peak: 0, upgrades: { engine: 0, brakes: 0, capacity: 0, horn: 0, door: 0 }, muted: false, vibe: true, vol: 1, pending: 0, shifts: 0, condition: 100 };
   function normalizeSave(parsed) {
     return {
       best: Number(parsed.best) || 0,
@@ -1289,6 +1302,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       peak: Math.max(Number(parsed.peak) || 0, Number(parsed.wallet) || 0),
       upgrades: { ...emptySave.upgrades, ...parsed.upgrades || {} },
       muted: parsed.muted === true,
+      vibe: parsed.vibe !== false,
+      vol: [1, 0.6, 0.3].includes(Number(parsed.vol)) ? Number(parsed.vol) : 1,
       pending: Number(parsed.pending) || 0,
       shifts: Number(parsed.shifts) || 0,
       condition: parsed.condition === void 0 ? 100 : Math.max(0, Math.min(100, Number(parsed.condition) || 0))
@@ -1325,6 +1340,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         shifts: Math.max(main.shifts, bak.shifts),
         pending: Math.max(main.pending, bak.pending),
         muted: main.muted,
+        vibe: main.vibe,
+        vol: main.vol,
         condition: main.condition,
         upgrades: {
           engine: Math.max(main.upgrades.engine, bak.upgrades.engine),
@@ -1436,7 +1453,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     try {
       void ctx2.resume();
       const master = ctx2.createGain();
-      master.gain.value = save.muted === true ? 0 : 0.42;
+      master.gain.value = save.muted === true ? 0 : 0.42 * (save.vol || 1);
       const comp = ctx2.createDynamicsCompressor();
       comp.threshold.value = -18;
       comp.knee.value = 14;
@@ -1642,6 +1659,14 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const start = Math.max(now + 0.03 + Math.random() * 0.12, gate, voiceFloor);
     poolUntil[pool] = start + dur + gap;
     voiceFloor = start + 0.4;
+    if (!muted && !paused) {
+      try {
+        const t0 = kit.ctx.currentTime + Math.max(0, start - now) + 0.02;
+        kit.master.gain.setTargetAtTime(baseGain() * 0.68, t0, 0.06);
+        kit.master.gain.setTargetAtTime(baseGain(), t0 + Math.min(0.5, dur * 0.6), 0.12);
+      } catch {
+      }
+    }
     say(key, kind, start - now);
   }
   function tone(freq, dur, type, vol, slideTo) {
@@ -1712,6 +1737,13 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       setTimeout(() => tone(523, 0.34, "sine", 0.12), 520);
     },
     brake: () => tone(1150, 0.3, "sawtooth", 0.035, 620),
+    tip: () => {
+      tone(988, 0.1, "triangle", 0.12);
+      setTimeout(() => tone(1319, 0.16, "triangle", 0.12), 95);
+    },
+    pauseOpen: () => tone(520, 0.09, "sine", 0.09, 380),
+    pauseClose: () => tone(380, 0.1, "sine", 0.09, 560),
+    click: () => tone(700, 0.06, "square", 0.05, 820),
     murmur: () => noiseSweep(0.22, 400, 240, 0.05),
     farHorn: () => {
       tone(300, 0.18, "square", 0.018);
@@ -1740,11 +1772,14 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       tone(90, 0.22, "sawtooth", 0.1, 45);
     }
   };
+  function baseGain() {
+    return 0.42 * (save.vol || 1);
+  }
   function setMuted(muted2) {
     if (!kit) return;
     kit.muted = muted2;
     try {
-      kit.master.gain.setTargetAtTime(muted2 ? 0 : 0.42, kit.ctx.currentTime, 0.05);
+      kit.master.gain.setTargetAtTime(muted2 ? 0 : baseGain(), kit.ctx.currentTime, 0.05);
       if (muted2) void kit.ctx.suspend();
       else void kit.ctx.resume();
     } catch {
@@ -1991,6 +2026,18 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     ctx2.fillRect(x + w * 0.04, top + h * 0.31, w * 0.94, h * 0.035);
     ctx2.fillStyle = "#1f8071";
     ctx2.fillRect(x + w * 0.04, top + h * 0.355, w * 0.94, h * 0.085);
+    ctx2.fillStyle = "#fdfbf7";
+    rr(ctx2, x + w * 0.58, top + h * 0.4, w * 0.2, h * 0.17, h * 0.03);
+    ctx2.fill();
+    ctx2.strokeStyle = "rgba(31,128,113,0.85)";
+    ctx2.lineWidth = Math.max(0.8, h * 0.014);
+    ctx2.stroke();
+    ctx2.fillStyle = "#1f8071";
+    ctx2.font = "800 " + (h * 0.115).toFixed(1) + "px Tahoma, Arial, sans-serif";
+    ctx2.textAlign = "center";
+    ctx2.textBaseline = "middle";
+    ctx2.fillText("6.5", x + w * 0.68, top + h * 0.487);
+    ctx2.textBaseline = "alphabetic";
     ctx2.fillStyle = "#ffe9a8";
     rr(ctx2, x + w * 0.035, top + h * 0.4, w * 0.055, h * 0.075, h * 0.025);
     ctx2.fill();
@@ -2532,6 +2579,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   var lastCrash = 0;
   var warnedAt = /* @__PURE__ */ new Set();
   function buzz(pattern) {
+    if (save.vibe === false) return;
     try {
       const nav = navigator;
       if (typeof nav.vibrate === "function") nav.vibrate(pattern);
@@ -2540,6 +2588,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   }
   var spoken = /* @__PURE__ */ new Set();
   var muted = save.muted === true;
+  function egp(n) {
+    const v = Math.round((Number(n) || 0) * 10) / 10;
+    return Number.isInteger(v) ? String(v) : v.toFixed(1);
+  }
   function renderPad() {
     if (phase === "road") {
       pad.className = "pad";
@@ -2579,6 +2631,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
   }
   function toggleMute() {
+    if (muted) sfx.click();
     muted = !muted;
     save.muted = muted;
     writeSave(save);
@@ -2669,7 +2722,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const punch = game.fares > hudFares && hudFares >= 0;
     hudFares = game.fares;
     hud.className = "hud";
-    hud.innerHTML = '<div class="hrow"><div class="chip' + (punch ? " punch" : "") + '"><i>\u0623\u062C\u0631\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i><b>' + game.fares + '</b></div><div class="chip"><i>\u0627\u0644\u0631\u0643\u0627\u0628</i><b>' + game.riders.length + "/" + capacityOf(game) + '</b></div><div class="chip' + (game.left < 15 ? " warn" : "") + (game.lastLap ? " lastlap" : "") + '"><i>\u0627\u0644\u0648\u0642\u062A</i><b>' + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + '</b></div></div><div class="hrow2"><span>\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A: <b>' + stopName + "</b></span>" + (wants > 0 ? '<span class="wants">' + wants + " \u0646\u0627\u0632\u0644</span>" : "") + (hasty > 0 ? '<span class="streak">\u0645\u0633\u062A\u0639\u062C\u0644 ' + hasty + "</span>" : "") + (elder > 0 ? '<span class="wants">\u0643\u0628\u064A\u0631 ' + elder + "</span>" : "") + (game.streak >= 2 ? '<span class="streak">\u0633\u0644\u0633\u0644\u0629 \xD7' + game.streak + "</span>" : "") + '<span class="lanetag">' + (game.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" : "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649") + "</span></div>" + (coach ? '<div class="coach">' + coach + "</div>" : '<div class="hrow2 goal' + (goalInfo(game).done ? " done" : "") + '"><span>\u0627\u0644\u0645\u0647\u0645\u0629: <b>' + goalInfo(game).text + '</b></span><span class="lanetag">' + goalInfo(game).progress + "</span></div>");
+    hud.innerHTML = '<div class="hrow"><div class="chip' + (punch ? " punch" : "") + '"><i>\u0623\u062C\u0631\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i><b>' + egp(game.fares) + '</b></div><div class="chip"><i>\u0627\u0644\u0631\u0643\u0627\u0628</i><b>' + game.riders.length + "/" + capacityOf(game) + '</b></div><div class="chip' + (game.left < 15 ? " warn" : "") + (game.lastLap ? " lastlap" : "") + '"><i>\u0627\u0644\u0648\u0642\u062A</i><b>' + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + '</b></div></div><div class="hrow2"><span>\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A: <b>' + stopName + "</b></span>" + (wants > 0 ? '<span class="wants">' + wants + " \u0646\u0627\u0632\u0644</span>" : "") + (hasty > 0 ? '<span class="streak">\u0645\u0633\u062A\u0639\u062C\u0644 ' + hasty + "</span>" : "") + (elder > 0 ? '<span class="wants">\u0643\u0628\u064A\u0631 ' + elder + "</span>" : "") + (game.streak >= 2 ? '<span class="streak">\u0633\u0644\u0633\u0644\u0629 \xD7' + game.streak + "</span>" : "") + '<span class="lanetag">' + (game.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" : "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649") + "</span></div>" + (coach ? '<div class="coach">' + coach + "</div>" : '<div class="hrow2 goal' + (goalInfo(game).done ? " done" : "") + '"><span>\u0627\u0644\u0645\u0647\u0645\u0629: <b>' + goalInfo(game).text + '</b></span><span class="lanetag">' + goalInfo(game).progress + "</span></div>");
   }
   var laneKey = -1;
   function renderLane() {
@@ -2702,7 +2755,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
     const rest = line.stops.length - 3;
     const dmg = Math.round(game.damage);
-    strip.innerHTML = shown.join("") + (rest > 0 ? '<span class="stop more">\u0648 ' + rest + " \u0643\u0645\u0627\u0646</span>" : "") + '<span class="stop dmgchip' + (dmg >= 65 ? " crit" : "") + '">' + (dmg >= 85 ? "\u0647\u062A\u0633\u064A\u0628\u0643 \xB7 " : "") + "\u0633\u0645\u0643\u0631\u0629 " + repairCost(game) + ' \u062C\u0646\u064A\u0647</span><span class="stop repchip">\u0633\u0645\u0639\u0629 ' + (game.reputation >= 0 ? "+" : "") + game.reputation + "</span>";
+    strip.innerHTML = shown.join("") + (rest > 0 ? '<span class="stop more">\u0648 ' + rest + " \u0643\u0645\u0627\u0646</span>" : "") + '<span class="stop dmgchip' + (dmg >= 65 ? " crit" : "") + '">' + (dmg >= 85 ? "\u0647\u062A\u0633\u064A\u0628\u0643 \xB7 " : "") + "\u0633\u0645\u0643\u0631\u0629 " + egp(repairCost(game)) + ' \u062C\u0646\u064A\u0647</span><span class="stop repchip">\u0633\u0645\u0639\u0629 ' + (game.reputation >= 0 ? "+" : "") + game.reputation + "</span>";
     const now = strip.querySelector(".now");
     if (now) strip.scrollLeft = now.offsetLeft - strip.clientWidth / 2 + now.clientWidth / 2;
   }
@@ -2758,7 +2811,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   }
   function shareText() {
     const r = result(game);
-    return rating(game).title + " \u2014 " + r.total + " \u062C\u0646\u064A\u0647 \u0641\u064A \u0634\u064A\u0641\u062A \u0648\u0627\u062D\u062F \u0639\u0644\u0649 \u062E\u0637 " + lineOf(game).short + ". \u0627\u0644\u0639\u0628: " + CARD_URL;
+    return rating(game).title + " \u2014 " + egp(r.total) + " \u062C\u0646\u064A\u0647 \u0641\u064A \u0634\u064A\u0641\u062A \u0648\u0627\u062D\u062F \u0639\u0644\u0649 \u062E\u0637 " + lineOf(game).short + ". \u0627\u0644\u0639\u0628: " + CARD_URL;
   }
   var busImg = (() => {
     const im = new Image();
@@ -2848,7 +2901,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     y += px(38);
     x.fillStyle = "#8ba0a8";
     x.font = font(700, 23);
-    x.fillText("\u0623\u062C\u0631\u0629 " + r.fares + " + \u0628\u0642\u0634\u064A\u0634 " + r.tips + " + \u0645\u0647\u0645\u0629 " + r.goalBonus + " + \u0633\u0645\u0639\u0629 " + r.repMoney + " \u2212 \u063A\u0631\u0627\u0645\u0627\u062A " + r.fines + " \u2212 \u0633\u0645\u0643\u0631\u0629 " + r.repairs, W / 2, y);
+    x.fillText("\u0623\u062C\u0631\u0629 " + egp(r.fares) + " + \u0628\u0642\u0634\u064A\u0634 " + egp(r.tips) + " + \u0645\u0647\u0645\u0629 " + egp(r.goalBonus) + " + \u0633\u0645\u0639\u0629 " + egp(r.repMoney) + " \u2212 \u063A\u0631\u0627\u0645\u0627\u062A " + egp(r.fines) + " \u2212 \u0633\u0645\u0643\u0631\u0629 " + egp(r.repairs), W / 2, y);
     y += px(60);
     x.fillStyle = "#f8f1e4";
     x.font = font(900, 42);
@@ -2863,7 +2916,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const rows = [
       ["\u062E\u0628\u0637\u0627\u062A", pCrash(r.crashes)],
       ["\u0648\u0642\u0641\u0627\u062A \u0641\u0627\u062A\u062A", pStop(r.missed)],
-      ["\u0628\u0642\u0634\u064A\u0634", r.tips + " \u062C\u0646\u064A\u0647"],
+      ["\u0628\u0642\u0634\u064A\u0634", egp(r.tips) + " \u062C\u0646\u064A\u0647"],
       ["\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629", "\xD7" + r.streak]
     ];
     y += px(54);
@@ -2933,7 +2986,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (save.best > 0) {
       x.fillStyle = "#f8f1e4";
       x.font = font(800, 30);
-      x.fillText("\u0623\u0639\u0644\u0649 \u0646\u062A\u064A\u062C\u0629 \u0639\u0646\u062F\u064A: " + save.best + " \u062C\u0646\u064A\u0647 \xB7 \u062A\u0643\u0633\u0628\u0646\u064A\u061F", W / 2, y);
+      x.fillText("\u0623\u0639\u0644\u0649 \u0646\u062A\u064A\u062C\u0629 \u0639\u0646\u062F\u064A: " + egp(save.best) + " \u062C\u0646\u064A\u0647 \xB7 \u062A\u0643\u0633\u0628\u0646\u064A\u061F", W / 2, y);
       y += px(40);
     }
     const qn = QR_ROWS.length;
@@ -3014,19 +3067,19 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   }
   function biggestLoss(r) {
     if (r.crashes >= 3) {
-      return { loss: "\u0623\u0643\u0628\u0631 \u062E\u0633\u0627\u0631\u0629: " + pCrash(r.crashes) + " \u0648\u0633\u0645\u0643\u0631\u0629 " + r.repairs + " \u062C\u0646\u064A\u0647", next: "\u062E\u0644\u064A \u0645\u0633\u0627\u0641\u0629 \u0648\u0631\u0627 \u0627\u0644\u062A\u0648\u0643 \u062A\u0648\u0643 \u0648\u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0643\u0644\u0627\u0643\u0633 \u0642\u0628\u0644 \u0645\u0627 \u062A\u0639\u062F\u064A" };
+      return { loss: "\u0623\u0643\u0628\u0631 \u062E\u0633\u0627\u0631\u0629: " + pCrash(r.crashes) + " \u0648\u0633\u0645\u0643\u0631\u0629 " + egp(r.repairs) + " \u062C\u0646\u064A\u0647", next: "\u062E\u0644\u064A \u0645\u0633\u0627\u0641\u0629 \u0648\u0631\u0627 \u0627\u0644\u062A\u0648\u0643 \u062A\u0648\u0643 \u0648\u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0643\u0644\u0627\u0643\u0633 \u0642\u0628\u0644 \u0645\u0627 \u062A\u0639\u062F\u064A" };
     }
     if (r.missed >= 3) {
       return { loss: "\u0623\u0643\u0628\u0631 \u062E\u0633\u0627\u0631\u0629: " + pMissed(r.missed), next: "\u0627\u0647\u062F\u064A \u0642\u0628\u0644 \u0627\u0644\u0648\u0642\u0641 \u0648\u0627\u0642\u0641 \u0641\u064A \u0646\u0635 \u0627\u0644\u0634\u0627\u0631\u0639" };
     }
     if (r.repairs >= 20 && r.repairs >= r.missed * 5) {
-      return { loss: "\u0623\u0643\u0628\u0631 \u062E\u0633\u0627\u0631\u0629: \u0633\u0645\u0643\u0631\u0629 " + r.repairs + " \u062C\u0646\u064A\u0647", next: "\u062C\u0631\u0651\u0628 \u0645\u0646 \u063A\u064A\u0631 \u062E\u0628\u0637\u0629\u060C \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0628\u062A\u0627\u0643\u0644 \u0641\u0644\u0648\u0633" };
+      return { loss: "\u0623\u0643\u0628\u0631 \u062E\u0633\u0627\u0631\u0629: \u0633\u0645\u0643\u0631\u0629 " + egp(r.repairs) + " \u062C\u0646\u064A\u0647", next: "\u062C\u0631\u0651\u0628 \u0645\u0646 \u063A\u064A\u0631 \u062E\u0628\u0637\u0629\u060C \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0628\u062A\u0627\u0643\u0644 \u0641\u0644\u0648\u0633" };
     }
     if (r.missed > 0) {
       return { loss: "\u0623\u0643\u0628\u0631 \u062E\u0633\u0627\u0631\u0629: " + pMissed(r.missed), next: "\u062E\u062F \u0628\u0627\u0644\u0643 \u0645\u0646 \u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A \u0648\u0648\u0642\u0651\u0641 \u0642\u0628\u0644\u0647 \u0628\u0634\u0648\u064A\u0629" };
     }
     if (r.tips < 6) {
-      return { loss: "\u0623\u0643\u0628\u0631 \u062E\u0633\u0627\u0631\u0629: \u0628\u0642\u0634\u064A\u0634 \u0642\u0644\u064A\u0644 (" + r.tips + " \u062C\u0646\u064A\u0647)", next: "\u0627\u0647\u062F\u064A \u0642\u0628\u0644 \u0627\u0644\u0648\u0642\u0641 \u0639\u0634\u0627\u0646 \u064A\u062F\u0648\u0643 \u0628\u0642\u0634\u064A\u0634" };
+      return { loss: "\u0623\u0643\u0628\u0631 \u062E\u0633\u0627\u0631\u0629: \u0628\u0642\u0634\u064A\u0634 \u0642\u0644\u064A\u0644 (" + egp(r.tips) + " \u062C\u0646\u064A\u0647)", next: "\u0627\u0647\u062F\u064A \u0642\u0628\u0644 \u0627\u0644\u0648\u0642\u0641 \u0639\u0634\u0627\u0646 \u064A\u062F\u0648\u0643 \u0628\u0642\u0634\u064A\u0634" };
     }
     return { loss: "\u0645\u0641\u064A\u0634 \u062E\u0633\u0627\u0631\u0629 \u0643\u0628\u064A\u0631\u0629", next: "\u062C\u0631\u0651\u0628 \u062E\u0637 \u0623\u0628\u0639\u062F \u0623\u0648 \u0645\u0647\u0645\u0629 \u0623\u0635\u0639\u0628" };
   }
@@ -3036,9 +3089,9 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       const routes = LINES.map((l, i) => {
         const held = heldMoney();
         const locked = held < l.unlock;
-        return '<button class="route' + (locked ? " locked" : "") + '" type="button" data-line="' + i + '"' + (locked ? " disabled" : "") + '><span class="badge" style="--c:' + (LINE_COLOR[i] || "#2f9c8a") + '">' + (AR_NUM[i] || i + 1) + '</span><span class="rb"><b>' + l.name + "</b><i>" + (locked ? "\u0645\u062D\u062A\u0627\u062C " + (l.unlock - held) + " \u062C\u0646\u064A\u0647 \u0643\u0645\u0627\u0646" : l.note) + '</i><em class="econ">' + (locked ? "\u0644\u0645\u0627 \u062A\u0648\u0635\u0644 " + l.unlock + " \u062C\u0646\u064A\u0647\u060C \u0627\u0644\u062E\u0637 \u0628\u064A\u0641\u0636\u0644 \u0645\u0641\u062A\u0648\u062D \u0639\u0644\u0649 \u0637\u0648\u0644" : l.econ) + '</em></span><span class="chev">' + (locked ? "\u{1F512}" : "\u2190") + "</span></button>";
+        return '<button class="route' + (locked ? " locked" : "") + '" type="button" data-line="' + i + '"' + (locked ? " disabled" : "") + '><span class="badge" style="--c:' + (LINE_COLOR[i] || "#2f9c8a") + '">' + (AR_NUM[i] || i + 1) + '</span><span class="rb"><b>' + l.name + "</b><i>" + (locked ? "\u0645\u062D\u062A\u0627\u062C " + egp(l.unlock - held) + " \u062C\u0646\u064A\u0647 \u0643\u0645\u0627\u0646" : l.note) + '</i><em class="econ">' + (locked ? "\u0644\u0645\u0627 \u062A\u0648\u0635\u0644 " + egp(l.unlock) + " \u062C\u0646\u064A\u0647\u060C \u0627\u0644\u062E\u0637 \u0628\u064A\u0641\u0636\u0644 \u0645\u0641\u062A\u0648\u062D \u0639\u0644\u0649 \u0637\u0648\u0644" : l.econ) + '</em></span><span class="chev">' + (locked ? "\u{1F512}" : "\u2190") + "</span></button>";
       }).join("");
-      veil.innerHTML = '<div class="sheet"><div class="hero">' + (ART.bus ? '<img class="art" src="' + ART.bus + '" alt="">' : "") + '<div><p class="kick">\u0627\u0644\u0645\u062D\u0644\u0629 \u0627\u0644\u0643\u0628\u0631\u0649 \xB7 \u0644\u0639\u0628\u0629</p><h1 class="t">\u0645\u064A\u0643\u0631\u0648\u0628\u0627\u0635 \u0627\u0644\u0645\u062D\u0644\u0629</h1><p class="tag">\u0644\u0645\u0651 \u0627\u0644\u0631\u0643\u0627\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0641\u060C \u0648\u0642\u0651\u0641 \u0641\u064A \u0648\u0642\u0641\u0647\u0645\u060C \u0648\u062E\u062F \u0627\u0644\u0623\u062C\u0631\u0629 \u0648\u0627\u0644\u0628\u0642\u0634\u064A\u0634. \u0627\u0644\u0634\u064A\u0641\u062A 5 \u062F\u0642\u0627\u064A\u0642.</p></div></div><div class="stats"><div class="st"><i>\u0623\u0641\u0636\u0644 \u0634\u064A\u0641\u062A</i><b class="gold">' + save.best + ' \u062C\u0646\u064A\u0647</b></div><div class="st"><i>\u0627\u0644\u0641\u0644\u0648\u0633 \u0627\u0644\u0644\u064A \u0641\u064A \u062C\u064A\u0628\u0643</i><b>' + save.wallet + ' \u062C\u0646\u064A\u0647</b></div><div class="st"><i>\u062D\u0627\u0644\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629</i><b class="' + (save.condition < 60 ? "red" : "") + '">' + Math.round(save.condition) + "%</b></div></div>" + (interruptedShift > 0 ? '<p class="fine">\u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u0644\u064A \u0641\u0627\u062A \u0627\u062A\u0642\u0637\u0639 \u0642\u0628\u0644 \u0645\u0627 \u064A\u062E\u0644\u0635\u060C \u0648\u0627\u0644\u0640' + interruptedShift + " \u062C\u0646\u064A\u0647 \u0627\u0644\u0644\u064A \u0643\u0627\u0646\u0648\u0627 \u0641\u064A\u0647 \u0636\u0627\u0639\u0648\u0627. \u0627\u0644\u0641\u0644\u0648\u0633 \u0628\u062A\u062A\u062D\u0633\u0628 \u0644\u0645\u0627 \u0627\u0644\u0634\u064A\u0641\u062A \u064A\u062E\u0644\u0635 \u0628\u0633.</p>" : "") + '<p class="label">\u0627\u062E\u062A\u0627\u0631 \u062E\u0637\u0643</p><div class="routes">' + routes + '</div><div class="controls"><span><b>\u0628\u0646\u0632\u064A\u0646</b> \u062F\u0648\u0633 \u0648\u0627\u0645\u0634\u064A</span><span><b>\u0641\u0631\u0627\u0645\u0644</b> \u062A\u0642\u0641</span><span><b>\u063A\u064A\u0651\u0631 \u062D\u0627\u0631\u0629</b> \u062A\u0639\u062F\u0651\u064A</span><span><b>\u0643\u0644\u0627\u0643\u0633</b> \u0646\u0628\u0651\u0647 \u0648\u0627\u0643\u0633\u0628 \u0633\u0645\u0639\u0629</span></div><details class="more"' + (save.shifts ? "" : " open") + '><summary>\u0625\u0632\u0627\u064A \u062A\u0644\u0639\u0628</summary><div class="steps"><div><b>1</b><span>\u0644\u0645\u0651 \u0627\u0644\u0631\u0643\u0627\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0641\u060C \u0648\u0628\u0639\u062F\u064A\u0646 \u062F\u0648\u0633 \u0627\u062A\u062D\u0631\u0643.</span></div><div><b>2</b><span>\u0648\u0642\u0651\u0641 \u0639\u0646\u062F \u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u0644\u064A \u0631\u0627\u0643\u0628\u0647 \u0646\u0627\u0632\u0644 \u0641\u064A\u0647\u060C \u0648\u0646\u0632\u0651\u0644\u0647 \u0648\u062E\u062F \u0627\u0644\u0623\u062C\u0631\u0629.</span></div><div><b>3</b><span>\u062E\u0644\u064A \u0628\u0627\u0644\u0643 \u0645\u0646 \u0627\u0644\u062A\u0643\u0627\u062A\u0643 \u0648\u0627\u0644\u062D\u0641\u0631\u060C \u0648\u0627\u0644\u0648\u0642\u0641\u0629 \u0627\u0644\u0647\u0627\u062F\u064A\u0629 \u0628\u062A\u0627\u062E\u062F \u0628\u0642\u0634\u064A\u0634.</span></div><div><b>4</b><span>\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0641\u064A\u0647\u0627 \u0641\u0631\u0634 \u0648\u062A\u0643\u0627\u062A\u0643 \u0648\u0627\u0642\u0641\u0629\u060C \u0648\u0627\u0644\u062A\u0627\u0646\u064A\u0629 \u0623\u0633\u0631\u0639 \u0628\u0633 \u0641\u064A\u0647\u0627 \u0639\u0631\u0628\u064A\u0627\u062A \u062C\u0627\u064A\u0629 \u0641\u064A \u0648\u0634\u0643.</span></div><div><b>5</b><span>\u0627\u0644\u0645\u0646\u0627\u0641\u0633 \u0648\u0627\u0642\u0641 \u0645\u0639\u0627\u0643 \u0641\u064A \u0627\u0644\u0645\u0648\u0642\u0641 \u2014 \u0644\u0648 \u0633\u0628\u0642\u0643 \u0628\u064A\u0627\u062E\u062F \u0627\u0644\u0631\u0627\u0643\u0628.</span></div><div><b>6</b><span>\u0627\u0644\u0644\u062C\u0646\u0629 \u0628\u062A\u063A\u0631\u0651\u0645\u0643 15 \u062C\u0646\u064A\u0647 \u0644\u0648 \u0639\u062F\u0651\u064A\u062A \u0639\u0644\u064A\u0647\u0627 \u0628\u0633\u0631\u0639\u0629\u060C \u0648\u0627\u0644\u0632\u0641\u0629 \u0648\u0627\u062E\u062F\u0629 \u0646\u0635 \u0627\u0644\u0634\u0627\u0631\u0639.</span></div><div><b>7</b><span>\u0627\u0644\u0631\u0627\u0643\u0628 \u0627\u0644\u0632\u0639\u0644\u0627\u0646 (\u0645\u0646 \u062E\u0628\u0637\u0629 \u0623\u0648 \u0643\u0644\u0627\u0643\u0633 \u0641\u064A \u0648\u0634\u0647) \u0645\u0634 \u0628\u064A\u062F\u064A\u0643 \u0628\u0642\u0634\u064A\u0634\u060C \u0648\u0627\u0644\u0648\u0642\u0641\u0629 \u0627\u0644\u0647\u0627\u062F\u064A\u0629 \u0628\u062A\u062C\u064A\u0628 \u0628\u0642\u0634\u064A\u0634 \u0648\u0633\u0644\u0633\u0644\u0629.</span></div><div><b>8</b><span>\u0622\u062E\u0631 \u062F\u0642\u064A\u0642\u0629 \u0641\u064A \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u0623\u062C\u0631\u0629 \u0628\u062A\u0628\u0642\u0649 \u0648\u0646\u0635.</span></div></div></details><details class="more"><summary>\u0639\u0646 \u0627\u0644\u062E\u0637 \u0648\u0627\u0644\u0623\u0631\u0642\u0627\u0645</summary><p class="fine">\u062E\u0637 \u0627\u0644\u0628\u062D\u0631 \u0645\u0623\u062E\u0648\u0630 \u0645\u0646 \u062C\u0648\u062C\u0644 \u0645\u0627\u0628: \u0645\u064A\u062F\u0627\u0646 \u0627\u0644\u0634\u0648\u0646 \u2190 \u0634\u0627\u0631\u0639 \u0627\u0644\u0628\u062D\u0631 (1.4 \u0643\u0645) \u2190 \u0634\u0627\u0631\u0639 \u0634\u0643\u0631\u064A \u0627\u0644\u0642\u0648\u062A\u0644\u064A \u2190 \u0634\u0627\u0631\u0639 \u0627\u0644\u0641\u0631\u064A\u0642 \u0631\u0636\u0627 \u062D\u0627\u0641\u0638 (\u0627\u0644\u0644\u064A \u0643\u0627\u0646 \u0627\u0633\u0645\u0647 \u0627\u0644\u062C\u0644\u0627\u0621) \u2190 \u0634\u0627\u0631\u0639 \u0627\u0644\u0633\u064A\u062F \u0623\u0628\u0648 \u0631\u0627\u0636\u064A \u2190 \u0627\u0644\u0645\u0634\u062D\u0645\u0629\u060C 2.6 \u0643\u0645. \u062E\u0637 \u0627\u0644\u0645\u064A\u0646\u0627\u0621 \u0627\u0644\u0628\u0631\u064A \u0639\u0644\u0649 \u0627\u0644\u0642\u0631\u0649 (\u0639\u064A\u0627\u0634\u060C \u0634\u0628\u0631\u0627 \u0645\u0644\u0643\u0627\u0646\u060C \u0627\u0644\u0647\u064A\u0627\u062A\u0645\u060C \u0635\u0641\u0637 \u062A\u0631\u0627\u0628\u060C \u0628\u0644\u0642\u064A\u0646\u0627) \u0648\u062E\u0637 \u0637\u0646\u0637\u0627 \u0645\u0646 \u0645\u0635\u0627\u062F\u0631 \u0645\u062D\u0644\u064A\u0629\u060C \u0648\u062A\u0631\u062A\u064A\u0628 \u0648\u0642\u0648\u0641\u0647\u0645 \u062A\u0642\u0631\u064A\u0628\u064A. \u0627\u0644\u0623\u062C\u0631\u0629 \u0648\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062A\u0642\u062F\u064A\u0631\u064A\u0629\u060C \u0648\u0645\u0641\u064A\u0634 \u0641\u0644\u0648\u0633 \u062D\u0642\u064A\u0642\u064A\u0629.</p></details></div>';
+      veil.innerHTML = '<div class="sheet"><div class="hero">' + (ART.bus ? '<img class="art" src="' + ART.bus + '" alt="">' : "") + '<div><p class="kick">\u0627\u0644\u0645\u062D\u0644\u0629 \u0627\u0644\u0643\u0628\u0631\u0649 \xB7 \u0644\u0639\u0628\u0629</p><h1 class="t">\u0645\u064A\u0643\u0631\u0648\u0628\u0627\u0635 \u0627\u0644\u0645\u062D\u0644\u0629</h1><p class="tag">\u0644\u0645\u0651 \u0627\u0644\u0631\u0643\u0627\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0641\u060C \u0648\u0642\u0651\u0641 \u0641\u064A \u0648\u0642\u0641\u0647\u0645\u060C \u0648\u062E\u062F \u0627\u0644\u0623\u062C\u0631\u0629 \u0648\u0627\u0644\u0628\u0642\u0634\u064A\u0634. \u0627\u0644\u0634\u064A\u0641\u062A 5 \u062F\u0642\u0627\u064A\u0642.</p></div></div><div class="stats"><div class="st"><i>\u0623\u0641\u0636\u0644 \u0634\u064A\u0641\u062A</i><b class="gold">' + egp(save.best) + ' \u062C\u0646\u064A\u0647</b></div><div class="st"><i>\u0627\u0644\u0641\u0644\u0648\u0633 \u0627\u0644\u0644\u064A \u0641\u064A \u062C\u064A\u0628\u0643</i><b>' + egp(save.wallet) + ' \u062C\u0646\u064A\u0647</b></div><div class="st"><i>\u062D\u0627\u0644\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629</i><b class="' + (save.condition < 60 ? "red" : "") + '">' + Math.round(save.condition) + "%</b></div></div>" + (interruptedShift > 0 ? '<p class="fine">\u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u0644\u064A \u0641\u0627\u062A \u0627\u062A\u0642\u0637\u0639 \u0642\u0628\u0644 \u0645\u0627 \u064A\u062E\u0644\u0635\u060C \u0648\u0627\u0644\u0640' + egp(interruptedShift) + " \u062C\u0646\u064A\u0647 \u0627\u0644\u0644\u064A \u0643\u0627\u0646\u0648\u0627 \u0641\u064A\u0647 \u0636\u0627\u0639\u0648\u0627. \u0627\u0644\u0641\u0644\u0648\u0633 \u0628\u062A\u062A\u062D\u0633\u0628 \u0644\u0645\u0627 \u0627\u0644\u0634\u064A\u0641\u062A \u064A\u062E\u0644\u0635 \u0628\u0633.</p>" : "") + '<p class="label">\u0627\u062E\u062A\u0627\u0631 \u062E\u0637\u0643</p><div class="routes">' + routes + '</div><div class="controls"><span><b>\u0628\u0646\u0632\u064A\u0646</b> \u062F\u0648\u0633 \u0648\u0627\u0645\u0634\u064A</span><span><b>\u0641\u0631\u0627\u0645\u0644</b> \u062A\u0642\u0641</span><span><b>\u063A\u064A\u0651\u0631 \u062D\u0627\u0631\u0629</b> \u062A\u0639\u062F\u0651\u064A</span><span><b>\u0643\u0644\u0627\u0643\u0633</b> \u0646\u0628\u0651\u0647 \u0648\u0627\u0643\u0633\u0628 \u0633\u0645\u0639\u0629</span></div><details class="more"' + (save.shifts ? "" : " open") + '><summary>\u0625\u0632\u0627\u064A \u062A\u0644\u0639\u0628</summary><div class="steps"><div><b>1</b><span>\u0644\u0645\u0651 \u0627\u0644\u0631\u0643\u0627\u0628 \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0641\u060C \u0648\u0628\u0639\u062F\u064A\u0646 \u062F\u0648\u0633 \u0627\u062A\u062D\u0631\u0643.</span></div><div><b>2</b><span>\u0648\u0642\u0651\u0641 \u0639\u0646\u062F \u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u0644\u064A \u0631\u0627\u0643\u0628\u0647 \u0646\u0627\u0632\u0644 \u0641\u064A\u0647\u060C \u0648\u0646\u0632\u0651\u0644\u0647 \u0648\u062E\u062F \u0627\u0644\u0623\u062C\u0631\u0629.</span></div><div><b>3</b><span>\u062E\u0644\u064A \u0628\u0627\u0644\u0643 \u0645\u0646 \u0627\u0644\u062A\u0643\u0627\u062A\u0643 \u0648\u0627\u0644\u062D\u0641\u0631\u060C \u0648\u0627\u0644\u0648\u0642\u0641\u0629 \u0627\u0644\u0647\u0627\u062F\u064A\u0629 \u0628\u062A\u0627\u062E\u062F \u0628\u0642\u0634\u064A\u0634.</span></div><div><b>4</b><span>\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0641\u064A\u0647\u0627 \u0641\u0631\u0634 \u0648\u062A\u0643\u0627\u062A\u0643 \u0648\u0627\u0642\u0641\u0629\u060C \u0648\u0627\u0644\u062A\u0627\u0646\u064A\u0629 \u0623\u0633\u0631\u0639 \u0628\u0633 \u0641\u064A\u0647\u0627 \u0639\u0631\u0628\u064A\u0627\u062A \u062C\u0627\u064A\u0629 \u0641\u064A \u0648\u0634\u0643.</span></div><div><b>5</b><span>\u0627\u0644\u0645\u0646\u0627\u0641\u0633 \u0648\u0627\u0642\u0641 \u0645\u0639\u0627\u0643 \u0641\u064A \u0627\u0644\u0645\u0648\u0642\u0641 \u2014 \u0644\u0648 \u0633\u0628\u0642\u0643 \u0628\u064A\u0627\u062E\u062F \u0627\u0644\u0631\u0627\u0643\u0628.</span></div><div><b>6</b><span>\u0627\u0644\u0644\u062C\u0646\u0629 \u0628\u062A\u063A\u0631\u0651\u0645\u0643 15 \u062C\u0646\u064A\u0647 \u0644\u0648 \u0639\u062F\u0651\u064A\u062A \u0639\u0644\u064A\u0647\u0627 \u0628\u0633\u0631\u0639\u0629\u060C \u0648\u0627\u0644\u0632\u0641\u0629 \u0648\u0627\u062E\u062F\u0629 \u0646\u0635 \u0627\u0644\u0634\u0627\u0631\u0639.</span></div><div><b>7</b><span>\u0627\u0644\u0631\u0627\u0643\u0628 \u0627\u0644\u0632\u0639\u0644\u0627\u0646 (\u0645\u0646 \u062E\u0628\u0637\u0629 \u0623\u0648 \u0643\u0644\u0627\u0643\u0633 \u0641\u064A \u0648\u0634\u0647) \u0645\u0634 \u0628\u064A\u062F\u064A\u0643 \u0628\u0642\u0634\u064A\u0634\u060C \u0648\u0627\u0644\u0648\u0642\u0641\u0629 \u0627\u0644\u0647\u0627\u062F\u064A\u0629 \u0628\u062A\u062C\u064A\u0628 \u0628\u0642\u0634\u064A\u0634 \u0648\u0633\u0644\u0633\u0644\u0629.</span></div><div><b>8</b><span>\u0622\u062E\u0631 \u062F\u0642\u064A\u0642\u0629 \u0641\u064A \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u0623\u062C\u0631\u0629 \u0628\u062A\u0628\u0642\u0649 \u0648\u0646\u0635.</span></div></div></details><details class="more"><summary>\u0639\u0646 \u0627\u0644\u062E\u0637 \u0648\u0627\u0644\u0623\u0631\u0642\u0627\u0645</summary><p class="fine">\u062E\u0637 \u0627\u0644\u0628\u062D\u0631 \u0645\u0623\u062E\u0648\u0630 \u0645\u0646 \u062C\u0648\u062C\u0644 \u0645\u0627\u0628: \u0645\u064A\u062F\u0627\u0646 \u0627\u0644\u0634\u0648\u0646 \u2190 \u0634\u0627\u0631\u0639 \u0627\u0644\u0628\u062D\u0631 (1.4 \u0643\u0645) \u2190 \u0634\u0627\u0631\u0639 \u0634\u0643\u0631\u064A \u0627\u0644\u0642\u0648\u062A\u0644\u064A \u2190 \u0634\u0627\u0631\u0639 \u0627\u0644\u0641\u0631\u064A\u0642 \u0631\u0636\u0627 \u062D\u0627\u0641\u0638 (\u0627\u0644\u0644\u064A \u0643\u0627\u0646 \u0627\u0633\u0645\u0647 \u0627\u0644\u062C\u0644\u0627\u0621) \u2190 \u0634\u0627\u0631\u0639 \u0627\u0644\u0633\u064A\u062F \u0623\u0628\u0648 \u0631\u0627\u0636\u064A \u2190 \u0627\u0644\u0645\u0634\u062D\u0645\u0629\u060C 2.6 \u0643\u0645. \u062E\u0637 \u0627\u0644\u0645\u064A\u0646\u0627\u0621 \u0627\u0644\u0628\u0631\u064A \u0639\u0644\u0649 \u0627\u0644\u0642\u0631\u0649 (\u0639\u064A\u0627\u0634\u060C \u0634\u0628\u0631\u0627 \u0645\u0644\u0643\u0627\u0646\u060C \u0627\u0644\u0647\u064A\u0627\u062A\u0645\u060C \u0635\u0641\u0637 \u062A\u0631\u0627\u0628\u060C \u0628\u0644\u0642\u064A\u0646\u0627) \u0648\u062E\u0637 \u0637\u0646\u0637\u0627 \u0645\u0646 \u0645\u0635\u0627\u062F\u0631 \u0645\u062D\u0644\u064A\u0629\u060C \u0648\u062A\u0631\u062A\u064A\u0628 \u0648\u0642\u0648\u0641\u0647\u0645 \u062A\u0642\u0631\u064A\u0628\u064A. \u0627\u0644\u0623\u062C\u0631\u0629 \u0648\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062A\u0642\u062F\u064A\u0631\u064A\u0629\u060C \u0648\u0645\u0641\u064A\u0634 \u0641\u0644\u0648\u0633 \u062D\u0642\u064A\u0642\u064A\u0629.</p></details></div>';
       for (const b of Array.from(veil.querySelectorAll(".route"))) {
         b.addEventListener("click", () => {
           const i = Number(b.dataset.line);
@@ -3064,9 +3117,9 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         const cost = UPGRADE_COST[k] * (level + 1);
         const can = level < max && save.wallet >= cost;
         const dots = Array.from({ length: max }, (_, i) => '<span class="dot' + (i < level ? " on" : "") + '"></span>').join("");
-        return '<button class="up' + (can ? "" : " off") + '" type="button" data-up="' + k + '"' + (can ? "" : " disabled") + "><b>" + UPGRADE_LABEL[k] + '</b><span class="lvl">' + dots + '</span><span class="eff">' + (level >= max ? "\u0648\u0635\u0644 \u0644\u0622\u062E\u0631\u0647" : upgradeEffect(k, level)) + "</span><em>" + (level >= max ? "\u0645\u0643\u062A\u0645\u0644" : cost + " \u062C\u0646\u064A\u0647") + "</em></button>";
+        return '<button class="up' + (can ? "" : " off") + '" type="button" data-up="' + k + '"' + (can ? "" : " disabled") + "><b>" + UPGRADE_LABEL[k] + '</b><span class="lvl">' + dots + '</span><span class="eff">' + (level >= max ? "\u0648\u0635\u0644 \u0644\u0622\u062E\u0631\u0647" : upgradeEffect(k, level)) + "</span><em>" + (level >= max ? "\u0645\u0643\u062A\u0645\u0644" : egp(cost) + " \u062C\u0646\u064A\u0647") + "</em></button>";
       }).join("");
-      veil.innerHTML = '<div class="sheet"><p class="kick">\u0627\u0644\u0634\u064A\u0641\u062A #' + Math.max(1, save.shifts) + " \xB7 " + lineOf(game).name + '</p><h1 class="t">' + rate.title + '</h1><div class="purse"><b>' + r.total + '</b><i>\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i></div><p class="fine">\u0627\u0644\u0634\u064A\u0641\u062A: +' + (r.fares + r.tips + r.goalBonus + r.repMoney) + " \xB7 \u063A\u0631\u0627\u0645\u0627\u062A: -" + r.fines + " \xB7 \u0635\u064A\u0627\u0646\u0629: -" + r.repairs + " \xB7 \u0641\u064A \u062C\u064A\u0628\u0643: " + save.wallet + ' \u062C\u0646\u064A\u0647</p><div class="bd"><div><i>\u0623\u062C\u0631\u0629</i><b class="pos">' + r.fares + '</b></div><div><i>\u0628\u0642\u0634\u064A\u0634</i><b class="pos">' + r.tips + '</b></div><div><i>\u063A\u0631\u0627\u0645\u0627\u062A \u0648\u062A\u0639\u0648\u064A\u0636\u0627\u062A</i><b class="' + (r.fines > 0 ? "neg" : "") + '">' + (r.fines > 0 ? "-" : "") + r.fines + '</b></div><div><i>\u0633\u0645\u0643\u0631\u0629 \u0648\u062D\u0641\u0631</i><b class="' + (r.repairs > 0 ? "neg" : "") + '">' + (r.repairs > 0 ? "-" : "") + r.repairs + "</b></div><div><i>\u0631\u0643\u0627\u0628 \u0646\u0632\u0651\u0644\u0648\u0627</i><b>" + r.served + '</b></div><div><i>\u0648\u0642\u0641\u0627\u062A \u0641\u0627\u062A\u062A</i><b class="' + (r.missed > 0 ? "neg" : "") + '">' + pMissed(r.missed) + '</b></div><div><i>\u0633\u0645\u0639\u0629</i><b class="pos">+' + r.reputation + '</b></div><div><i>\u0641\u0644\u0648\u0633 \u0627\u0644\u0633\u0645\u0639\u0629</i><b class="pos">+' + r.repMoney + '</b></div><p class="fine">\u0643\u0644 \u0646\u0642\u0637\u0629 \u0633\u0645\u0639\u0629 = 2 \u062C\u0646\u064A\u0647 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A.</p><div><i>\u0648\u0642\u0648\u0641 \u0647\u0627\u062F\u064A\u0629</i><b>' + r.happyStops + '</b></div><div><i>\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629</i><b class="pos">\xD7' + r.streak + '</b></div><div><i>\u0623\u062D\u0633\u0646 \u0648\u0642\u0641</i><b class="pos">' + (r.bestStop || "\u0645\u0641\u064A\u0634") + '</b></div><div><i>\u0627\u0644\u0645\u0647\u0645\u0629</i><b class="' + (r.goalBonus > 0 ? "pos" : "neg") + '">' + (r.goalBonus > 0 ? "\u2713 " : "\u2717 ") + r.goal + '</b></div><div><i>\u062E\u0628\u0637\u0627\u062A</i><b class="' + (r.crashes > 0 ? "neg" : "") + '">' + pCrash(r.crashes) + '</b></div></div><div class="fixbox"><p class="label">\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0645\u062E\u0628\u0648\u0637\u0629 ' + Math.round(game.damage) + "% \xB7 \u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + r.repairs + " \u062C\u0646\u064A\u0647</p>" + (r.repairs > 0 ? repairDeferred ? '<p class="fine">\u0623\u062C\u0651\u0644\u062A \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0648\u062E\u062F\u062A ' + r.repairs + " \u062C\u0646\u064A\u0647 \u0641\u064A \u062C\u064A\u0628\u0643. \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A \u0647\u062A\u0628\u062F\u0623 \u0648\u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + Math.round(game.damage) + "% \u0648\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0623\u0636\u0639\u0641.</p>" : '<button id="defer" class="cta ghost" type="button">\u0623\u062C\u0651\u0644 \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0648\u062E\u062F ' + r.repairs + ' \u062C\u0646\u064A\u0647</button><p class="fine">\u0644\u0648 \u0623\u062C\u0651\u0644\u062A\u060C \u0627\u0644\u0640' + r.repairs + " \u062C\u0646\u064A\u0647 \u0647\u062A\u0641\u0636\u0644 \u0641\u064A \u062C\u064A\u0628\u0643\u060C \u0628\u0633 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0647\u062A\u0641\u0636\u0644 \u0645\u062E\u0628\u0648\u0637\u0629 \u0648\u0647\u062A\u062C\u0631\u064A \u0623\u0628\u0637\u0623 \u0641\u064A \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A.</p>" : '<p class="fine">\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0633\u0644\u064A\u0645\u0629\u060C \u0645\u0641\u064A\u0634 \u0635\u064A\u0627\u0646\u0629.</p>') + '</div><p class="label">\u0637\u0648\u0651\u0631 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \xB7 \u0641\u064A \u062C\u064A\u0628\u0643 ' + save.wallet + ' \u062C\u0646\u064A\u0647</p><div class="shop">' + shop + '</div><p class="fine">\u0643\u0644 \u062C\u0646\u064A\u0647 \u0641\u064A \u0627\u0644\u062A\u0631\u0642\u064A\u0629 \u0645\u0634 \u0641\u064A \u0627\u0644\u0635\u064A\u0627\u0646\u0629. \u0627\u0644\u0632\u0631\u0627\u0631 \u0627\u0644\u0631\u0645\u0627\u062F\u064A \u0645\u0639\u0646\u0627\u0647 \u0625\u0646 \u0645\u0639\u0627\u0643\u0634 \u0641\u0644\u0648\u0633 \u0643\u0641\u0627\u064A\u0629.</p><p class="fine">' + biggestLoss(r).loss + " \xB7 \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u062C\u0627\u064A\u0629: " + biggestLoss(r).next + '</p><div class="stickybar"><button id="share" class="cta ghost" type="button">\u0634\u0627\u0631\u0643 \u0627\u0644\u0646\u062A\u064A\u062C\u0629</button><button id="again" class="cta" type="button">\u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A</button></div><div id="cardbox" class="cardbox"></div><p class="fine">\u0623\u0639\u0644\u0649 \u0646\u062A\u064A\u062C\u0629: ' + save.best + " \u062C\u0646\u064A\u0647. \u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632. \xB7 " + VERSION + "</p></div>";
+      veil.innerHTML = '<div class="sheet"><p class="kick">\u0627\u0644\u0634\u064A\u0641\u062A #' + Math.max(1, save.shifts) + " \xB7 " + lineOf(game).name + '</p><h1 class="t">' + rate.title + '</h1><div class="purse"><b>' + r.total + '</b><i>\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i></div><p class="fine">\u0627\u0644\u0634\u064A\u0641\u062A: +' + egp(r.fares + r.tips + r.goalBonus + r.repMoney) + " \xB7 \u063A\u0631\u0627\u0645\u0627\u062A: -" + egp(r.fines) + " \xB7 \u0635\u064A\u0627\u0646\u0629: -" + egp(r.repairs) + " \xB7 \u0641\u064A \u062C\u064A\u0628\u0643: " + egp(save.wallet) + ' \u062C\u0646\u064A\u0647</p><div class="bd"><div><i>\u0623\u062C\u0631\u0629</i><b class="pos">' + egp(r.fares) + '</b></div><div><i>\u0628\u0642\u0634\u064A\u0634</i><b class="pos">' + r.tips + '</b></div><div><i>\u063A\u0631\u0627\u0645\u0627\u062A \u0648\u062A\u0639\u0648\u064A\u0636\u0627\u062A</i><b class="' + (r.fines > 0 ? "neg" : "") + '">' + (r.fines > 0 ? "-" : "") + r.fines + '</b></div><div><i>\u0633\u0645\u0643\u0631\u0629 \u0648\u062D\u0641\u0631</i><b class="' + (r.repairs > 0 ? "neg" : "") + '">' + (r.repairs > 0 ? "-" : "") + r.repairs + "</b></div><div><i>\u0631\u0643\u0627\u0628 \u0646\u0632\u0651\u0644\u0648\u0627</i><b>" + r.served + '</b></div><div><i>\u0648\u0642\u0641\u0627\u062A \u0641\u0627\u062A\u062A</i><b class="' + (r.missed > 0 ? "neg" : "") + '">' + pMissed(r.missed) + '</b></div><div><i>\u0633\u0645\u0639\u0629</i><b class="pos">+' + r.reputation + '</b></div><div><i>\u0641\u0644\u0648\u0633 \u0627\u0644\u0633\u0645\u0639\u0629</i><b class="pos">+' + r.repMoney + '</b></div><p class="fine">\u0643\u0644 \u0646\u0642\u0637\u0629 \u0633\u0645\u0639\u0629 = 2 \u062C\u0646\u064A\u0647 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A.</p><div><i>\u0648\u0642\u0648\u0641 \u0647\u0627\u062F\u064A\u0629</i><b>' + r.happyStops + '</b></div><div><i>\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629</i><b class="pos">\xD7' + r.streak + '</b></div><div><i>\u0623\u062D\u0633\u0646 \u0648\u0642\u0641</i><b class="pos">' + (r.bestStop || "\u0645\u0641\u064A\u0634") + '</b></div><div><i>\u0627\u0644\u0645\u0647\u0645\u0629</i><b class="' + (r.goalBonus > 0 ? "pos" : "neg") + '">' + (r.goalBonus > 0 ? "\u2713 " : "\u2717 ") + r.goal + '</b></div><div><i>\u062E\u0628\u0637\u0627\u062A</i><b class="' + (r.crashes > 0 ? "neg" : "") + '">' + pCrash(r.crashes) + '</b></div></div><div class="fixbox"><p class="label">\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0645\u062E\u0628\u0648\u0637\u0629 ' + Math.round(game.damage) + "% \xB7 \u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + egp(r.repairs) + " \u062C\u0646\u064A\u0647</p>" + (r.repairs > 0 ? repairDeferred ? '<p class="fine">\u0623\u062C\u0651\u0644\u062A \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0648\u062E\u062F\u062A ' + egp(r.repairs) + " \u062C\u0646\u064A\u0647 \u0641\u064A \u062C\u064A\u0628\u0643. \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A \u0647\u062A\u0628\u062F\u0623 \u0648\u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + Math.round(game.damage) + "% \u0648\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0623\u0636\u0639\u0641.</p>" : '<button id="defer" class="cta ghost" type="button">\u0623\u062C\u0651\u0644 \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0648\u062E\u062F ' + egp(r.repairs) + ' \u062C\u0646\u064A\u0647</button><p class="fine">\u0644\u0648 \u0623\u062C\u0651\u0644\u062A\u060C \u0627\u0644\u0640' + egp(r.repairs) + " \u062C\u0646\u064A\u0647 \u0647\u062A\u0641\u0636\u0644 \u0641\u064A \u062C\u064A\u0628\u0643\u060C \u0628\u0633 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0647\u062A\u0641\u0636\u0644 \u0645\u062E\u0628\u0648\u0637\u0629 \u0648\u0647\u062A\u062C\u0631\u064A \u0623\u0628\u0637\u0623 \u0641\u064A \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A.</p>" : '<p class="fine">\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0633\u0644\u064A\u0645\u0629\u060C \u0645\u0641\u064A\u0634 \u0635\u064A\u0627\u0646\u0629.</p>') + '</div><p class="label">\u0637\u0648\u0651\u0631 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \xB7 \u0641\u064A \u062C\u064A\u0628\u0643 ' + egp(save.wallet) + ' \u062C\u0646\u064A\u0647</p><div class="shop">' + shop + '</div><p class="fine">\u0643\u0644 \u062C\u0646\u064A\u0647 \u0641\u064A \u0627\u0644\u062A\u0631\u0642\u064A\u0629 \u0645\u0634 \u0641\u064A \u0627\u0644\u0635\u064A\u0627\u0646\u0629. \u0627\u0644\u0632\u0631\u0627\u0631 \u0627\u0644\u0631\u0645\u0627\u062F\u064A \u0645\u0639\u0646\u0627\u0647 \u0625\u0646 \u0645\u0639\u0627\u0643\u0634 \u0641\u0644\u0648\u0633 \u0643\u0641\u0627\u064A\u0629.</p><p class="fine">' + biggestLoss(r).loss + " \xB7 \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u062C\u0627\u064A\u0629: " + biggestLoss(r).next + '</p><div class="stickybar"><button id="share" class="cta ghost" type="button">\u0634\u0627\u0631\u0643 \u0627\u0644\u0646\u062A\u064A\u062C\u0629</button><button id="again" class="cta" type="button">\u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A</button></div><div id="cardbox" class="cardbox"></div><p class="fine">\u0623\u0639\u0644\u0649 \u0646\u062A\u064A\u062C\u0629: ' + egp(save.best) + " \u062C\u0646\u064A\u0647. \u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632. \xB7 " + VERSION + "</p></div>";
       for (const b of Array.from(veil.querySelectorAll(".up"))) {
         b.addEventListener("click", () => {
           const k = b.dataset.up;
@@ -3109,9 +3162,15 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const txt = shareText();
     box.innerHTML = '<img class="cardimg" src="' + data + '" alt="\u0643\u0627\u0631\u062A \u0627\u0644\u0646\u062A\u064A\u062C\u0629"><div class="sharerow"><button id="copyshare" class="cta ghost" type="button">\u0627\u0646\u0633\u062E \u0627\u0644\u0643\u0644\u0627\u0645</button><a class="cta ghost" id="washare" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(txt) + '">\u0627\u0628\u0639\u062A\u0647\u0627 \u0648\u0627\u062A\u0633\u0627\u0628</a><a class="cta ghost" id="dlshare" download="mahalla-microbus.png" href="' + data + '">\u0646\u0632\u0651\u0644 \u0627\u0644\u0635\u0648\u0631\u0629</a><button id="sqshare" class="cta ghost" type="button">\u0646\u0633\u062E\u0629 \u0645\u0631\u0628\u0639\u0629 1080</button></div><p class="fine">' + txt + "</p>";
     box.classList.add("show");
+    const openNow = LINES.filter((l) => l.unlock > 0 && heldMoney() >= l.unlock).length;
+    if (openNow > unlockedSeen) {
+      unlockedSeen = openNow;
+      sfx.unlock();
+    }
     const copyBtn = document.getElementById("copyshare");
     if (copyBtn) {
       copyBtn.addEventListener("click", () => {
+        sfx.click();
         const done = () => {
           copyBtn.textContent = "\u0627\u062A\u0646\u0633\u062E \u2713";
         };
@@ -3136,6 +3195,9 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       });
     }
     const sqBtn = document.getElementById("sqshare");
+    if (sqBtn) sqBtn.addEventListener("click", () => sfx.click());
+    const dlBtn = document.getElementById("dlshare");
+    if (dlBtn) dlBtn.addEventListener("click", () => sfx.click());
     if (sqBtn) {
       sqBtn.addEventListener("click", () => {
         void (async () => {
@@ -3167,20 +3229,66 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
   }
   var paused = false;
+  var unlockedSeen = LINES.filter((l) => l.unlock > 0 && heldMoney() >= l.unlock).length;
+  var lastBrakeSfx = 0;
+  var lastThud = 0;
   var pauseBtn = document.getElementById("pauseBtn");
   var pauseBox = document.getElementById("pausebox");
   var pauseGo = document.getElementById("pausego");
   var pauseExit = document.getElementById("pauseexit");
+  function duckAll(on) {
+    if (!kit) return;
+    try {
+      kit.master.gain.setTargetAtTime(on || muted ? 0 : baseGain(), kit.ctx.currentTime, 0.05);
+    } catch {
+    }
+  }
   function openPause() {
     if (!pauseBox) return;
     paused = true;
+    duckAll(true);
+    sfx.pauseOpen();
     pauseBox.classList.add("show");
   }
   function closePause() {
     if (!pauseBox) return;
     paused = false;
+    duckAll(false);
+    sfx.pauseClose();
     pauseBox.classList.remove("show");
   }
+  var vibeBtn = document.getElementById("vibeBtn");
+  var volBtn = document.getElementById("volBtn");
+  function renderTogs() {
+    if (vibeBtn) {
+      vibeBtn.textContent = "\u0627\u0644\u0627\u0647\u062A\u0632\u0627\u0632: " + (save.vibe === false ? "\u0645\u0642\u0641\u0648\u0644" : "\u0634\u063A\u0651\u0627\u0644");
+      vibeBtn.setAttribute("aria-pressed", save.vibe === false ? "false" : "true");
+    }
+    if (volBtn) {
+      const label = save.vol === 0.3 ? "\u0648\u0627\u0637\u064A" : save.vol === 0.6 ? "\u0645\u062A\u0648\u0633\u0637" : "\u0639\u0627\u0644\u064A";
+      volBtn.textContent = "\u0627\u0644\u0635\u0648\u062A: " + label;
+      volBtn.setAttribute("aria-pressed", save.vol === 1 ? "true" : "false");
+    }
+  }
+  if (vibeBtn) {
+    vibeBtn.addEventListener("click", () => {
+      save.vibe = save.vibe === false;
+      writeSave(save);
+      renderTogs();
+      if (save.vibe !== false) buzz(40);
+      sfx.click();
+    });
+  }
+  if (volBtn) {
+    volBtn.addEventListener("click", () => {
+      save.vol = save.vol === 1 ? 0.6 : save.vol === 0.6 ? 0.3 : 1;
+      writeSave(save);
+      renderTogs();
+      if (!muted) duckAll(false);
+      sfx.click();
+    });
+  }
+  renderTogs();
   if (pauseBtn) pauseBtn.addEventListener("click", openPause);
   if (pauseGo) pauseGo.addEventListener("click", closePause);
   if (pauseExit) {
@@ -3245,6 +3353,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const crashesBefore = game.crashes;
     const damageBefore = game.damage;
     const servedBefore = game.stops;
+    const tipsBefore = result(game).tips;
     const doorBefore = game.doorHold;
     const streakBefore = game.streak;
     step(game, dt, input);
@@ -3268,7 +3377,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       sayPool("stopCall", "manadi", 0.5);
       if (Math.random() < 0.7) sayPool("board", "rider", 1.8);
     }
-    if (game.damage > damageBefore && game.crashes === crashesBefore) {
+    if (game.damage > damageBefore && game.crashes === crashesBefore && now - lastThud > 420) {
+      lastThud = now;
       sfx.thud();
       buzz(35);
     }
@@ -3285,11 +3395,13 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
     if (game.stops > servedBefore && game.money > 0) {
       sfx.coin();
+      if (result(game).tips > tipsBefore) sfx.tip();
       save.pending = Math.max(0, result(game).total);
       writeSave(save);
       if (Math.random() < 0.55) sayPool("getOff", "rider", 0.7);
     }
-    if (game.hardBrake > 2.4) {
+    if (game.hardBrake > 2.4 && now - lastBrakeSfx > 500) {
+      lastBrakeSfx = now;
       sfx.brake();
       if (Math.random() < 0.45) sayPool("complain", "rider", 1.4);
     }
