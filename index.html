@@ -2433,10 +2433,13 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       drawPerson(ctx2, sx, 270, Math.round(h * 10), 19);
     }
   }
+  var dprCap = 0;
+  var slowFrames = 0;
   function draw(ctx2, canvas2, g, t) {
     const cssW = canvas2.clientWidth || 320;
     const cssH = cssW * VH / VW;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (!dprCap) dprCap = Math.min(3, window.devicePixelRatio || 1);
+    const dpr = dprCap;
     const pw = Math.round(cssW * dpr);
     const ph = Math.round(cssH * dpr);
     if (canvas2.width !== pw || canvas2.height !== ph) {
@@ -3489,6 +3492,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   });
   window.addEventListener("pagehide", clearHeld);
   var last = performance.now();
+  var lastFrameAt = performance.now();
   var farHornAt = 4;
   var warnedDamage = false;
   var frameErrors = 0;
@@ -3500,6 +3504,18 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       return;
     }
     frameGate = now;
+    const span = now - lastFrameAt;
+    lastFrameAt = now;
+    if (game.phase === "road" || game.phase === "stand") {
+      if (span > 21.5) slowFrames++;
+      else if (slowFrames > 0) slowFrames--;
+      if (slowFrames > 120 && dprCap > 1) {
+        dprCap = Math.max(1, dprCap - 1);
+        slowFrames = 0;
+        const cv = document.getElementById("c");
+        if (cv) cv.width = 0;
+      }
+    }
     if (!booted) {
       booted = true;
       const b = document.getElementById("boot");

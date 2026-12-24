@@ -1340,10 +1340,13 @@ function drawRoadside(ctx: CanvasRenderingContext2D, d: number) {
     }
 }
 
+let dprCap = 0;
+let slowFrames = 0;
 function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game, t: number) {
     const cssW = canvas.clientWidth || 320;
     const cssH = (cssW * VH) / VW;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (!dprCap) dprCap = Math.min(3, window.devicePixelRatio || 1);
+    const dpr = dprCap;
     const pw = Math.round(cssW * dpr);
     const ph = Math.round(cssH * dpr);
     if (canvas.width !== pw || canvas.height !== ph) {
@@ -2601,6 +2604,7 @@ window.addEventListener('blur', () => {
 window.addEventListener('pagehide', clearHeld);
 
 let last = performance.now();
+let lastFrameAt = performance.now();
 let farHornAt = 4;
 let warnedDamage = false;
 let frameErrors = 0;
@@ -2612,6 +2616,19 @@ function frame(now: number) {
         return;
     }
     frameGate = now;
+    // لو الجهاز مش ماسك الإطار بنخفّض دقة الرسم درجة درجة بدل ما اللعب يتقطّع
+    const span = now - lastFrameAt;
+    lastFrameAt = now;
+    if (game.phase === 'road' || game.phase === 'stand') {
+        if (span > 21.5) slowFrames++;
+        else if (slowFrames > 0) slowFrames--;
+        if (slowFrames > 120 && dprCap > 1) {
+            dprCap = Math.max(1, dprCap - 1);
+            slowFrames = 0;
+            const cv = document.getElementById('c') as HTMLCanvasElement | null;
+            if (cv) cv.width = 0;
+        }
+    }
     if (!booted) {
         booted = true;
         const b = document.getElementById('boot');
