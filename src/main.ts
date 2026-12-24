@@ -1350,35 +1350,45 @@ function drawRoadside(ctx: CanvasRenderingContext2D, d: number) {
 let dprCap = 0;
 let slowFrames = 0;
 function drawSkyline(ctx: CanvasRenderingContext2D) {
-    // مسطحات بعيدة بلون مهيّج، بمأذنة وخزان مياه، تفصل السما عن صورة الشارع
-    const haze = ctx.createLinearGradient(0, 0, 0, YOFF + 10);
-    haze.addColorStop(0, 'rgba(210,224,229,0.95)');
-    haze.addColorStop(1, 'rgba(224,231,226,0.95)');
-    ctx.fillStyle = haze;
-    ctx.fillRect(0, 0, VW, YOFF + 6);
+    // سما بعيدة ومسطحات أوضح: لون أغمق من السما عشان تبان
+    const sky = ctx.createLinearGradient(0, 0, 0, YOFF + 10);
+    sky.addColorStop(0, '#b6d3e0');
+    sky.addColorStop(1, '#dae7ea');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, VW, YOFF + 8);
     const blocks: Array<[number, number, number]> = [
-        [0, 34, 46], [40, 26, 30], [72, 44, 58], [122, 22, 26], [150, 36, 40],
-        [192, 28, 34], [226, 46, 62], [278, 24, 28], [308, 38, 44], [352, 30, 24]
+        [0, 34, 48], [38, 26, 30], [70, 46, 60], [120, 22, 26], [148, 38, 42],
+        [190, 28, 34], [224, 48, 66], [276, 24, 28], [306, 40, 46], [350, 30, 26]
     ];
     for (let i = 0; i < blocks.length; i++) {
         const [x, w, h] = blocks[i];
-        ctx.fillStyle = i % 2 ? 'rgba(176,193,196,0.85)' : 'rgba(163,182,187,0.85)';
-        ctx.fillRect(x, YOFF + 6 - h, w, h);
-        ctx.fillStyle = 'rgba(214,225,226,0.55)';
-        ctx.fillRect(x, YOFF + 6 - h, w, 2);
+        const top = YOFF + 8 - h;
+        ctx.fillStyle = i % 2 ? '#9db2b8' : '#8ea5ad';
+        ctx.fillRect(x, top, w, h);
+        ctx.fillStyle = 'rgba(240,246,246,0.75)';
+        ctx.fillRect(x, top, w, 2);
+        // شبابيك بعيدة
+        ctx.fillStyle = 'rgba(120,140,148,0.45)';
+        for (let wy = top + 8; wy < YOFF - 2; wy += 9) {
+            for (let wx = x + 4; wx < x + w - 6; wx += 8) ctx.fillRect(wx, wy, 3, 4);
+        }
     }
     // مأذنة
-    ctx.fillStyle = 'rgba(150,170,176,0.95)';
-    ctx.fillRect(258, 8, 5, YOFF + 6 - 8);
-    ctx.fillRect(255, 26, 11, 3);
+    ctx.fillStyle = '#8ba2a9';
+    ctx.fillRect(258, 6, 5, YOFF + 2);
+    ctx.fillRect(255, 24, 11, 3);
     ctx.beginPath();
-    ctx.arc(260.5, 8, 4, Math.PI, 0);
+    ctx.arc(260.5, 6, 4, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#f2b53c';
+    ctx.beginPath();
+    ctx.arc(260.5, 2, 1.6, 0, Math.PI * 2);
     ctx.fill();
     // خزان مياه على السطح
-    ctx.fillStyle = 'rgba(140,160,166,0.9)';
-    ctx.fillRect(196, YOFF - 16, 14, 10);
-    ctx.fillRect(198, YOFF - 6, 3, 6);
-    ctx.fillRect(205, YOFF - 6, 3, 6);
+    ctx.fillStyle = '#7d959c';
+    ctx.fillRect(196, YOFF - 14, 14, 10);
+    ctx.fillRect(198, YOFF - 4, 3, 6);
+    ctx.fillRect(205, YOFF - 4, 3, 6);
 }
 
 function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game, t: number) {
