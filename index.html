@@ -2627,7 +2627,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const qs = px(146);
     const pad2 = Math.ceil(qs / qn * 4.2);
     const qx = px(44);
-    const qy = y - px(30);
+    const qy = y + px(6);
     x.fillStyle = "#ffffff";
     roundPath(x, qx - pad2, qy - pad2, qs + pad2 * 2, qs + pad2 * 2, px(10));
     x.fill();
@@ -2644,7 +2644,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     x.textAlign = "right";
     x.fillStyle = "#9fb0b6";
     x.font = font(700, 24);
-    x.fillText("\u0627\u0645\u0633\u062D \u0627\u0644\u0643\u0648\u062F \u0623\u0648 \u0627\u0643\u062A\u0628 \u0627\u0644\u0644\u064A\u0646\u0643", textRight, y);
+    x.fillText("\u0627\u0645\u0633\u062D \u0627\u0644\u0643\u0648\u062F \u0623\u0648 \u0627\u0643\u062A\u0628 \u0627\u0644\u0644\u064A\u0646\u0643", textRight, y + px(56));
     y += px(36);
     x.fillStyle = "#ffd479";
     let linkSize = 28;
@@ -2654,12 +2654,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       linkSize -= 1;
       x.font = font(800, linkSize);
     }
-    x.fillText(linkText, textRight, y);
+    x.fillText(linkText, textRight, y + px(92));
     y += px(30);
     x.fillStyle = "#5f747d";
     x.font = font(700, 20);
-    x.fillText(VERSION, textRight, y);
-    y = Math.max(y + px(20), qy + qs + pad2 + px(20));
+    x.fillText(VERSION, textRight, y + px(126));
+    y = Math.max(y + px(140), qy + qs + pad2 + px(18));
     return y;
   }
   function cardCanvas(square) {

@@ -1600,7 +1600,7 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
     const qs = px(146);
     const pad = Math.ceil((qs / qn) * 4.2);
     const qx = px(44);
-    const qy = y - px(30);
+    const qy = y + px(6);
     x.fillStyle = '#ffffff';
     roundPath(x, qx - pad, qy - pad, qs + pad * 2, qs + pad * 2, px(10));
     x.fill();
@@ -1617,7 +1617,7 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
     x.textAlign = 'right';
     x.fillStyle = '#9fb0b6';
     x.font = font(700, 24);
-    x.fillText('امسح الكود أو اكتب اللينك', textRight, y);
+    x.fillText('امسح الكود أو اكتب اللينك', textRight, y + px(56));
     y += px(36);
     x.fillStyle = '#ffd479';
     let linkSize = 28;
@@ -1627,12 +1627,12 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
         linkSize -= 1;
         x.font = font(800, linkSize);
     }
-    x.fillText(linkText, textRight, y);
+    x.fillText(linkText, textRight, y + px(92));
     y += px(30);
     x.fillStyle = '#5f747d';
     x.font = font(700, 20);
-    x.fillText(VERSION, textRight, y);
-    y = Math.max(y + px(20), qy + qs + pad + px(20));
+    x.fillText(VERSION, textRight, y + px(126));
+    y = Math.max(y + px(140), qy + qs + pad + px(18));
     return y;
 }
 
