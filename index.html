@@ -763,7 +763,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       if (Math.random() < 0.16) {
         g.obstacles.push({ pos: g.d + 620 + Math.random() * 260, kind: "pedestrian", speed: 0, w: 30, hit: false, lane: Math.random() < 0.5 ? 0 : 1, cutting: 0 });
       }
-      if (Math.random() < 0.34 - 0.18 * g.calm) {
+      if (Math.random() < 0.6 - 0.3 * g.calm) {
         g.obstacles.push({ pos: g.d + 900 + Math.random() * 500, kind: "oncoming", speed: -150, w: 80, hit: false, lane: 1, cutting: 0 });
         if (Math.random() < 0.3) {
           g.obstacles.push({ pos: g.d + 1250 + Math.random() * 500, kind: "oncoming", speed: -135, w: 80, hit: false, lane: 1, cutting: 0 });
