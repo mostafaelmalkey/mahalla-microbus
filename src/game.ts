@@ -103,7 +103,7 @@ export type Input = { gas: boolean; brake: boolean };
 export type Upgrades = { engine: number; brakes: number; capacity: number; horn: number; door: number };
 
 export const UPGRADE_MAX = { engine: 3, brakes: 3, capacity: 2, horn: 1, door: 2 };
-export const UPGRADE_COST = { engine: 320, brakes: 280, capacity: 700, horn: 220, door: 360 };
+export const UPGRADE_COST = { engine: 240, brakes: 220, capacity: 520, horn: 180, door: 280 };
 export const UPGRADE_LABEL: Record<keyof Upgrades, string> = {
     engine: 'موتور أقوى',
     brakes: 'فرامل أحسن',
@@ -121,6 +121,8 @@ export type Game = {
     fares: number;
     fines: number;
     crashGrace: number;
+    honkCd: number;
+    honkRep: number;
     tips: number;
     served: number;
     missed: number;
@@ -232,6 +234,8 @@ export function createGame(line = 0, upgrades: Upgrades = { engine: 0, brakes: 0
         fares: 0,
         fines: 0,
         crashGrace: 0,
+        honkCd: 0,
+        honkRep: 0,
         tips: 0,
         served: 0,
         missed: 0,
@@ -339,6 +343,11 @@ export function changeLane(g: Game) {
 }
 
 export function honk(g: Game) {
+    if (g.honkCd > 0) {
+        g.toast = { text: 'استنى شوية قبل الكلاكس التاني', until: g.time + 1.2 };
+        return 0;
+    }
+    g.honkCd = 2.6;
     if (g.phase === 'stand') {
         const cap = capacityOf(g);
         if (g.standPool > 0 && g.riders.length < cap) {
@@ -351,7 +360,10 @@ export function honk(g: Game) {
             }
             g.doorHold = 0.6 + 0.25 * (pulls - 1);
             g.honksCleared += pulls;
-            g.reputation += pulls;
+            if (g.honkRep < 12) {
+                g.honkRep++;
+                g.reputation += 1;
+            }
             g.floats.push({ text: 'الكلاكس لمّ +' + pulls + ' سمعة', born: g.time, tone: 'good' });
             g.toast = { text: pulls > 1 ? 'الكلاكس لمّ ' + pulls + ' ركاب' : 'الكلاكس لمّ راكب زيادة', until: g.time + 1.6 };
             return pulls;
@@ -377,7 +389,10 @@ export function honk(g: Game) {
             if (rush) rush.hasty = true;
         }
         g.doorHold = Math.max(0.2, g.doorHold - 0.55);
-        g.reputation += 1;
+        if (g.honkRep < 12) {
+            g.honkRep++;
+            g.reputation += 1;
+        }
         g.honksCleared += 1;
         g.floats.push({ text: 'الكلاكس عجّلهم +1 سمعة', born: g.time, tone: 'good' });
         g.toast = { text: near && last.trait === 'hasty' ? 'الكلاكس عجّل الراكب المستعجل' : 'الكلاكس عجّل الركاب', until: g.time + 1.3 };
@@ -385,6 +400,7 @@ export function honk(g: Game) {
     }
     let moved = 0;
     for (const o of g.obstacles) {
+        if (moved >= 1 + g.upgrades.horn) break;
         const gap = o.pos - g.d;
         const reach = 270 + 60 * g.upgrades.horn;
         if (gap > 30 && gap < reach && Math.abs(o.lane - g.targetLane) < 0.6) {
@@ -405,8 +421,11 @@ export function honk(g: Game) {
     if (moved > 0) {
         g.honksCleared += moved;
         g.toast = { text: moved > 1 ? 'الكلاكس فتحلك الطريق، ' + moved + ' عدّوا' : 'الكلاكس فتحلك الطريق', until: g.time + 1.4 };
-        g.floats.push({ text: '+1 سمعة', born: g.time, tone: 'good' });
-        g.reputation += moved;
+        if (g.honkRep < 12) {
+            g.honkRep++;
+            g.reputation += 1;
+            g.floats.push({ text: '+1 سمعة', born: g.time, tone: 'good' });
+        }
     }
     return moved;
 }
@@ -436,6 +455,7 @@ export function step(g: Game, dt: number, input: Input) {
     if (g.phase !== 'stand' && g.phase !== 'road') return;
     g.time += dt;
     g.crashGrace = Math.max(0, g.crashGrace - dt);
+    g.honkCd = Math.max(0, g.honkCd - dt);
     if (g.phase === 'road' && (input.gas || g.speed > 3)) g.started = true;
     if (g.started) g.left = Math.max(0, g.left - dt);
     g.progress = 1 - g.left / DAY;
@@ -842,6 +862,10 @@ export function result(g: Game) {
 export function rating(g: Game): { title: string; note: string } {
     const t = result(g).total;
     const m = lineOf(g).fareBase / 5;
+    if (!goalInfo(g).done || g.missed >= 4 || g.crashes > 4) {
+        if (t >= 170 * m) return { title: 'سواق شاطر', note: 'الفلوس كويسة، بس المهمة والوقفات لسه محتاجة شغل.' };
+        return { title: 'لسه بتتعلم', note: 'قلل الخبطات ووقّف عند كل وقف.' };
+    }
     if (t >= 260 * m) return { title: 'أسطى المحلة', note: 'شيفت نضيف، والخط بيقول عليك كلام حلو.' };
     if (t >= 170 * m) return { title: 'سواق شاطر', note: 'عرفت تلم وتنزّل من غير خبطات.' };
     if (t >= 80 * m) return { title: 'لسه بتتعلم', note: 'قلل الخبطات ووقّف عند كل وقف.' };

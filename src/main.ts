@@ -1371,6 +1371,7 @@ function deferRepair() {
 /* ---------- كارت النتيجة للمشاركة ---------- */
 
 const CARD_URL = 'https://mostafaelmalkey.github.io/mahalla-microbus/';
+const VERSION = 'mb-v14';
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
 function arPlural(n: number, one: string, two: string, few: string, many: string): string {
@@ -1447,19 +1448,25 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
     x.fillRect(0, 0, W, px(10));
 
     if (bus && bus.naturalWidth > 0) {
-        const bh = px(104);
-        const bw = Math.min(px(210), bh * (bus.naturalWidth / Math.max(1, bus.naturalHeight)));
-        x.drawImage(bus, px(44), px(30), bw, bh);
+        const bh = px(88);
+        const bw = Math.min(px(240), bh * (bus.naturalWidth / Math.max(1, bus.naturalHeight)));
+        x.drawImage(bus, (W - bw) / 2, px(24), bw, bh);
     }
-    x.textAlign = 'right';
+    x.textAlign = 'center';
     x.fillStyle = '#ffd479';
     x.font = font(900, 36);
-    x.fillText('لعبة ميكروباص المحلة', W - px(44), px(74));
+    x.fillText('لعبة ميكروباص المحلة', W / 2, px(146));
     x.fillStyle = '#9fb0b6';
-    x.font = font(700, 26);
-    x.fillText('شيفت ' + Math.max(1, save.shifts || 1) + ' · ' + cardDate() + ' · الأسطى مصطفى', W - px(44), px(112));
+    let accSize = 25;
+    const acc = 'شيفت ' + Math.max(1, save.shifts || 1) + ' · ' + cardDate() + ' · الأسطى مصطفى';
+    x.font = font(700, accSize);
+    while (x.measureText(acc).width > W - px(60) && accSize > 16) {
+        accSize -= 1;
+        x.font = font(700, accSize);
+    }
+    x.fillText(acc, W / 2, px(180));
 
-    let y = px(186);
+    let y = px(250);
     const badge = 'دي لعبة على الموبايل، مش شغل حقيقي';
     x.font = font(800, 26);
     const badgeW = x.measureText(badge).width + px(40);
@@ -1586,16 +1593,18 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
         y += px(40);
     }
 
+    x.fillStyle = '#9fb0b6';
+    x.font = font(700, 24);
+    x.fillText('العب من اللينك ده', W / 2, y);
+    y += px(34);
     x.fillStyle = '#ffd479';
-    const link = 'العب: mostafaelmalkey.github.io/mahalla-microbus';
-    let linkSize = 34;
-    x.font = font(800, linkSize);
-    while (x.measureText(link).width > W - px(80) && linkSize > 18) {
-        linkSize -= 2;
-        x.font = font(800, linkSize);
-    }
-    x.fillText(link, W / 2, y);
-    y += px(linkSize + 6);
+    x.font = font(800, 30);
+    x.fillText('mostafaelmalkey.github.io/mahalla-microbus', W / 2, y);
+    y += px(28);
+    x.fillStyle = '#5f747d';
+    x.font = font(700, 20);
+    x.fillText(VERSION, W / 2, y);
+    y += px(20);
     return y;
 }
 
@@ -1745,7 +1754,7 @@ function renderVeil() {
             '<div class="purse"><b>' + r.total + '</b><i>نتيجة الشيفت</i></div>' +
             '<p class="fine">الشيفت: +' + (r.fares + r.tips + r.goalBonus + r.repMoney) + ' · غرامات: -' + r.fines + ' · صيانة: -' + r.repairs + ' · في جيبك: ' + save.wallet + ' جنيه</p>' +
             '<div class="bd">' +
-            '<div><i>أجرة</i><b class="pos">' + r.money + '</b></div>' +
+            '<div><i>أجرة</i><b class="pos">' + r.fares + '</b></div>' +
             '<div><i>بقشيش</i><b class="pos">' + r.tips + '</b></div>' +
             '<div><i>غرامات وتعويضات</i><b class="' + (r.fines > 0 ? 'neg' : '') + '">' + (r.fines > 0 ? '-' : '') + r.fines + '</b></div>' +
             '<div><i>سمكرة وحفر</i><b class="' + (r.repairs > 0 ? 'neg' : '') + '">' + (r.repairs > 0 ? '-' : '') + r.repairs + '</b></div>' +
@@ -1774,7 +1783,7 @@ function renderVeil() {
             '<p class="fine">' + biggestLoss(r).loss + ' · المرة الجاية: ' + biggestLoss(r).next + '</p>' +
             '<div class="stickybar"><button id="share" class="cta ghost" type="button">شارك النتيجة</button><button id="again" class="cta" type="button">شيفت تاني</button></div>' +
             '<div id="cardbox" class="cardbox"></div>' +
-            '<p class="fine">أعلى نتيجة: ' + save.best + ' جنيه. التقدم محفوظ على الجهاز.</p>' +
+            '<p class="fine">أعلى نتيجة: ' + save.best + ' جنيه. التقدم محفوظ على الجهاز. · ' + VERSION + '</p>' +
             '</div>';
         for (const b of Array.from(veil.querySelectorAll('.up'))) {
             b.addEventListener('click', () => {
