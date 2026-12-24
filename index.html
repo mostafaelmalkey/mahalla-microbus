@@ -1914,6 +1914,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (canvas2.width !== pw || canvas2.height !== ph) {
       canvas2.width = pw;
       canvas2.height = ph;
+      const hudEl = document.getElementById("hud");
+      if (hudEl) {
+        hudEl.style.width = Math.round(cssW) + "px";
+        hudEl.style.left = canvas2.offsetLeft + "px";
+        hudEl.style.right = "auto";
+      }
     }
     const s = cssW / VW * dpr;
     ctx2.setTransform(s, 0, 0, s, 0, 0);

@@ -848,6 +848,12 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     if (canvas.width !== pw || canvas.height !== ph) {
         canvas.width = pw;
         canvas.height = ph;
+        const hudEl = document.getElementById('hud');
+        if (hudEl) {
+            hudEl.style.width = Math.round(cssW) + 'px';
+            hudEl.style.left = canvas.offsetLeft + 'px';
+            hudEl.style.right = 'auto';
+        }
     }
     const s = (cssW / VW) * dpr;
     ctx.setTransform(s, 0, 0, s, 0, 0);
