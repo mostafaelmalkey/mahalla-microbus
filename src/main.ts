@@ -738,7 +738,7 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         for (let k = 0; k < 4; k++) ctx.fillRect(-34 + k * 20, -12, 10, 12);
     }
     ctx.restore();
-    streetLabel(ctx, lm.label, sx - 8, base - 88, '#f8f1e4');
+    streetLabel(ctx, lm.label, sx - 56, base - 60, '#f8f1e4');
 }
 
 function drawStop(ctx: CanvasRenderingContext2D, sx: number, name: string, queue: number, isNext: boolean) {
