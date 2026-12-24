@@ -434,6 +434,15 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     "\u0642\u0627\u0639\u062F \u064A\u062D\u0633\u0628 \u0645\u0635\u0627\u0631\u064A\u0641 \u0627\u0644\u0634\u0647\u0631"
   ];
   var BASE_FARE = 5;
+  var TRAIT_STORY = {
+    elder: "\u0623\u0646\u0627 \u0639\u0644\u0649 \u0645\u0647\u0644\u064A \u064A\u0627 \u0627\u0628\u0646\u064A\u060C \u0645\u0634 \u0644\u0627\u062D\u0642 \u062D\u0627\u062C\u0629",
+    hasty: "\u0644\u0627\u062D\u0642 \u0627\u0644\u0645\u0634\u062D\u0645\u0629 \u0642\u0628\u0644 \u0645\u0627 \u062A\u0642\u0641\u0644",
+    calm: ""
+  };
+  function rollTrait() {
+    const r = Math.random();
+    return r < 0.3 ? "elder" : r < 0.55 ? "hasty" : "calm";
+  }
   var UPGRADE_MAX = { engine: 3, brakes: 3, capacity: 2, horn: 1, door: 2 };
   var UPGRADE_COST = { engine: 320, brakes: 280, capacity: 700, horn: 220, door: 360 };
   var UPGRADE_LABEL = {
@@ -489,6 +498,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       riders: [],
       waiting: LINES[line].stops.map((_, i) => freshQueue(i, n)),
       boarding: [],
+      lastBoard: null,
       leaving: [],
       runners: [],
       door: 0,
@@ -583,7 +593,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         g.standPool--;
         const n = lineOf(g).stops.length;
         const dest = pickDest(0, n);
-        g.riders.push({ dest, from: 0, fare: fareFor(0, dest, n), missed: false });
+        g.riders.push({ dest, from: 0, fare: fareFor(0, dest, n), missed: false, trait: rollTrait(), grumpy: false, hasty: false });
         g.doorHold = 0.6;
         g.honksCleared += 1;
         g.reputation += 1;
@@ -596,11 +606,26 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
     if (g.phase !== "road") return 0;
     if (g.doorHold > 0 && g.boarding.length > 0) {
+      const last2 = g.lastBoard;
+      const near = last2 && g.time - last2.at < 2.5;
+      if (near && last2.trait === "elder") {
+        const old = g.riders.filter((r) => r.trait === "elder" && !r.grumpy).pop();
+        if (old) old.grumpy = true;
+        g.doorHold = Math.max(0.2, g.doorHold - 0.55);
+        g.reputation = Math.max(0, g.reputation - 1);
+        g.floats.push({ text: "-1 \u0633\u0645\u0639\u0629", born: g.time, tone: "bad" });
+        g.toast = { text: "\u0627\u0644\u0643\u0644\u0627\u0643\u0633 \u0636\u0627\u064A\u0642 \u0627\u0644\u0631\u0627\u0643\u0628 \u0627\u0644\u0643\u0628\u064A\u0631\u060C \u0645\u0641\u064A\u0634 \u0628\u0642\u0634\u064A\u0634", until: g.time + 1.6 };
+        return 1;
+      }
+      if (near && last2.trait === "hasty") {
+        const rush = g.riders.filter((r) => r.trait === "hasty" && !r.hasty).pop();
+        if (rush) rush.hasty = true;
+      }
       g.doorHold = Math.max(0.2, g.doorHold - 0.55);
       g.reputation += 1;
       g.honksCleared += 1;
       g.floats.push({ text: "\u0627\u0644\u0643\u0644\u0627\u0643\u0633 \u0639\u062C\u0651\u0644\u0647\u0645 +1 \u0633\u0645\u0639\u0629", born: g.time, tone: "good" });
-      g.toast = { text: "\u0627\u0644\u0643\u0644\u0627\u0643\u0633 \u0639\u062C\u0651\u0644 \u0627\u0644\u0631\u0643\u0627\u0628", until: g.time + 1.3 };
+      g.toast = { text: near && last2.trait === "hasty" ? "\u0627\u0644\u0643\u0644\u0627\u0643\u0633 \u0639\u062C\u0651\u0644 \u0627\u0644\u0631\u0627\u0643\u0628 \u0627\u0644\u0645\u0633\u062A\u0639\u062C\u0644" : "\u0627\u0644\u0643\u0644\u0627\u0643\u0633 \u0639\u062C\u0651\u0644 \u0627\u0644\u0631\u0643\u0627\u0628", until: g.time + 1.3 };
       return 1;
     }
     let moved = 0;
@@ -689,7 +714,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
     if (g.door > 0.65 && g.boarding.length > 0 && g.riders.length < capacityOf(g)) {
       const b = g.boarding.shift();
-      g.riders.push({ dest: b.dest, from: g.nextIdx, fare: b.fare, missed: false });
+      g.riders.push({ dest: b.dest, from: g.nextIdx, fare: b.fare, missed: false, trait: b.trait, grumpy: false, hasty: false });
+      g.lastBoard = { at: g.time, trait: b.trait };
       g.floats.push({ text: "+1 \u0631\u0627\u0643\u0628", born: g.time, tone: "good" });
       g.doorHold = Math.max(g.doorHold, 0.45);
     }
@@ -712,7 +738,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (g.riders.length < capacityOf(g) && g.standPool > 0) {
       g.standPool--;
       const dest = pickDest(0, n);
-      g.riders.push({ dest, from: 0, fare: fareFor(0, dest, n), missed: false });
+      g.riders.push({ dest, from: 0, fare: fareFor(0, dest, n), missed: false, trait: rollTrait(), grumpy: false, hasty: false });
       const short = lineOf(g).stops[dest].short;
       g.shout = { text: `${short}... ${short} \u064A\u0627 \u0631\u0627\u0643\u0628`, until: g.time + 1.1 };
       g.floats.push({ text: "+1 \u0631\u0627\u0643\u0628", born: g.time, tone: "good" });
@@ -895,7 +921,14 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
           earned += r.fare;
           g.money += r.fare;
           g.served++;
-          if (smooth) tip += r.fare >= 7 ? 2 : 1;
+          if (r.grumpy) {
+            grumpy++;
+            g.complaints++;
+            g.floats.push({ text: "\u0631\u0627\u0643\u0628 \u0632\u0639\u0644\u0627\u0646\u060C \u0645\u0641\u064A\u0634 \u0628\u0642\u0634\u064A\u0634", born: g.time, tone: "bad" });
+          } else if (smooth) {
+            tip += r.fare >= 7 ? 2 : 1;
+          }
+          if (r.hasty) tip += 2;
           g.leaving.push({ at: idx, born: g.time });
         }
       } else if (r.missed) {
@@ -919,11 +952,16 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     let taken = 0;
     while (queue.length > 0 && taken < room) {
       const dest = queue.shift();
-      g.boarding.push({ dest, fare: fareFor(idx, dest, n) });
+      g.boarding.push({ dest, fare: fareFor(idx, dest, n), trait: rollTrait() });
       taken++;
     }
     g.waiting[idx] = freshQueue(idx, n).slice(0, 4);
-    if (taken > 0) g.story = { text: RIDER_STORY[Math.floor(Math.random() * RIDER_STORY.length)], until: g.time + 2.8 };
+    if (taken > 0) {
+      const first = g.boarding[0];
+      const traitLine = first ? TRAIT_STORY[first.trait] : "";
+      const line = traitLine || RIDER_STORY[Math.floor(Math.random() * RIDER_STORY.length)];
+      g.story = { text: line, until: g.time + 2.8 };
+    }
     g.doorHold = Math.max(1.1, taken * 0.42 + 0.7) * (1 - 0.18 * g.upgrades.door);
     if (g.riders.length + g.boarding.length >= capacityOf(g)) g.full = true;
     g.stopDone = g.nextPos;
