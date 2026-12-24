@@ -654,12 +654,12 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
     ctx.save();
     ctx.translate(sx, base);
     // هالة خفيفة تفصل المبنى عن الشارع المرسوم
-    const halo = ctx.createRadialGradient(0, -18, 4, 0, -18, 44);
-    halo.addColorStop(0, 'rgba(250,244,232,0.72)');
+    const halo = ctx.createRadialGradient(0, -18, 4, 0, -18, 34);
+    halo.addColorStop(0, 'rgba(250,244,232,0.30)');
     halo.addColorStop(1, 'rgba(250,244,232,0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(0, -18, 44, 0, Math.PI * 2);
+    ctx.arc(0, -18, 34, 0, Math.PI * 2);
     ctx.fill();
     ctx.lineWidth = 1;
     ctx.strokeStyle = ink;
@@ -717,13 +717,20 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         ctx.fill();
         ctx.strokeStyle = ink;
         ctx.stroke();
-        // قوس فاتح
-        ctx.fillStyle = 'rgba(246,240,228,0.55)';
+        // فتحة القوس: غامقة عشان تبان فتحة كوبري
+        ctx.fillStyle = 'rgba(38,33,29,0.62)';
         ctx.beginPath();
         ctx.moveTo(-12, 0);
         ctx.quadraticCurveTo(0, -18, 12, 0);
         ctx.closePath();
         ctx.fill();
+        ctx.strokeStyle = 'rgba(236,228,212,0.5)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-12, 0);
+        ctx.quadraticCurveTo(0, -18, 12, 0);
+        ctx.stroke();
+        ctx.lineWidth = 1;
         // درابزين
         ctx.fillStyle = '#6b6255';
         ctx.fillRect(-30, -17, 60, 3);
@@ -731,64 +738,65 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         ctx.fillStyle = 'rgba(30,26,23,0.3)';
         ctx.fillRect(-30, -2, 60, 2);
     } else if (lm.kind === 'canal') {
-        // الترعة: ميه بعمق منسوب حجر وقصبة، عشان تبان ميه مش لوح
-        const wTop = -26, wBot = 0;
-        // وش الحجر اللي الترعة محفورة فيه
-        ctx.fillStyle = '#7d7466';
+        // الترعة: ضفة بعيدة وضفة قريبة وميه طينية في النص
+        const wTop = -27, wBot = -2;
+        // الضفة البعيدة (نجيلة)
+        ctx.fillStyle = '#5c7444';
         ctx.fillRect(-32, -33, 64, 7);
-        ctx.fillStyle = '#9c9282';
+        ctx.fillStyle = '#718a53';
         ctx.fillRect(-32, -33, 64, 2);
-        ctx.fillStyle = '#4f4a41';
-        ctx.fillRect(-32, -27, 64, 1.6);
-        // الميه
+        // الميه: طينية غامقة، مش تركواز
         const water = ctx.createLinearGradient(0, wTop, 0, wBot);
-        water.addColorStop(0, '#8fc0c0');
-        water.addColorStop(0.35, '#4d868b');
-        water.addColorStop(1, '#22474f');
+        water.addColorStop(0, '#4f6d5f');
+        water.addColorStop(0.30, '#3b5b55');
+        water.addColorStop(1, '#22403f');
         ctx.fillStyle = water;
-        ctx.fillRect(-30, wTop, 60, wBot - wTop);
-        // انعكاس السما على السطح
-        ctx.fillStyle = 'rgba(232,244,240,0.42)';
-        ctx.fillRect(-30, wTop, 60, 2);
+        ctx.fillRect(-32, wTop, 64, wBot - wTop);
+        // انعكاس الضفة على أول الميه
+        ctx.fillStyle = 'rgba(120,140,96,0.35)';
+        ctx.fillRect(-32, wTop, 64, 2.5);
+        // لمعة السما
+        ctx.fillStyle = 'rgba(226,238,232,0.22)';
+        ctx.fillRect(-32, wTop + 3, 64, 1.2);
         // تمويج
-        for (let k = 0; k < 5; k++) {
-            const yy = wTop + 3.4 + k * 4.6;
-            ctx.fillStyle = 'rgba(255,255,255,' + (0.26 - k * 0.035).toFixed(2) + ')';
-            for (let x = -29; x < 27; x += 7) {
-                const dx = Math.sin(t * 1.2 + k * 1.7 + x * 0.42) * 2.4;
-                ctx.fillRect(x + dx, yy + Math.sin(t * 1.1 + x * 0.7) * 0.7, 3.6, 0.8);
+        for (let k = 0; k < 4; k++) {
+            const yy = wTop + 5.5 + k * 4.4;
+            ctx.fillStyle = 'rgba(255,255,255,' + (0.20 - k * 0.035).toFixed(2) + ')';
+            for (let x = -31; x < 30; x += 8) {
+                const dx = Math.sin(t * 1.2 + k * 1.7 + x * 0.42) * 2.6;
+                ctx.fillRect(x + dx, yy + Math.sin(t * 1.1 + x * 0.7) * 0.7, 4.2, 0.8);
             }
         }
-        // حافة الحجر اللي على اليمين
-        ctx.fillStyle = '#8b8271';
-        ctx.fillRect(-32, -30, 4, 30);
-        ctx.fillStyle = 'rgba(40,35,30,0.35)';
-        ctx.fillRect(-28, -30, 1.2, 30);
-        // قصبة على الطرف
+        // الحرف القريب: حجر غامق
+        ctx.fillStyle = '#6b6355';
+        ctx.fillRect(-32, wBot, 64, 2.5);
+        ctx.fillStyle = 'rgba(30,26,23,0.4)';
+        ctx.fillRect(-32, wBot + 1.6, 64, 1);
+        // قصبة على الحرف القريب
         ctx.strokeStyle = '#3f5d35';
         ctx.lineWidth = 1.2;
         for (let k = 0; k < 5; k++) {
-            const bx = -29 + k * 2.6;
-            const bh = 9 + (k % 3) * 4;
+            const bx = -29 + k * 2.4;
+            const bh = 8 + (k % 3) * 3.5;
             ctx.beginPath();
-            ctx.moveTo(bx, -30);
-            ctx.quadraticCurveTo(bx - 1.6, -30 - bh * 0.6, bx - 0.6 + Math.sin(t + k) * 1.4, -30 - bh);
+            ctx.moveTo(bx, wBot);
+            ctx.quadraticCurveTo(bx - 1.8, wBot - bh * 0.65, bx - 0.6 + Math.sin(t + k) * 1.4, wBot - bh);
             ctx.stroke();
         }
-        // نخلة
+        // نخلة على الضفة البعيدة
         ctx.strokeStyle = '#6a5a44';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(21, -30);
-        ctx.lineTo(24, -52);
+        ctx.moveTo(22, -33);
+        ctx.lineTo(25, -54);
         ctx.stroke();
         ctx.fillStyle = '#436b3e';
         for (let k = 0; k < 5; k++) {
             const a2 = -1.05 + k * 0.42;
             ctx.beginPath();
-            ctx.moveTo(24, -52);
-            ctx.lineTo(24 + Math.cos(a2) * 12, -52 + Math.sin(a2) * 5.5);
-            ctx.lineTo(24 + Math.cos(a2) * 8, -48.5 + Math.sin(a2) * 4);
+            ctx.moveTo(25, -54);
+            ctx.lineTo(25 + Math.cos(a2) * 12, -54 + Math.sin(a2) * 5.5);
+            ctx.lineTo(25 + Math.cos(a2) * 8, -50.5 + Math.sin(a2) * 4);
             ctx.closePath();
             ctx.fill();
         }
