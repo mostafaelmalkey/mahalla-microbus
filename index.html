@@ -1721,6 +1721,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   }
   function drawPerson(ctx2, x, feetY, i, h = 26) {
     const key = "p" + (i % 4 + 1);
+    ctx2.fillStyle = "rgba(37,31,33,0.20)";
+    ctx2.beginPath();
+    ctx2.ellipse(x, feetY + 0.5, h * 0.3, 2.4, 0, 0, Math.PI * 2);
+    ctx2.fill();
     if (ready(key)) {
       sprite(ctx2, key, x, feetY, h);
       return;
@@ -1878,6 +1882,14 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         rr(ctx2, dx - 1 + slide, y2 + 16, 14, 12, 3);
         ctx2.fill();
       }
+      const gl = ctx2.createLinearGradient(BUSX - w / 2, y2, BUSX + w / 2, y2 + h);
+      gl.addColorStop(0, "rgba(255,255,255,0)");
+      gl.addColorStop(0.42, "rgba(255,255,255,0.26)");
+      gl.addColorStop(0.52, "rgba(255,255,255,0.05)");
+      gl.addColorStop(1, "rgba(255,255,255,0)");
+      ctx2.fillStyle = gl;
+      rr(ctx2, BUSX - w / 2 + 6, y2 + 8, w - 12, 26, 5);
+      ctx2.fill();
       if (g.damage > 30) {
         ctx2.strokeStyle = "rgba(37,31,33,0.35)";
         ctx2.lineWidth = 1.3;
@@ -2001,6 +2013,19 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     drawStreet(ctx2, g.d);
     ctx2.fillStyle = "#d9d0c3";
     ctx2.fillRect(0, WALK_Y, VW, ROAD_TOP - WALK_Y);
+    ctx2.strokeStyle = "rgba(140,126,112,0.35)";
+    ctx2.lineWidth = 1;
+    const tile = g.d % 26;
+    for (let x = -26 + tile; x < VW + 26; x += 26) {
+      ctx2.beginPath();
+      ctx2.moveTo(x, WALK_Y + 1);
+      ctx2.lineTo(x - 4, ROAD_TOP - 2);
+      ctx2.stroke();
+    }
+    ctx2.fillStyle = "#c9bdad";
+    ctx2.fillRect(0, ROAD_TOP - 5, VW, 3);
+    ctx2.fillStyle = "rgba(40,33,30,0.28)";
+    ctx2.fillRect(0, ROAD_TOP - 1, VW, 3);
     ctx2.fillStyle = "#b5a89a";
     ctx2.fillRect(0, ROAD_TOP - 2, VW, 2);
     ctx2.fillStyle = C.road;
@@ -2154,13 +2179,13 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       }
     }
     if (g.speed > 100) {
-      const a = Math.min(0.3, (g.speed - 100) / 240);
-      ctx2.strokeStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
-      ctx2.lineWidth = 1.4;
-      for (let i = 0; i < 7; i++) {
-        const yy = 158 + (i * 13 + g.d * 0.04) % 66;
-        const len = 34 + i % 4 * 22;
-        const xx = 8 + (i * 71 + g.d * 2.4) % 330;
+      const a = Math.min(0.34, (g.speed - 100) / 210);
+      ctx2.strokeStyle = "rgba(255,250,235," + a.toFixed(3) + ")";
+      ctx2.lineWidth = 1.6;
+      for (let i = 0; i < 9; i++) {
+        const yy = 196 + (i * 13 + g.d * 0.05) % 54;
+        const len = 44 + i % 4 * 26;
+        const xx = 4 + (i * 71 + g.d * 2.6) % 340;
         ctx2.beginPath();
         ctx2.moveTo(xx, yy);
         ctx2.lineTo(xx + len, yy);

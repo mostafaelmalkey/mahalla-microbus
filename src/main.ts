@@ -519,6 +519,10 @@ function drawStreet(ctx: CanvasRenderingContext2D, d: number) {
 
 function drawPerson(ctx: CanvasRenderingContext2D, x: number, feetY: number, i: number, h = 26) {
     const key = 'p' + ((i % 4) + 1);
+    ctx.fillStyle = 'rgba(37,31,33,0.20)';
+    ctx.beginPath();
+    ctx.ellipse(x, feetY + 0.5, h * 0.30, 2.4, 0, 0, Math.PI * 2);
+    ctx.fill();
     if (ready(key)) {
         sprite(ctx, key, x, feetY, h);
         return;
@@ -681,6 +685,15 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
             rr(ctx, dx - 1 + slide, y + 16, 14, 12, 3);
             ctx.fill();
         }
+        // لمعة الشمس على الشبابيك
+        const gl = ctx.createLinearGradient(BUSX - w / 2, y, BUSX + w / 2, y + h);
+        gl.addColorStop(0, 'rgba(255,255,255,0)');
+        gl.addColorStop(0.42, 'rgba(255,255,255,0.26)');
+        gl.addColorStop(0.52, 'rgba(255,255,255,0.05)');
+        gl.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gl;
+        rr(ctx, BUSX - w / 2 + 6, y + 8, w - 12, 26, 5);
+        ctx.fill();
         if (g.damage > 30) {
             ctx.strokeStyle = 'rgba(37,31,33,0.35)';
             ctx.lineWidth = 1.3;
@@ -881,6 +894,21 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
 
     ctx.fillStyle = '#d9d0c3';
     ctx.fillRect(0, WALK_Y, VW, ROAD_TOP - WALK_Y);
+    // بلاط الرصيف بيمشي مع العربية
+    ctx.strokeStyle = 'rgba(140,126,112,0.35)';
+    ctx.lineWidth = 1;
+    const tile = g.d % 26;
+    for (let x = -26 + tile; x < VW + 26; x += 26) {
+        ctx.beginPath();
+        ctx.moveTo(x, WALK_Y + 1);
+        ctx.lineTo(x - 4, ROAD_TOP - 2);
+        ctx.stroke();
+    }
+    // حافة الرصيف: وش مضيء وضل تحته
+    ctx.fillStyle = '#c9bdad';
+    ctx.fillRect(0, ROAD_TOP - 5, VW, 3);
+    ctx.fillStyle = 'rgba(40,33,30,0.28)';
+    ctx.fillRect(0, ROAD_TOP - 1, VW, 3);
     ctx.fillStyle = '#b5a89a';
     ctx.fillRect(0, ROAD_TOP - 2, VW, 2);
     ctx.fillStyle = C.road;
@@ -1048,13 +1076,13 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     }
     // إحساس السرعة: خطوط بتمشي على الأسفلت
     if (g.speed > 100) {
-        const a = Math.min(0.3, (g.speed - 100) / 240);
-        ctx.strokeStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
-        ctx.lineWidth = 1.4;
-        for (let i = 0; i < 7; i++) {
-            const yy = 158 + ((i * 13 + g.d * 0.04) % 66);
-            const len = 34 + (i % 4) * 22;
-            const xx = 8 + ((i * 71 + g.d * 2.4) % 330);
+        const a = Math.min(0.34, (g.speed - 100) / 210);
+        ctx.strokeStyle = 'rgba(255,250,235,' + a.toFixed(3) + ')';
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 9; i++) {
+            const yy = 196 + ((i * 13 + g.d * 0.05) % 54);
+            const len = 44 + (i % 4) * 26;
+            const xx = 4 + ((i * 71 + g.d * 2.6) % 340);
             ctx.beginPath();
             ctx.moveTo(xx, yy);
             ctx.lineTo(xx + len, yy);
