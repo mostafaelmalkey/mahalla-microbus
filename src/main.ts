@@ -1690,7 +1690,8 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         const sx = BUSX - (pos - g.d);
         if (sx < -50 || sx > VW + 50) continue;
         const queue = k === 0 ? g.waiting[idx].length : g.waiting[idx].length > 0 ? 1 : 0;
-        if (g.line === 0) drawLandmark(ctx, sx, idx, t);
+        // المعلم جنب الوقفة مش فوقها: بعيد عنها 72 بكسل في اتجاه الطريق الجاي
+        if (g.line === 0) drawLandmark(ctx, sx + 72, idx, t);
         drawStop(ctx, sx, lineOf(g).stops[idx].short, queue, k === 0);
     }
 

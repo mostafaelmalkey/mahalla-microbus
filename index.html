@@ -2793,7 +2793,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       const sx = BUSX - (pos - g.d);
       if (sx < -50 || sx > VW + 50) continue;
       const queue = k2 === 0 ? g.waiting[idx].length : g.waiting[idx].length > 0 ? 1 : 0;
-      if (g.line === 0) drawLandmark(ctx2, sx, idx, t);
+      if (g.line === 0) drawLandmark(ctx2, sx + 72, idx, t);
       drawStop(ctx2, sx, lineOf(g).stops[idx].short, queue, k2 === 0);
     }
     for (const o of g.obstacles) {
