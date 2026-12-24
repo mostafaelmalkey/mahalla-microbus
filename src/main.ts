@@ -577,7 +577,7 @@ function setMuted(muted: boolean) {
 
 /* ---------- الرسم ---------- */
 
-const BG_H = 158;
+const BG_H = 285;
 let BG_W = 500;
 
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
