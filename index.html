@@ -563,7 +563,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     g.laneT = 0;
     g.door = 0;
     g.boarding = [];
-    g.toast = g.damage >= 30 ? { text: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0645\u062E\u0628\u0648\u0637\u0629 " + Math.round(g.damage) + "% \u0645\u0646 \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u0644\u064A \u0641\u0627\u062A\u060C \u0647\u062A\u0643\u0648\u0646 \u0623\u0628\u0637\u0623", until: g.time + 2.8 } : { text: "\u0639\u0644\u0649 \u0628\u0631\u0643\u0629 \u0627\u0644\u0644\u0647", until: g.time + 1.6 };
+    g.toast = { text: "\u0639\u0644\u0649 \u0628\u0631\u0643\u0629 \u0627\u0644\u0644\u0647", until: g.time + 1.6 };
   }
   function changeLane(g) {
     if (g.phase !== "road") return;
@@ -2098,6 +2098,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
           settled = false;
           repairDeferred = false;
           startShift(game, i, save.upgrades, 100 - save.condition, calmForShift(save.shifts || 0));
+          warnedDamage = false;
           initAudio();
           startAmbience();
           startBed();
@@ -2162,6 +2163,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   }
   var last = performance.now();
   var farHornAt = 4;
+  var warnedDamage = false;
   function frame(now) {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1e3));
     last = now;
@@ -2175,6 +2177,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (game.streak > streakBefore && game.streak >= 2) {
       sfx.streak();
       buzz(20);
+    }
+    if (!warnedDamage && game.damage >= 30 && game.phase === "road" && game.time > 1.4 && game.time < 9 && !game.shout) {
+      warnedDamage = true;
+      game.toast = { text: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0645\u062E\u0628\u0648\u0637\u0629 " + Math.round(game.damage) + "% \u0645\u0646 \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u0644\u064A \u0641\u0627\u062A\u060C \u0647\u062A\u0643\u0648\u0646 \u0623\u0628\u0637\u0623", until: game.time + 3 };
     }
     if (game.crashes > crashesBefore && now - lastCrash > 300) {
       lastCrash = now;
