@@ -653,7 +653,6 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
     const ink = 'rgba(32,27,24,0.55)';
     ctx.save();
     ctx.translate(sx, base);
-    ctx.scale(1.55, 1.55);
     // هالة خفيفة تفصل المبنى عن الشارع المرسوم
     const halo = ctx.createRadialGradient(0, -18, 4, 0, -18, 44);
     halo.addColorStop(0, 'rgba(250,244,232,0.72)');
