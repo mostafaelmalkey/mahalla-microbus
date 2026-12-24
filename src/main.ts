@@ -642,7 +642,14 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
     const base = ROAD_TOP - 16;
     ctx.save();
     ctx.translate(sx, base);
-    ctx.scale(1.18, 1.18);
+    ctx.scale(1.55, 1.55);
+    const halo = ctx.createRadialGradient(0, -22, 4, 0, -22, 52);
+    halo.addColorStop(0, 'rgba(255,248,232,0.55)');
+    halo.addColorStop(1, 'rgba(255,248,232,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, -22, 52, 0, Math.PI * 2);
+    ctx.fill();
     if (lm.kind === 'bridge') {
         ctx.fillStyle = '#8d8371';
         ctx.beginPath();
@@ -738,7 +745,7 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         for (let k = 0; k < 4; k++) ctx.fillRect(-34 + k * 20, -12, 10, 12);
     }
     ctx.restore();
-    streetLabel(ctx, lm.label, sx - 56, base - 60, '#f8f1e4');
+    streetLabel(ctx, lm.label, sx - 10, base - 92, '#f8f1e4');
 }
 
 function drawStop(ctx: CanvasRenderingContext2D, sx: number, name: string, queue: number, isNext: boolean) {
@@ -2000,7 +2007,7 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
     y += px(38);
     x.fillStyle = '#8ba0a8';
     x.font = font(700, 23);
-    x.fillText('أجرة ' + egp(r.fares) + ' + بقشيش ' + egp(r.tips) + ' + مهمة ' + egp(r.goalBonus) + ' + سمعة ' + egp(r.repMoney) + ' − غرامات ' + egp(r.fines) + ' − سمكرة ' + egp(r.repairs), W / 2, y);
+    x.fillText('أجرة ' + egp(r.fares) + ' + بدل ' + egp(r.lap) + ' + بقشيش ' + egp(r.tips) + ' + مهمة ' + egp(r.goalBonus) + ' + سمعة ' + egp(r.repMoney) + ' − غرامات ' + egp(r.fines) + ' − سمكرة ' + egp(r.repairs), W / 2, y);
 
     y += px(60);
     x.fillStyle = '#f8f1e4';
@@ -2283,9 +2290,10 @@ function renderVeil() {
             '<p class="kick">الشيفت #' + Math.max(1, save.shifts) + ' · ' + lineOf(game).name + '</p>' +
             '<h1 class="t">' + rate.title + '</h1>' +
             '<div class="purse"><b>' + r.total + '</b><i>نتيجة الشيفت</i></div>' +
-            '<p class="fine">الشيفت: +' + egp(r.fares + r.tips + r.goalBonus + r.repMoney) + ' · غرامات: -' + egp(r.fines) + ' · صيانة: -' + egp(r.repairs) + ' · في جيبك: ' + egp(save.wallet) + ' جنيه</p>' +
+            '<p class="fine">الشيفت: +' + egp(r.fares + r.lap + r.tips + r.goalBonus + r.repMoney) + ' · غرامات: -' + egp(r.fines) + ' · صيانة: -' + egp(r.repairs) + ' · في جيبك: ' + egp(save.wallet) + ' جنيه</p>' +
             '<div class="bd">' +
             '<div><i>أجرة</i><b class="pos">' + egp(r.fares) + '</b></div>' +
+            (r.lap > 0 ? '<div><i>بدل آخر لفة</i><b class="pos">+' + egp(r.lap) + '</b></div>' : '') +
             '<div><i>بقشيش</i><b class="pos">' + r.tips + '</b></div>' +
             '<div><i>غرامات وتعويضات</i><b class="' + (r.fines > 0 ? 'neg' : '') + '">' + (r.fines > 0 ? '-' : '') + r.fines + '</b></div>' +
             '<div><i>سمكرة وحفر</i><b class="' + (r.repairs > 0 ? 'neg' : '') + '">' + (r.repairs > 0 ? '-' : '') + r.repairs + '</b></div>' +

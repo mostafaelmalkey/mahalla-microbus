@@ -118,6 +118,7 @@ export type Game = {
     time: number;
     left: number;
     money: number;
+    lapBonus: number;
     fares: number;
     fines: number;
     crashGrace: number;
@@ -233,6 +234,7 @@ export function createGame(line = 0, upgrades: Upgrades = { engine: 0, brakes: 0
         time: 0,
         left: DAY,
         money: 0,
+        lapBonus: 0,
         fares: 0,
         fines: 0,
         crashGrace: 0,
@@ -744,7 +746,8 @@ function serveStop(g: Game) {
                 const lapBonus = g.left <= 60 ? Math.round(r.fare * 0.5) : 0;
                 earned += r.fare + lapBonus;
                 g.money += r.fare + lapBonus;
-                g.fares += r.fare + lapBonus;
+                g.lapBonus += lapBonus;
+                g.fares += r.fare;
                 g.served++;
                 if (r.grumpy) {
                     grumpy++;
@@ -858,7 +861,7 @@ export function result(g: Game) {
     let bestIdx = 0;
     for (let i = 1; i < g.stopEarn.length; i++) if (g.stopEarn[i] > g.stopEarn[bestIdx]) bestIdx = i;
     const bestStop = g.stopEarn[bestIdx] > 0 ? lineOf(g).stops[bestIdx].short + ' · ' + g.stopEarn[bestIdx] + ' جنيه' : '';
-    return { money: g.money, fares: g.fares, fines: g.fines, tips: g.tips, repairs, total, goalBonus, goal: gi.text, reputation: g.reputation, repMoney: g.reputation * 2, happyStops: g.happyStops, streak: g.maxStreak, served: g.served, missed: g.missed, complaints: g.complaints, damage: g.damage, crashes: g.crashes, cuts: g.cuts, bestStop };
+    return { money: g.money, fares: g.fares, lap: g.lapBonus, fines: g.fines, tips: g.tips, repairs, total, goalBonus, goal: gi.text, reputation: g.reputation, repMoney: g.reputation * 2, happyStops: g.happyStops, streak: g.maxStreak, served: g.served, missed: g.missed, complaints: g.complaints, damage: g.damage, crashes: g.crashes, cuts: g.cuts, bestStop };
 }
 
 export function rating(g: Game): { title: string; note: string } {
