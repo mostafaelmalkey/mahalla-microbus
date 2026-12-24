@@ -5,6 +5,8 @@ import type { Game, Obstacle, Upgrades } from './game';
 
 const VW = 360;
 const VH = 270;
+const YOFF = 80;
+const VH_VIEW = VH + YOFF;
 const BUSX = 288;
 const BUS_W = 106;
 const BUS_H = 56;
@@ -1342,9 +1344,41 @@ function drawRoadside(ctx: CanvasRenderingContext2D, d: number) {
 
 let dprCap = 0;
 let slowFrames = 0;
+function drawSkyline(ctx: CanvasRenderingContext2D) {
+    // مسطحات بعيدة بلون مهيّج، بمأذنة وخزان مياه، تفصل السما عن صورة الشارع
+    const haze = ctx.createLinearGradient(0, 0, 0, YOFF + 10);
+    haze.addColorStop(0, 'rgba(210,224,229,0.95)');
+    haze.addColorStop(1, 'rgba(224,231,226,0.95)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, VW, YOFF + 6);
+    const blocks: Array<[number, number, number]> = [
+        [0, 34, 46], [40, 26, 30], [72, 44, 58], [122, 22, 26], [150, 36, 40],
+        [192, 28, 34], [226, 46, 62], [278, 24, 28], [308, 38, 44], [352, 30, 24]
+    ];
+    for (let i = 0; i < blocks.length; i++) {
+        const [x, w, h] = blocks[i];
+        ctx.fillStyle = i % 2 ? 'rgba(176,193,196,0.85)' : 'rgba(163,182,187,0.85)';
+        ctx.fillRect(x, YOFF + 6 - h, w, h);
+        ctx.fillStyle = 'rgba(214,225,226,0.55)';
+        ctx.fillRect(x, YOFF + 6 - h, w, 2);
+    }
+    // مأذنة
+    ctx.fillStyle = 'rgba(150,170,176,0.95)';
+    ctx.fillRect(258, 8, 5, YOFF + 6 - 8);
+    ctx.fillRect(255, 26, 11, 3);
+    ctx.beginPath();
+    ctx.arc(260.5, 8, 4, Math.PI, 0);
+    ctx.fill();
+    // خزان مياه على السطح
+    ctx.fillStyle = 'rgba(140,160,166,0.9)';
+    ctx.fillRect(196, YOFF - 16, 14, 10);
+    ctx.fillRect(198, YOFF - 6, 3, 6);
+    ctx.fillRect(205, YOFF - 6, 3, 6);
+}
+
 function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game, t: number) {
     const cssW = canvas.clientWidth || 320;
-    const cssH = (cssW * VH) / VW;
+    const cssH = (cssW * VH_VIEW) / VW;
     if (!dprCap) {
         dprCap = Math.min(3, window.devicePixelRatio || 1);
         (window as any).__dpr = dprCap;
@@ -1364,8 +1398,18 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     }
     const s = (cssW / VW) * dpr;
     ctx.setTransform(s, 0, 0, s, 0, 0);
-    ctx.clearRect(0, 0, VW, VH);
+    ctx.clearRect(0, 0, VW, VH_VIEW);
 
+    // سماء أعلى ومسطحات بعيدة: الشاشة بقت أطول من غير ما العربية تصغر
+    const up = ctx.createLinearGradient(0, 0, 0, ROAD_TOP + YOFF);
+    up.addColorStop(0, '#c9dfe9');
+    up.addColorStop(0.5, '#dbe9ef');
+    up.addColorStop(1, '#f8f1e5');
+    ctx.fillStyle = up;
+    ctx.fillRect(0, 0, VW, ROAD_TOP + YOFF);
+    drawSkyline(ctx);
+    ctx.save();
+    ctx.translate(0, YOFF);
     const sky = ctx.createLinearGradient(0, 0, 0, ROAD_TOP);
     sky.addColorStop(0, '#dbe9ef');
     sky.addColorStop(1, '#f8f1e5');
@@ -1617,7 +1661,7 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     const tint = dayTint(g);
     if (tint.alpha > 0.001) {
         ctx.fillStyle = 'rgba(' + tint.color + ',' + tint.alpha.toFixed(3) + ')';
-        ctx.fillRect(0, 0, VW, VH);
+        ctx.fillRect(0, -YOFF, VW, VH + YOFF);
     }
     // تدريج لوني خفيف: دفا فوق، عمق تحت، وفينييت على الحواف
     const warm = ctx.createLinearGradient(0, ROAD_TOP - 150, 0, ROAD_TOP + 30);
@@ -1634,7 +1678,7 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     vig.addColorStop(0, 'rgba(20,16,14,0)');
     vig.addColorStop(1, 'rgba(20,16,14,0.30)');
     ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, VW, VH);
+    ctx.fillRect(0, -YOFF, VW, VH + YOFF);
 
     if (tint.night > 0.05) {
         // النور الأمامي
@@ -1657,6 +1701,7 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         bubble(ctx, VW / 2, 182, g.toast.text, bad ? 'red' : 'ink');
         ctx.globalAlpha = 1;
     }
+    ctx.restore();
 }
 
 /* ---------- الواجهة ---------- */

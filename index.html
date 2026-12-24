@@ -139,7 +139,7 @@
     }
     /* ---------- الأزرار ---------- */
     .pad {
-        flex: 1 1 auto; height: auto; min-height: 132px; max-height: 380px;
+        flex: 0 0 auto; height: 122px; min-height: 118px; max-height: 132px;
         display: grid; gap: 10px; direction: ltr;
         grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr;
         grid-template-areas: "horn lane" "brake gas";
@@ -210,7 +210,7 @@
     .pedal.brake { grid-area: brake; background: linear-gradient(180deg, #f9f3e7, #ddd0b8); color: #3a2f1f; box-shadow: 0 6px 0 #a99a7d; }
     .pad.stand { flex: 1 1 auto; height: auto; max-height: none; grid-template-rows: auto 1fr; }
     .pad.stand .klaxon { grid-area: 1 / 1 / 2 / 3; min-height: 48px; font-size: 15px; }
-    .pad.stand .pedal.go { min-height: 88px; max-height: 260px; }
+    .pad.stand .pedal.go { min-height: 84px; max-height: 120px; }
     .pedal.go {
         grid-area: 2 / 1 / 3 / 3; background: linear-gradient(180deg, var(--gold2), var(--gold));
         color: #3a2a08; box-shadow: 0 6px 0 #a86f16; font-size: 23px;
@@ -349,7 +349,7 @@
         h1.t { font-size: 22px; }
         .hero .art { width: 84px; }
         .purse b { font-size: 38px; }
-        .pad { min-height: 112px; height: 30vh; }
+        .pad { min-height: 112px; height: 122px; }
     }
     @media (orientation: landscape) and (max-height: 560px) {
         body { overflow: hidden; }
@@ -415,14 +415,14 @@
         .top { padding: 2px 6px; }
         .stage { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0; }
         .stage #c { width: auto; height: 100%; max-width: 100%; }
-        .pad { flex: 0 0 auto; height: 32vh; min-height: 104px; max-height: 200px; }
+        .pad { flex: 0 0 auto; height: 122px; min-height: 108px; max-height: 130px; }
         .foot { display: none; }
         .strip { flex: 0 0 auto; }
         .klaxon, .snd { min-height: 44px; }
     }
     @media (max-height: 560px) {
         .foot { display: none; }
-        .pad { min-height: 112px; }
+        .pad { min-height: 108px; }
         .app { gap: 6px; }
     }
 </style>
@@ -1276,6 +1276,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   // src/main.ts
   var VW = 360;
   var VH = 270;
+  var YOFF = 80;
+  var VH_VIEW = VH + YOFF;
   var BUSX = 288;
   var BUS_W = 106;
   var BUS_H = 56;
@@ -2435,9 +2437,45 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   }
   var dprCap = 0;
   var slowFrames = 0;
+  function drawSkyline(ctx2) {
+    const haze = ctx2.createLinearGradient(0, 0, 0, YOFF + 10);
+    haze.addColorStop(0, "rgba(210,224,229,0.95)");
+    haze.addColorStop(1, "rgba(224,231,226,0.95)");
+    ctx2.fillStyle = haze;
+    ctx2.fillRect(0, 0, VW, YOFF + 6);
+    const blocks = [
+      [0, 34, 46],
+      [40, 26, 30],
+      [72, 44, 58],
+      [122, 22, 26],
+      [150, 36, 40],
+      [192, 28, 34],
+      [226, 46, 62],
+      [278, 24, 28],
+      [308, 38, 44],
+      [352, 30, 24]
+    ];
+    for (let i = 0; i < blocks.length; i++) {
+      const [x, w, h] = blocks[i];
+      ctx2.fillStyle = i % 2 ? "rgba(176,193,196,0.85)" : "rgba(163,182,187,0.85)";
+      ctx2.fillRect(x, YOFF + 6 - h, w, h);
+      ctx2.fillStyle = "rgba(214,225,226,0.55)";
+      ctx2.fillRect(x, YOFF + 6 - h, w, 2);
+    }
+    ctx2.fillStyle = "rgba(150,170,176,0.95)";
+    ctx2.fillRect(258, 8, 5, YOFF + 6 - 8);
+    ctx2.fillRect(255, 26, 11, 3);
+    ctx2.beginPath();
+    ctx2.arc(260.5, 8, 4, Math.PI, 0);
+    ctx2.fill();
+    ctx2.fillStyle = "rgba(140,160,166,0.9)";
+    ctx2.fillRect(196, YOFF - 16, 14, 10);
+    ctx2.fillRect(198, YOFF - 6, 3, 6);
+    ctx2.fillRect(205, YOFF - 6, 3, 6);
+  }
   function draw(ctx2, canvas2, g, t) {
     const cssW = canvas2.clientWidth || 320;
-    const cssH = cssW * VH / VW;
+    const cssH = cssW * VH_VIEW / VW;
     if (!dprCap) {
       dprCap = Math.min(3, window.devicePixelRatio || 1);
       window.__dpr = dprCap;
@@ -2457,7 +2495,16 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
     const s = cssW / VW * dpr;
     ctx2.setTransform(s, 0, 0, s, 0, 0);
-    ctx2.clearRect(0, 0, VW, VH);
+    ctx2.clearRect(0, 0, VW, VH_VIEW);
+    const up = ctx2.createLinearGradient(0, 0, 0, ROAD_TOP + YOFF);
+    up.addColorStop(0, "#c9dfe9");
+    up.addColorStop(0.5, "#dbe9ef");
+    up.addColorStop(1, "#f8f1e5");
+    ctx2.fillStyle = up;
+    ctx2.fillRect(0, 0, VW, ROAD_TOP + YOFF);
+    drawSkyline(ctx2);
+    ctx2.save();
+    ctx2.translate(0, YOFF);
     const sky = ctx2.createLinearGradient(0, 0, 0, ROAD_TOP);
     sky.addColorStop(0, "#dbe9ef");
     sky.addColorStop(1, "#f8f1e5");
@@ -2686,7 +2733,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const tint = dayTint(g);
     if (tint.alpha > 1e-3) {
       ctx2.fillStyle = "rgba(" + tint.color + "," + tint.alpha.toFixed(3) + ")";
-      ctx2.fillRect(0, 0, VW, VH);
+      ctx2.fillRect(0, -YOFF, VW, VH + YOFF);
     }
     const warm = ctx2.createLinearGradient(0, ROAD_TOP - 150, 0, ROAD_TOP + 30);
     warm.addColorStop(0, "rgba(255,224,164," + (0.16 * (1 - tint.night * 0.7)).toFixed(3) + ")");
@@ -2702,7 +2749,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     vig.addColorStop(0, "rgba(20,16,14,0)");
     vig.addColorStop(1, "rgba(20,16,14,0.30)");
     ctx2.fillStyle = vig;
-    ctx2.fillRect(0, 0, VW, VH);
+    ctx2.fillRect(0, -YOFF, VW, VH + YOFF);
     if (tint.night > 0.05) {
       const grd = ctx2.createLinearGradient(BUSX - 60, BUS_BOTTOM - 20, BUSX - 170, BUS_BOTTOM - 10);
       grd.addColorStop(0, "rgba(255,240,190," + (0.32 * tint.night).toFixed(3) + ")");
@@ -2721,6 +2768,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       bubble(ctx2, VW / 2, 182, g.toast.text, bad ? "red" : "ink");
       ctx2.globalAlpha = 1;
     }
+    ctx2.restore();
   }
   var canvas = document.getElementById("c");
   var ctx = canvas.getContext("2d");
