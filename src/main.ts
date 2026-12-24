@@ -676,6 +676,31 @@ function drawStreet(ctx: CanvasRenderingContext2D, d: number) {
     const stripTop = ROAD_TOP - stripH;
     const upH = (splitY - srcTop) * scale;
     const lowH = (srcH - splitY) * scale;
+    // ===== السما الحقيقية فوق الصورة =====
+    // صورة مولّدة (سما فجر، تلات مآذن، نخل، والبلد البعيد في ضباب) بتترسم بعرض
+    // الشاشة وبنسبها الطبيعية: تغطية كاملة من غير أي شد في أي اتجاه، وقص من
+    // الجناب بس. حافتها السفلية على حافة الصورة، والوصلة بتتدوب بضباب في الكود
+    // مش بخط، فالصورة مش بتبان مقصوصة.
+    const skyImg = IMG.sky;
+    if (ready('sky')) {
+        const gapH = stripTop + YOFF;
+        const cover = Math.max(VW / skyImg.naturalWidth, gapH / skyImg.naturalHeight);
+        const dw = skyImg.naturalWidth * cover;
+        const dh = skyImg.naturalHeight * cover;
+        ctx.drawImage(skyImg, (VW - dw) / 2, stripTop - dh, dw, dh);
+        const hzUp = ctx.createLinearGradient(0, stripTop - 26, 0, stripTop);
+        hzUp.addColorStop(0, 'rgba(243,232,212,0)');
+        hzUp.addColorStop(0.55, 'rgba(243,232,212,0.22)');
+        hzUp.addColorStop(1, 'rgba(243,232,212,0.62)');
+        ctx.fillStyle = hzUp;
+        ctx.fillRect(0, stripTop - 26, VW, 26);
+        const hzDown = ctx.createLinearGradient(0, stripTop, 0, stripTop + 30);
+        hzDown.addColorStop(0, 'rgba(243,232,212,0.62)');
+        hzDown.addColorStop(0.35, 'rgba(243,232,212,0.40)');
+        hzDown.addColorStop(1, 'rgba(243,232,212,0)');
+        ctx.fillStyle = hzDown;
+        ctx.fillRect(0, stripTop, VW, 30);
+    }
     // التكرار بيغطي الشاشة كلها: وشوش العمار بتتعكس بالتبادل، والمحلات بتفضل مقروءة
     const k1 = Math.ceil((VW + off) / BG_W) + 1;
     for (let k = -1; k < k1; k++) {
@@ -1815,24 +1840,6 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
 
     drawStreet(ctx, g.d);
 
-    // سما فوق حافة الصورة: الصورة بتتقص عند أول صف فيها، فبنحط سما مرسومة
-    // بتدرج حقيقي من أزرق مغبر فوق لكريمي دافي عند الأفق، وبتلاشي طويل عشان
-    // حافة الصورة تدوب في السما بدل ما تقف على خط.
-    const SKY_STRIP = 50;
-    const sk = ctx.createLinearGradient(0, 0, 0, SKY_STRIP);
-    sk.addColorStop(0, '#c6d5de');
-    sk.addColorStop(0.45, '#dde2dd');
-    sk.addColorStop(0.78, '#ece5d6');
-    sk.addColorStop(1, '#f2e8d6');
-    ctx.fillStyle = sk;
-    ctx.fillRect(0, 0, VW, SKY_STRIP);
-    const feath = ctx.createLinearGradient(0, SKY_STRIP, 0, SKY_STRIP + 16);
-    feath.addColorStop(0, 'rgba(242,232,214,1)');
-    feath.addColorStop(0.35, 'rgba(242,232,214,0.55)');
-    feath.addColorStop(1, 'rgba(242,232,214,0)');
-    ctx.fillStyle = feath;
-    ctx.fillRect(0, SKY_STRIP, VW, 16);
-
 
     ctx.fillStyle = '#d9d0c3';
     ctx.fillRect(0, WALK_Y, VW, ROAD_TOP - WALK_Y);
@@ -2447,7 +2454,7 @@ function deferRepair() {
 /* ---------- كارت النتيجة للمشاركة ---------- */
 
 const CARD_URL = 'https://mostafaelmalkey.github.io/mahalla-microbus/';
-const VERSION = 'mb-v18';
+const VERSION = 'mb-v19';
 (window as unknown as { __qr?: string[] }).__qr = QR_ROWS;
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 

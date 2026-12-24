@@ -15,6 +15,7 @@ VOICE_FILES += [(f'v{i:02d}', os.path.join(ROOT, 'audio2', f'v{i:02d}.mp3')) for
 
 ART_FILES = [
     ('street', '/tmp/street.webp'),
+    ('sky', '/tmp/sky.webp'),
     ('bus', '/tmp/bus.webp'),
     ('tuktuk', '/tmp/tuktuk.webp'),
     ('car', '/tmp/car.webp'),
@@ -35,7 +36,7 @@ def main():
         js = fh.read()
     voices = {k: data_uri(p, 'audio/mpeg') for k, p in VOICE_FILES if os.path.exists(p)}
     art = {k: data_uri(p, 'image/webp') for k, p in ART_FILES if os.path.exists(p)}
-    if len(voices) != 18 or len(art) != 8:
+    if len(voices) != 18 or len(art) != 9:
         sys.exit('missing assets: %d voices, %d art' % (len(voices), len(art)))
 
     with io.open(HTML, encoding='utf-8') as fh:
