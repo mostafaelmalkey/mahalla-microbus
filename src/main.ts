@@ -624,6 +624,122 @@ function drawPerson(ctx: CanvasRenderingContext2D, x: number, feetY: number, i: 
     ctx.fill();
 }
 
+
+type Landmark = { label: string; kind: 'bridge' | 'canal' | 'factory' | 'mosque' | 'square' | 'shops' };
+
+// معالم المحلة: كل وقفة ليها علامة باينة على الأفق
+const LANDMARKS: Landmark[] = [
+    { label: 'كوبري الشون', kind: 'bridge' },
+    { label: 'الترعة', kind: 'canal' },
+    { label: 'الورش', kind: 'shops' },
+    { label: 'مصانع الغزل', kind: 'factory' },
+    { label: 'الجامع', kind: 'mosque' },
+    { label: 'ميدان المشحمة', kind: 'square' },
+];
+
+function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: number) {
+    const lm = LANDMARKS[i % LANDMARKS.length];
+    const base = ROAD_TOP - 16;
+    ctx.save();
+    ctx.translate(sx, base);
+    if (lm.kind === 'bridge') {
+        ctx.fillStyle = '#b9ab93';
+        ctx.beginPath();
+        ctx.moveTo(-34, 0);
+        ctx.lineTo(-34, -16);
+        ctx.quadraticCurveTo(0, -40, 34, -16);
+        ctx.lineTo(34, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(37,31,33,0.35)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#9b8d76';
+        ctx.fillRect(-36, -20, 72, 4);
+        ctx.fillStyle = 'rgba(60,52,45,0.35)';
+        for (let k = -30; k <= 30; k += 12) ctx.fillRect(k, -19, 3, 5);
+    } else if (lm.kind === 'canal') {
+        ctx.fillStyle = '#6f9aa0';
+        ctx.fillRect(-40, -12, 80, 12);
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        for (let k = -34; k < 36; k += 14) ctx.fillRect(k, -10 + Math.sin(t * 1.6 + k) * 1.2, 8, 1.6);
+        ctx.fillStyle = '#a99a82';
+        ctx.fillRect(-42, -15, 84, 4);
+    } else if (lm.kind === 'factory') {
+        ctx.fillStyle = '#a2927b';
+        ctx.fillRect(-38, -26, 76, 26);
+        ctx.fillStyle = '#8d7d68';
+        for (let k = 0; k < 3; k++) {
+            ctx.beginPath();
+            ctx.moveTo(-36 + k * 26, -26);
+            ctx.lineTo(-22 + k * 26, -34);
+            ctx.lineTo(-10 + k * 26, -26);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.fillStyle = '#8d7d68';
+        ctx.fillRect(-30, -52, 8, 26);
+        ctx.fillRect(6, -46, 7, 20);
+        for (let k = 0; k < 3; k++) {
+            const age = (t * 0.35 + k * 0.33) % 1;
+            ctx.globalAlpha = 0.32 * (1 - age);
+            ctx.fillStyle = '#e9e3d6';
+            ctx.beginPath();
+            ctx.arc(-26 + age * 6, -54 - age * 18, 4 + age * 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+    } else if (lm.kind === 'mosque') {
+        ctx.fillStyle = '#c9bda6';
+        ctx.fillRect(-30, -20, 60, 20);
+        ctx.beginPath();
+        ctx.arc(0, -20, 15, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#8fae9f';
+        ctx.beginPath();
+        ctx.arc(0, -20, 13, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#c9bda6';
+        ctx.fillRect(26, -46, 6, 46);
+        ctx.beginPath();
+        ctx.arc(29, -46, 5, Math.PI, 0);
+        ctx.fill();
+        ctx.strokeStyle = '#f2b53c';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(29, -53, 2.4, 0, Math.PI * 2);
+        ctx.stroke();
+    } else if (lm.kind === 'square') {
+        ctx.fillStyle = '#b6a891';
+        ctx.fillRect(-26, -8, 52, 8);
+        ctx.fillStyle = '#a2937c';
+        ctx.fillRect(-6, -40, 12, 34);
+        ctx.fillStyle = '#e6dfd0';
+        ctx.beginPath();
+        ctx.arc(0, -42, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(37,31,33,0.4)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+    } else {
+        ctx.fillStyle = '#c4b49a';
+        ctx.fillRect(-40, -24, 80, 24);
+        for (let k = 0; k < 4; k++) {
+            ctx.fillStyle = k % 2 ? '#d9c9ae' : '#8fb3ab';
+            ctx.beginPath();
+            ctx.moveTo(-38 + k * 20, -24);
+            ctx.lineTo(-28 + k * 20, -33);
+            ctx.lineTo(-18 + k * 20, -24);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.fillStyle = '#5d564e';
+        for (let k = 0; k < 4; k++) ctx.fillRect(-34 + k * 20, -12, 10, 12);
+    }
+    ctx.restore();
+    streetLabel(ctx, lm.label, sx, base - 46, '#f8f1e4');
+}
+
 function drawStop(ctx: CanvasRenderingContext2D, sx: number, name: string, queue: number, isNext: boolean) {
     ctx.strokeStyle = '#8a8078';
     ctx.lineWidth = 2;
@@ -1277,6 +1393,7 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         const sx = BUSX - (pos - g.d);
         if (sx < -50 || sx > VW + 50) continue;
         const queue = k === 0 ? g.waiting[idx].length : g.waiting[idx].length > 0 ? 1 : 0;
+        if (g.line === 0) drawLandmark(ctx, sx, idx, t);
         drawStop(ctx, sx, lineOf(g).stops[idx].short, queue, k === 0);
     }
 
