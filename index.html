@@ -89,6 +89,12 @@
         font-size: 10.5px; line-height: 1.6; color: #74868f;
     }
     .foot b { color: #a8bcc4; font-weight: 700; }
+    .lanechip {
+        display: inline-block; padding: 2px 8px; border-radius: 999px; margin-inline-end: 4px;
+        background: rgba(47,156,138,0.2); color: #9fe0d1; font-size: 10px; font-weight: 700;
+        border: 1px solid rgba(47,156,138,0.35);
+    }
+    .lanechip.far { background: rgba(242,181,60,0.18); color: var(--gold2); border-color: rgba(242,181,60,0.4); }
     .klaxon {
         grid-area: horn; min-height: 44px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.16);
         background: rgba(255,255,255,0.07); color: var(--cream); font: 700 14px var(--font); cursor: pointer;
@@ -221,7 +227,7 @@
     </div>
     <div class="strip hide" id="strip"></div>
     <div class="pad hide" id="pad"></div>
-    <div class="foot"><b>بنزين</b> تمشي · <b>فرامل</b> تقف · <b>اسحب</b> على الشاشة تغيّر الحارة وتعدّي التوك توك</div>
+    <div class="foot"><span id="laneChip" class="lanechip">الحارة الأولى</span> <b>بنزين</b> تمشي · <b>فرامل</b> تقف · <b>اسحب</b> على الشاشة تغيّر الحارة وتعدّي التوك توك</div>
 </div>
 <div id="veil" class="veil show"></div>
 <script>
@@ -392,6 +398,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   function changeLane(g) {
     if (g.phase !== "road") return;
     g.targetLane = g.targetLane === 0 ? 1 : 0;
+    g.toast = { text: g.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" : "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649", until: g.time + 1 };
   }
   function step(g, dt, input2) {
     if (g.phase !== "stand" && g.phase !== "road") return;
@@ -1026,7 +1033,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     for (let i = 0; i < queue; i++) drawPerson(ctx2, sx - 14 + i * 11, WALK_Y + 8, i + sx, 27);
   }
   function drawObstacle(ctx2, sx, o, t) {
-    const bottom = BUS_BOTTOM - 2 - (o.lane === 1 ? 16 : 0);
+    const bottom = BUS_BOTTOM - 2 - (o.lane === 1 ? 26 : 0);
     if (o.kind === "toktok" && ready("tuktuk")) {
       const h = 38;
       ctx2.fillStyle = "rgba(37,31,33,0.18)";
@@ -1245,17 +1252,17 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       if (h.kind === "hole") {
         ctx2.fillStyle = "#3a3532";
         ctx2.beginPath();
-        ctx2.ellipse(sx, 226 - (h.lane === 1 ? 16 : 0), 17, 6, 0, 0, Math.PI * 2);
+        ctx2.ellipse(sx, 226 - (h.lane === 1 ? 26 : 0), 17, 6, 0, 0, Math.PI * 2);
         ctx2.fill();
         ctx2.strokeStyle = "#726a63";
         ctx2.lineWidth = 1.5;
         ctx2.stroke();
       } else {
         ctx2.fillStyle = "#e0c257";
-        rr(ctx2, sx - 20, 222 - (h.lane === 1 ? 16 : 0), 40, 9, 4);
+        rr(ctx2, sx - 20, 222 - (h.lane === 1 ? 26 : 0), 40, 9, 4);
         ctx2.fill();
         ctx2.fillStyle = "rgba(37,31,33,0.55)";
-        for (let i = 0; i < 4; i++) ctx2.fillRect(sx - 16 + i * 10, 222 - (h.lane === 1 ? 16 : 0), 4, 9);
+        for (let i = 0; i < 4; i++) ctx2.fillRect(sx - 16 + i * 10, 222 - (h.lane === 1 ? 26 : 0), 4, 9);
       }
     }
     for (let k = 0; k < 4; k++) {
@@ -1290,7 +1297,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       drawPerson(ctx2, x, BUS_BOTTOM - 4, i + 1, 26);
     }
     ctx2.save();
-    ctx2.translate(0, -g.laneT * 16);
+    ctx2.translate(0, -g.laneT * 26);
     drawBus(ctx2, g, t);
     ctx2.restore();
     if (g.speed > 50 && ready("street")) {
@@ -1417,6 +1424,15 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     el.addEventListener("pointercancel", off);
     el.addEventListener("pointerleave", off);
   }
+  var laneKey = -1;
+  function renderLane() {
+    const el = document.getElementById("laneChip");
+    if (!el) return;
+    if (laneKey === game.targetLane) return;
+    laneKey = game.targetLane;
+    el.textContent = game.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" : "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649";
+    el.className = "lanechip" + (game.targetLane === 1 ? " far" : "");
+  }
   var stripKey = "";
   function renderStrip() {
     if (phase !== "road" && phase !== "stand") {
@@ -1540,6 +1556,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       renderPad();
     }
     renderStrip();
+    renderLane();
     engineUpdate(game.speed, game.phase === "road" || game.phase === "stand");
     draw(ctx, canvas, game, t);
     requestAnimationFrame(frame);
