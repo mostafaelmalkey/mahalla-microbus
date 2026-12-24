@@ -577,7 +577,7 @@ function setMuted(muted: boolean) {
 
 /* ---------- الرسم ---------- */
 
-const BG_H = 285;
+const BG_H = 190;
 let BG_W = 500;
 
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -1811,6 +1811,22 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
 
     drawStreet(ctx, g.d);
 
+    // شريط السما فوق حافة الصورة: الصورة مبتوصلش لفوق فبتتقص عند أول صف فيها،
+    // فبنحط سما مرسومة فوق أول 36 وحدة بحد حاد وفيثر 3 بكسل بس، من غير أي
+    // تلوين على المباني تحته.
+    const SKY_STRIP = 36;
+    const sk = ctx.createLinearGradient(0, 0, 0, SKY_STRIP);
+    sk.addColorStop(0, '#c6dce8');
+    sk.addColorStop(0.72, '#dfe9e6');
+    sk.addColorStop(1, 'rgba(240,236,226,0.92)');
+    ctx.fillStyle = sk;
+    ctx.fillRect(0, 0, VW, SKY_STRIP);
+    const feath = ctx.createLinearGradient(0, SKY_STRIP, 0, SKY_STRIP + 3);
+    feath.addColorStop(0, 'rgba(240,236,226,0.92)');
+    feath.addColorStop(1, 'rgba(240,236,226,0)');
+    ctx.fillStyle = feath;
+    ctx.fillRect(0, SKY_STRIP, VW, 3);
+
 
     ctx.fillStyle = '#d9d0c3';
     ctx.fillRect(0, WALK_Y, VW, ROAD_TOP - WALK_Y);
@@ -2425,7 +2441,7 @@ function deferRepair() {
 /* ---------- كارت النتيجة للمشاركة ---------- */
 
 const CARD_URL = 'https://mostafaelmalkey.github.io/mahalla-microbus/';
-const VERSION = 'mb-v14';
+const VERSION = 'mb-v16';
 (window as unknown as { __qr?: string[] }).__qr = QR_ROWS;
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
