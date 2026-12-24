@@ -272,6 +272,8 @@
             padding: calc(4px + env(safe-area-inset-top)) 8px calc(4px + env(safe-area-inset-bottom));
         }
         .top { grid-column: 1 / -1; grid-row: 1; direction: rtl; }
+        .top .bt, .top .mark { display: none; }
+        .top .snd { margin-inline-start: auto; }
         .bt i { display: none; }
         .mark { width: 26px; height: 26px; font-size: 14px; border-radius: 9px; }
         .snd { width: 34px; height: 34px; border-radius: 10px; font-size: 15px; }
@@ -295,7 +297,9 @@
         .hrow2 { font-size: 9px; padding: 1px 6px; border-radius: 6px; }
         .hud .hrow2:last-child { display: none; }
         .hud .hrow2.goal { display: flex; }
-        .sheet { padding: calc(10px + env(safe-area-inset-top)) 14px 12px; gap: 6px; }
+        .sheet { padding: calc(44px + env(safe-area-inset-top)) 14px 12px; gap: 5px; }
+        .route .rb i { display: none; }
+        .hero .art { width: 54px; }
         .hero .art { width: 62px; }
         h1.t { font-size: 19px; }
         .tag, .steps { display: none; }
