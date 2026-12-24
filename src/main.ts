@@ -585,6 +585,82 @@ function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
     ctx.roundRect(x, y, w, h, r);
 }
 
+// ===== لافتات المحلات =====
+// اللافتات بترسم بالكود فوق الصورة، مش من الصورة نفسها: صورة الشارع لما اتعملت
+// كانت كلماتها مركبة من الشمال لليمين، فالقارئ العربي كان بيقراها مقلوبة
+// (الأمل / للأدوات الكهربائية كانت بتتقرا "للأدوات الكهربائية الأمل").
+// هنا الاسم بيتكتب الأول وبيتحط على اليمين، والوصف على الشمال، والحروف سليمة.
+type ShopSign = {
+    x0: number; x1: number; y0: number; y1: number;
+    name: string; desc: string;
+    bg: string; bg2: string; fg: string; fg2: string;
+};
+
+const SIGN_ART_W = 1400, SIGN_ART_Y0 = 310, SIGN_ART_H = 206;
+
+const SHOP_SIGNS: ShopSign[] = [
+    { x0: 15,   x1: 345,  y0: 327, y1: 400, name: 'الأمل',        desc: 'للأدوات الكهربائية', bg: '#2e241d', bg2: '#1d1610', fg: '#d9a94b', fg2: '#e7e0d3' },
+    { x0: 381,  x1: 531,  y0: 366, y1: 425, name: 'مكتبة النور',  desc: 'قرطاسية وأدوات مدرسية', bg: '#bcb0a0', bg2: '#9d9082', fg: '#9d2a2f', fg2: '#3a3128' },
+    { x0: 889,  x1: 1056, y0: 369, y1: 440, name: 'خيرات البلد',  desc: 'مواد غذائية',       bg: '#2a221c', bg2: '#1b1613', fg: '#efe8dc', fg2: '#dcb34c' },
+    { x0: 1102, x1: 1305, y0: 379, y1: 436, name: 'صيدلية الشفاء', desc: 'أدوية ومستلزمات',   bg: '#b8ada1', bg2: '#9a8f84', fg: '#22386b', fg2: '#3b342c' },
+];
+
+function drawShopSigns(ctx: CanvasRenderingContext2D, base: number, upH: number, lowH: number) {
+    const sx = BG_W / SIGN_ART_W;
+    const sy = lowH / SIGN_ART_H;
+    const oy = ROAD_TOP - BG_H + upH;
+    ctx.save();
+    for (const s of SHOP_SIGNS) {
+        const X = base + s.x0 * sx;
+        const Wd = (s.x1 - s.x0) * sx;
+        if (X > VW + 6 || X + Wd < -6) continue;
+        const Y = oy + (s.y0 - SIGN_ART_Y0) * sy;
+        const Ht = (s.y1 - s.y0) * sy;
+        const grd = ctx.createLinearGradient(0, Y, 0, Y + Ht);
+        grd.addColorStop(0, s.bg);
+        grd.addColorStop(1, s.bg2);
+        ctx.fillStyle = grd;
+        ctx.fillRect(X, Y, Wd, Ht);
+        ctx.fillStyle = 'rgba(18,14,10,0.30)';
+        ctx.fillRect(X, Y + Ht, Wd, 1.4);
+        ctx.fillStyle = 'rgba(255,255,255,0.09)';
+        ctx.fillRect(X, Y, Wd, 0.7);
+        const pad = 3.2;
+        const innerW = Wd - pad * 2;
+        const ns0 = Ht * 0.50;
+        const ds0 = Ht * 0.30;
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = '700 ' + ns0.toFixed(1) + 'px Cairo, Tahoma, sans-serif';
+        const nw = ctx.measureText(s.name).width;
+        ctx.font = '600 ' + ds0.toFixed(1) + 'px Cairo, Tahoma, sans-serif';
+        const dw = ctx.measureText(s.desc).width;
+        if (nw + dw + 5 <= innerW) {
+            // سطر واحد: الاسم يمين، والوصف شمال
+            ctx.textAlign = 'right';
+            ctx.font = '700 ' + ns0.toFixed(1) + 'px Cairo, Tahoma, sans-serif';
+            ctx.fillStyle = s.fg;
+            ctx.fillText(s.name, X + Wd - pad, Y + Ht * 0.67);
+            ctx.textAlign = 'left';
+            ctx.font = '600 ' + ds0.toFixed(1) + 'px Cairo, Tahoma, sans-serif';
+            ctx.fillStyle = s.fg2;
+            ctx.fillText(s.desc, X + pad, Y + Ht * 0.67);
+        } else {
+            // سطرين: الاسم فوق على اليمين، والوصف تحت على الشمال
+            const ns = nw > innerW ? ns0 * (innerW / nw) : ns0;
+            const ds = dw > innerW ? ds0 * (innerW / dw) : ds0;
+            ctx.textAlign = 'right';
+            ctx.font = '700 ' + ns.toFixed(1) + 'px Cairo, Tahoma, sans-serif';
+            ctx.fillStyle = s.fg;
+            ctx.fillText(s.name, X + Wd - pad, Y + Ht * 0.47);
+            ctx.textAlign = 'left';
+            ctx.font = '600 ' + ds.toFixed(1) + 'px Cairo, Tahoma, sans-serif';
+            ctx.fillStyle = s.fg2;
+            ctx.fillText(s.desc, X + pad, Y + Ht * 0.86);
+        }
+    }
+    ctx.restore();
+}
+
 function drawStreet(ctx: CanvasRenderingContext2D, d: number) {
     const img = IMG.street;
     if (!ready('street')) return;
@@ -607,6 +683,7 @@ function drawStreet(ctx: CanvasRenderingContext2D, d: number) {
         ctx.drawImage(img, 0, 0, srcW, splitY, 0, 0, BG_W, upH);
         ctx.restore();
         ctx.drawImage(img, 0, splitY, srcW, srcH - splitY, base, ROAD_TOP - BG_H + upH, BG_W, lowH);
+        drawShopSigns(ctx, base, upH, lowH);
     }
     const dust = ctx.createLinearGradient(0, ROAD_TOP - 60, 0, ROAD_TOP);
     dust.addColorStop(0, 'rgba(226,208,180,0)');
