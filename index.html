@@ -82,7 +82,7 @@
         display: flex; flex-direction: column; align-items: center; line-height: 1.15;
         box-shadow: 0 1px 4px rgba(0,0,0,0.18);
     }
-    .chip i { font-style: normal; font-size: 10px; color: #5d6b70; }
+    .chip i { font-style: normal; font-size: 11px; color: #5d6b70; }
     .chip b { font-size: 13px; font-weight: 900; color: #14232a; }
     .chip.punch { animation: punch 0.34s ease-out; }
     @keyframes punch { 0% { transform: scale(1); } 35% { transform: scale(1.16); } 100% { transform: scale(1); } }
@@ -209,7 +209,7 @@
         cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
         touch-action: none; user-select: none; -webkit-user-select: none; transition: transform 0.05s, box-shadow 0.05s;
     }
-    .pedal small { font-size: 10.5px; font-weight: 600; opacity: 0.62; }
+    .pedal small { font-size: 12px; font-weight: 700; opacity: 0.82; }
     .pedal.gas { grid-area: gas; background: linear-gradient(180deg, #3cbba4, #1f8071); color: #fff; box-shadow: 0 6px 0 #14574c; }
     .pedal.brake { grid-area: brake; background: linear-gradient(180deg, #f9f3e7, #ddd0b8); color: #3a2f1f; box-shadow: 0 6px 0 #a99a7d; }
     .pad.stand { flex: 0 0 auto; height: 132px; max-height: 140px; grid-template-rows: 1fr; grid-template-areas: "go go"; }
@@ -888,11 +888,11 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
     if (g.goal === "stops") {
       const done = g.stops >= n;
-      return { text: "\u0643\u0644 \u0627\u0644\u0648\u0642\u0641\u0627\u062A", done, bonus, progress: Math.min(g.stops, n) + " \u0645\u0646 " + n };
+      return { text: "\u0643\u0644 \u0627\u0644\u0648\u0642\u0641\u0627\u062A", done, bonus, progress: "\u200F" + Math.min(g.stops, n) + " \u0645\u0646 " + n };
     }
     const tier = g.served >= 18 ? 3 : g.served >= 14 ? 2 : g.served >= 10 ? 1 : 0;
     const tierGoal = tier === 3 ? 18 : tier === 2 ? 14 : 10;
-    return { text: "\u0648\u0635\u0651\u0644 " + tierGoal + " \u0631\u0627\u0643\u0628", done: tier > 0, bonus: bonus * tier, progress: g.served + " \u0645\u0646 " + tierGoal, tier };
+    return { text: "\u0648\u0635\u0651\u0644 " + tierGoal + " \u0631\u0627\u0643\u0628", done: tier > 0, bonus: bonus * tier, progress: "\u200F" + g.served + " \u0645\u0646 " + tierGoal, tier };
   }
   function step(g, dt, input2) {
     var _a, _b, _c;
