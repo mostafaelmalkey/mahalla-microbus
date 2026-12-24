@@ -64,10 +64,10 @@ function bumpPeak() {
 function heldMoney(): number {
     return Math.max(save.wallet, save.peak || 0);
 }
+let interruptedShift = 0;
 if (save.pending > 0) {
-    save.wallet = Math.max(0, save.wallet + save.pending);
+    interruptedShift = save.pending;
     save.pending = 0;
-    bumpPeak();
     writeSave(save);
 }
 
@@ -1657,6 +1657,7 @@ function renderVeil() {
             '<div class="st"><i>في جيبك</i><b>' + save.wallet + ' جنيه</b></div>' +
             '<div class="st"><i>حالة العربية</i><b class="' + (save.condition < 60 ? 'red' : '') + '">' + Math.round(save.condition) + '%</b></div>' +
             '</div>' +
+            (interruptedShift > 0 ? '<p class="fine">الشيفت اللي فات اتقطع قبل ما يخلص، والـ' + interruptedShift + ' جنيه اللي كانوا فيه ضاعوا. الفلوس بتتحسب لما الشيفت يخلص بس.</p>' : '') +
             '<p class="label">اختار خطك</p>' +
             '<div class="routes">' + routes + '</div>' +
             '<div class="controls">' +
@@ -1685,6 +1686,7 @@ function renderVeil() {
                 const i = Number((b as HTMLElement).dataset.line);
                 settled = false;
                 repairDeferred = false;
+                interruptedShift = 0;
                 startShift(game, i, save.upgrades, 100 - save.condition, calmForShift(save.shifts || 0));
                 warnedDamage = false;
                 warnedAt.clear();
@@ -1852,6 +1854,15 @@ async function doShare() {
     }
 }
 
+function clearHeld() {
+    input.gas = false;
+    input.brake = false;
+    for (const id of ['gas', 'brake']) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('is-down');
+    }
+}
+
 let paused = false;
 const pauseBtn = document.getElementById('pauseBtn') as HTMLButtonElement | null;
 const pauseBox = document.getElementById('pausebox') as HTMLDivElement | null;
@@ -1876,6 +1887,16 @@ if (pauseExit) {
         game.left = 0.001;
     });
 }
+
+document.addEventListener('visibilitychange', () => {
+    clearHeld();
+    if (document.hidden && (game.phase === 'road' || game.phase === 'stand')) openPause();
+});
+window.addEventListener('blur', () => {
+    clearHeld();
+    if (game.phase === 'road' || game.phase === 'stand') openPause();
+});
+window.addEventListener('pagehide', clearHeld);
 
 let last = performance.now();
 let farHornAt = 4;
