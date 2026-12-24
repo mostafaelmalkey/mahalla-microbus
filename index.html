@@ -2173,6 +2173,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       frameErrors++;
       const msg = e instanceof Error ? e.message : String(e);
       console.error("frame error", e);
+      window.__fe = msg + " | " + (e instanceof Error ? (e.stack || "").split("\n").slice(0, 3).join(" ~ ") : "");
       if (frameErrors <= 2) {
         game.toast = { text: "\u062E\u0637\u0623 \u0641\u064A \u0627\u0644\u0644\u0639\u0628\u0629: " + msg, until: game.time + 6 };
       }
