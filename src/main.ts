@@ -13,6 +13,7 @@ const WALK_Y = 178;
 const ROAD_TOP = 190;
 const LANE_UP = 16;
 const SAVE_KEY = 'mahalla_microbus_v1';
+const SAVE_BAK = 'mahalla_microbus_v1_bak';
 
 const C = {
     ink: '#251f21',
@@ -31,12 +32,8 @@ const C = {
 type Save = { best: number; wallet: number; peak: number; upgrades: Upgrades; muted: boolean; pending: number; shifts: number; condition: number };
 const emptySave: Save = { best: 0, wallet: 0, peak: 0, upgrades: { engine: 0, brakes: 0, capacity: 0, horn: 0, door: 0 }, muted: false, pending: 0, shifts: 0, condition: 100 };
 
-function loadSave(): Save {
-    try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return { ...emptySave, upgrades: { ...emptySave.upgrades } };
-        const parsed = JSON.parse(raw) as Save;
-        return {
+function normalizeSave(parsed: Save): Save {
+    return {
             best: Number(parsed.best) || 0,
             wallet: Number(parsed.wallet) || 0,
             peak: Math.max(Number(parsed.peak) || 0, Number(parsed.wallet) || 0),
@@ -44,16 +41,81 @@ function loadSave(): Save {
             muted: parsed.muted === true,
             pending: Number(parsed.pending) || 0,
             shifts: Number(parsed.shifts) || 0,
-            condition: parsed.condition === undefined ? 100 : Math.max(0, Math.min(100, Number(parsed.condition) || 0)),
-        };
+        condition: parsed.condition === undefined ? 100 : Math.max(0, Math.min(100, Number(parsed.condition) || 0)),
+    };
+}
+
+function readKey(key: string): Save | null {
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        return normalizeSave(JSON.parse(raw) as Save);
     } catch {
-        return { ...emptySave, upgrades: { ...emptySave.upgrades } };
+        return null;
     }
+}
+
+function worth(s: Save): number {
+    return (s.wallet || 0) + (s.best || 0) * 2 + (s.peak || 0);
+}
+
+function loadSave(): Save {
+    const main = readKey(SAVE_KEY);
+    const bak = readKey(SAVE_BAK);
+    if (!main && !bak) return { ...emptySave, upgrades: { ...emptySave.upgrades } };
+    if (!main && bak) {
+        // النسخة الأصلية راحت لأي سبب: نرجّعها من النسخة الاحتياطية
+        try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(bak));
+        } catch {
+            /* مفيش تخزين */
+        }
+        return bak;
+    }
+    if (main && bak && worth(bak) > worth(main)) {
+        const merged: Save = {
+            best: Math.max(main.best, bak.best),
+            wallet: Math.max(main.wallet, bak.wallet),
+            peak: Math.max(main.peak, bak.peak),
+            shifts: Math.max(main.shifts, bak.shifts),
+            pending: Math.max(main.pending, bak.pending),
+            muted: main.muted,
+            condition: main.condition,
+            upgrades: {
+                engine: Math.max(main.upgrades.engine, bak.upgrades.engine),
+                brakes: Math.max(main.upgrades.brakes, bak.upgrades.brakes),
+                capacity: Math.max(main.upgrades.capacity, bak.upgrades.capacity),
+                horn: Math.max(main.upgrades.horn, bak.upgrades.horn),
+                door: Math.max(main.upgrades.door, bak.upgrades.door),
+            },
+        };
+        return merged;
+    }
+    return main as Save;
 }
 
 function writeSave(s: Save) {
     try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+        // ما نكتبش حفظ فاضي فوق تقدم موجود
+        if (s.wallet === 0 && s.best === 0 && s.shifts === 0) {
+            const prev = readKey(SAVE_KEY) || readKey(SAVE_BAK);
+            if (prev && worth(prev) > 0) {
+                s.wallet = prev.wallet;
+                s.best = prev.best;
+                s.peak = Math.max(prev.peak, s.peak);
+                s.shifts = prev.shifts;
+                s.upgrades = {
+                    engine: Math.max(prev.upgrades.engine, s.upgrades.engine),
+                    brakes: Math.max(prev.upgrades.brakes, s.upgrades.brakes),
+                    capacity: Math.max(prev.upgrades.capacity, s.upgrades.capacity),
+                    horn: Math.max(prev.upgrades.horn, s.upgrades.horn),
+                    door: Math.max(prev.upgrades.door, s.upgrades.door),
+                };
+            }
+        }
+        const body = JSON.stringify(s);
+        localStorage.setItem(SAVE_KEY, body);
+        localStorage.setItem(SAVE_BAK, body);
     } catch {
         /* التخزين مش متاح */
     }

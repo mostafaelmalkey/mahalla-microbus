@@ -544,8 +544,8 @@ function stepStand(g: Game, dt: number) {
         g.standPool--;
         const dest = pickDest(0, n);
         g.riders.push({ dest, from: 0, fare: fareFor(g.line, 0, dest, n), missed: false, trait: rollTrait(), grumpy: false, hasty: false });
-        const short = lineOf(g).stops[dest].short;
-        g.shout = { text: `${short}... ${short} يا راكب`, until: g.time + 1.1 };
+        const lastStop = lineOf(g).stops[n - 1].short;
+        g.shout = { text: `${lastStop}... ${lastStop} يا راكب`, until: g.time + 1.1 };
         g.floats.push({ text: '+1 راكب', born: g.time, tone: 'good' });
         g.doorHold = 0.6;
     } else if (g.riders.length >= capacityOf(g)) {
