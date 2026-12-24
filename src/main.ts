@@ -577,7 +577,7 @@ function setMuted(muted: boolean) {
 
 /* ---------- الرسم ---------- */
 
-const BG_H = 190;
+const BG_H = 158;
 let BG_W = 500;
 
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -726,8 +726,9 @@ const LANDMARKS: Landmark[] = [
 
 function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: number) {
     const lm = LANDMARKS[i % LANDMARKS.length];
-    // الجامع بيقف على خط السطوح فوق صف المحلات، مش على الرصيف
-    const base = lm.kind === 'mosque' ? 2 : WALK_Y - 7;
+    // الجامع اتشال: كان بيبان بقعة على الأفق، ومأذنة الصورة نفسها كفاية
+    if (lm.kind === 'mosque') return;
+    const base = WALK_Y - 7;
     const ink = 'rgba(32,27,24,0.55)';
     ctx.save();
     ctx.translate(sx, base);
@@ -1810,18 +1811,6 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
 
     drawStreet(ctx, g.d);
 
-    // ستارة سما فوق أعلى الصورة: الصورة بتتقص عند حافة الشاشة فكانت بتبان شرايط
-    // طولية من صفوفها العليا. بنغطيها بسما متدرجة بتخلص بتلاشي، من غير ما نلمس
-    // مكان المحلات ولا الرصيف.
-    const capH = 80;
-    const cap = ctx.createLinearGradient(0, -6, 0, capH);
-    cap.addColorStop(0, '#cfe2ec');
-    cap.addColorStop(0.42, 'rgba(214,228,235,0.90)');
-    cap.addColorStop(0.70, 'rgba(219,231,238,0.58)');
-    cap.addColorStop(0.88, 'rgba(226,236,241,0.24)');
-    cap.addColorStop(1, 'rgba(230,239,243,0)');
-    ctx.fillStyle = cap;
-    ctx.fillRect(0, -6, VW, capH + 6);
 
     ctx.fillStyle = '#d9d0c3';
     ctx.fillRect(0, WALK_Y, VW, ROAD_TOP - WALK_Y);
