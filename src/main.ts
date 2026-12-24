@@ -1264,7 +1264,9 @@ function renderHud() {
     const stopName = game.phase === 'stand' ? 'الموقف' : lineOf(game).stops[game.nextIdx].short;
     const mood = game.complaints > game.happyStops + 1 ? '😠' : game.complaints > game.happyStops ? '😐' : '🙂';
     const coach = coachLine();
-    const key = [game.fares, game.money, game.riders.length, capacityOf(game), secs, stopName, wants, Math.round(game.damage), game.targetLane, goalInfo(game).progress, goalInfo(game).done, mood, game.streak, coach].join('|');
+    const hasty = game.riders.filter((r) => r.trait === 'hasty').length;
+    const elder = game.riders.filter((r) => r.trait === 'elder').length;
+    const key = [game.fares, game.money, game.riders.length, capacityOf(game), secs, stopName, wants, Math.round(game.damage), game.targetLane, goalInfo(game).progress, goalInfo(game).done, mood, game.streak, coach, hasty, elder].join('|');
     if (key === hudKey) return;
     hudKey = key;
     hud.className = 'hud';
@@ -1277,6 +1279,8 @@ function renderHud() {
         '<div class="hrow2">' +
         '<span>الوقف الجاي: <b>' + stopName + '</b></span>' +
         (wants > 0 ? '<span class="wants">' + wants + ' نازل</span>' : '') +
+        (hasty > 0 ? '<span class="streak">مستعجل ' + hasty + '</span>' : '') +
+        (elder > 0 ? '<span class="wants">كبير ' + elder + '</span>' : '') +
         (game.streak >= 2 ? '<span class="streak">سلسلة ×' + game.streak + '</span>' : '') +
         '<span class="lanetag">' + (game.targetLane === 1 ? 'الحارة التانية' : 'الحارة الأولى') + '</span>' +
         '</div>' +
@@ -1317,9 +1321,7 @@ function renderStrip() {
     const dmg = Math.round(game.damage);
     strip.innerHTML = shown.join('') + (rest > 0 ? '<span class="stop more">و ' + rest + ' كمان</span>' : '') +
         '<span class="stop dmgchip' + (dmg >= 65 ? ' crit' : '') + '">' + (dmg >= 85 ? 'هتسيبك · ' : '') + 'سمكرة ' + repairCost(game) + ' جنيه' + '</span>' +
-        '<span class="stop repchip">سمعة ' + (game.reputation >= 0 ? '+' : '') + game.reputation + '</span>' +
-        (game.riders.filter((r) => r.trait === 'hasty').length ? '<span class="stop repchip">مستعجل ' + game.riders.filter((r) => r.trait === 'hasty').length + '</span>' : '') +
-        (game.riders.filter((r) => r.trait === 'elder').length ? '<span class="stop dmgchip">كبير ' + game.riders.filter((r) => r.trait === 'elder').length + '</span>' : '');
+        '<span class="stop repchip">سمعة ' + (game.reputation >= 0 ? '+' : '') + game.reputation + '</span>';
     const now = strip.querySelector('.now') as HTMLElement | null;
     if (now) strip.scrollLeft = now.offsetLeft - strip.clientWidth / 2 + now.clientWidth / 2;
 }
