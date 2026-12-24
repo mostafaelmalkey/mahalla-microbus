@@ -120,6 +120,7 @@ export type Game = {
     money: number;
     fares: number;
     fines: number;
+    crashGrace: number;
     tips: number;
     served: number;
     missed: number;
@@ -176,6 +177,7 @@ export type Game = {
     hint: boolean;
     progress: number;
     lastLap: boolean;
+    lastPush: boolean;
     stage: number;
     upgrades: Upgrades;
 };
@@ -229,6 +231,7 @@ export function createGame(line = 0, upgrades: Upgrades = { engine: 0, brakes: 0
         money: 0,
         fares: 0,
         fines: 0,
+        crashGrace: 0,
         tips: 0,
         served: 0,
         missed: 0,
@@ -285,6 +288,7 @@ export function createGame(line = 0, upgrades: Upgrades = { engine: 0, brakes: 0
         hint: true,
         progress: 0,
         lastLap: false,
+        lastPush: false,
         stage: 0,
         upgrades,
     };
@@ -411,9 +415,10 @@ function pCrashCount(n: number): string {
     return n === 1 ? 'خبطة واحدة' : n === 2 ? 'خبطتين' : n <= 10 ? n + ' خبطات' : n + ' خبطة';
 }
 
-export function goalInfo(g: Game): { text: string; done: boolean; bonus: number; progress: string } {
+export function goalInfo(g: Game): { text: string; done: boolean; bonus: number; progress: string; tier?: number } {
     const n = lineOf(g).stops.length;
-    const bonus = Math.round(40 * (lineOf(g).fareBase / 5));
+    const mult = lineOf(g).fareBase / 5;
+    const bonus = Math.round(40 * mult);
     if (g.goal === 'clean') {
         const done = g.crashes === 0 && g.damage < 40;
         return { text: 'من غير خبطة ولا حفرة', done, bonus, progress: g.crashes === 0 ? 'مفيش خبطات' : pCrashCount(g.crashes) };
@@ -422,13 +427,15 @@ export function goalInfo(g: Game): { text: string; done: boolean; bonus: number;
         const done = g.stops >= n;
         return { text: 'كل الوقفات', done, bonus, progress: Math.min(g.stops, n) + ' من ' + n };
     }
-    const done = g.served >= 16;
-    return { text: 'وصّل 16 راكب', done, bonus, progress: g.served + ' من 16' };
+    const tier = g.served >= 18 ? 3 : g.served >= 14 ? 2 : g.served >= 10 ? 1 : 0;
+    const tierGoal = tier === 3 ? 18 : tier === 2 ? 14 : 10;
+    return { text: 'وصّل ' + tierGoal + ' راكب', done: tier > 0, bonus: bonus * tier, progress: g.served + ' من ' + tierGoal, tier };
 }
 
 export function step(g: Game, dt: number, input: Input) {
     if (g.phase !== 'stand' && g.phase !== 'road') return;
     g.time += dt;
+    g.crashGrace = Math.max(0, g.crashGrace - dt);
     if (g.phase === 'road' && (input.gas || g.speed > 3)) g.started = true;
     if (g.started) g.left = Math.max(0, g.left - dt);
     g.progress = 1 - g.left / DAY;
@@ -439,6 +446,13 @@ export function step(g: Game, dt: number, input: Input) {
         if (stage === 2) g.toast = { text: 'ذروة! الشارع اتقل والركاب كتير', until: g.time + 3 };
         if (stage === 3) g.toast = { text: 'الزحمة خفت شوية، خد نفسك', until: g.time + 2.4 };
         if (stage === 4) g.toast = { text: 'الزحمة رجعت تاني، الشارع اتقل', until: g.time + 2.6 };
+    }
+    if (g.started && !g.lastPush && g.left <= 90) {
+        g.lastPush = true;
+        for (let i = 0; i < g.waiting.length; i++) {
+            if (g.waiting[i].length < 5) g.waiting[i].push(g.waiting[i][0] ?? 1, (g.waiting[i][0] ?? 1) + 1);
+        }
+        g.toast = { text: 'آخر دقيقة ونص: الركاب اتكتروا في الوقوف', until: g.time + 3 };
     }
     if (g.started && !g.lastLap && g.left <= 60) {
         g.lastLap = true;
@@ -598,7 +612,8 @@ function stepRoad(g: Game, dt: number, input: Input) {
             if (gap < 120) o.cutting = 2;
         }
         const sameLane = o.lane < 0 || Math.abs(g.laneT - o.lane) < 0.5;
-        if (sameLane && !o.hit && gap < 30 + o.w / 2 && gap > -34 - o.w / 2) {
+        if (sameLane && !o.hit && g.crashGrace <= 0 && gap < 30 + o.w / 2 && gap > -34 - o.w / 2) {
+            g.crashGrace = 1.6;
             o.hit = true;
             g.crashes++;
             g.streak = 0;

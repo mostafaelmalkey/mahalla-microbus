@@ -477,6 +477,8 @@ function setMuted(muted: boolean) {
     kit.muted = muted;
     try {
         kit.master.gain.setTargetAtTime(muted ? 0 : 0.42, kit.ctx.currentTime, 0.05);
+        if (muted) void kit.ctx.suspend();
+        else void kit.ctx.resume();
     } catch {
         /* مش مشكلة */
     }
@@ -840,7 +842,7 @@ function drawRoadside(ctx: CanvasRenderingContext2D, d: number) {
 function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game, t: number) {
     const cssW = canvas.clientWidth || 320;
     const cssH = (cssW * VH) / VW;
-    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     const pw = Math.round(cssW * dpr);
     const ph = Math.round(cssH * dpr);
     if (canvas.width !== pw || canvas.height !== ph) {
@@ -1149,7 +1151,8 @@ function renderPad() {
         pad.className = 'pad stand';
         pad.innerHTML = '<button id="klaxon" class="klaxon stand" type="button">كلاكس<small>لمّ الركاب المستنيين</small></button>' +
             '<button id="go" class="pedal go" type="button">اتحرك<small>دوس لما تكون جاهز</small></button>';
-(document.getElementById('go') as HTMLButtonElement).addEventListener('click', () => {
+const goBtn = document.getElementById('go') as HTMLButtonElement;
+        const goNow = () => {
             const full = game.riders.length >= capacityOf(game);
             if (full) sayPool('driver', 'driver', 0.5);
             else {
@@ -1158,6 +1161,10 @@ function renderPad() {
             }
             depart(game);
             if (!save.shifts) game.toast = { text: 'اسحب على الشاشة تغيّر الحارة', until: game.time + 3.2 };
+        };
+        goBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            goNow();
         });
         (document.getElementById('klaxon') as HTMLButtonElement).addEventListener('click', () => { sfx.horn(game.upgrades.horn); honk(game); });
     } else {
@@ -1272,8 +1279,7 @@ function renderHud() {
         (game.streak >= 2 ? '<span class="streak">سلسلة ×' + game.streak + '</span>' : '') +
         '<span class="lanetag">' + (game.targetLane === 1 ? 'الحارة التانية' : 'الحارة الأولى') + '</span>' +
         '</div>' +
-        (coach ? '<div class="coach">' + coach + '</div>' : '<div class="hrow2 goal' + (goalInfo(game).done ? ' done' : '') + '"><span>المهمة: <b>' + goalInfo(game).text + '</b></span><span class="lanetag">' + goalInfo(game).progress + '</span></div>') +
-        '<div class="hrow2"><span class="' + (game.damage >= 65 ? 'critlbl' : '') + '">' + (game.damage >= 85 ? 'هتسيبك · ' : '') + 'سمكرة ' + repairCost(game) + ' جنيه</span><span class="mood">' + mood + '</span><span class="dmg' + (game.damage >= 65 ? ' crit' : '') + '"><i style="width:' + Math.max(2, Math.round(game.damage)) + '%;background:' + (game.damage > 60 ? '#e0533f' : game.damage > 30 ? '#e0a12c' : '#2f9c8a') + '"></i></span></div>';
+        (coach ? '<div class="coach">' + coach + '</div>' : '<div class="hrow2 goal' + (goalInfo(game).done ? ' done' : '') + '"><span>المهمة: <b>' + goalInfo(game).text + '</b></span><span class="lanetag">' + goalInfo(game).progress + '</span></div>');
 }
 
 let laneKey = -1;
@@ -1296,7 +1302,7 @@ function renderStrip() {
         }
         return;
     }
-    const key = game.line + ':' + game.nextIdx;
+    const key = game.line + ':' + game.nextIdx + ':' + Math.round(game.damage) + ':' + game.reputation;
     if (key === stripKey) return;
     stripKey = key;
     const line = lineOf(game);
@@ -1307,7 +1313,10 @@ function renderStrip() {
         shown.push('<span class="stop' + (k === 0 ? ' now' : '') + '">' + line.stops[i].short + '</span>');
     }
     const rest = line.stops.length - 3;
-    strip.innerHTML = shown.join('') + (rest > 0 ? '<span class="stop more">و ' + rest + ' كمان</span>' : '');
+    const dmg = Math.round(game.damage);
+    strip.innerHTML = shown.join('') + (rest > 0 ? '<span class="stop more">و ' + rest + ' كمان</span>' : '') +
+        '<span class="stop dmgchip' + (dmg >= 65 ? ' crit' : '') + '">' + (dmg >= 85 ? 'هتسيبك · ' : '') + 'سمكرة ' + repairCost(game) + ' جنيه' + '</span>' +
+        '<span class="stop repchip">سمعة ' + (game.reputation >= 0 ? '+' : '') + game.reputation + '</span>';
     const now = strip.querySelector('.now') as HTMLElement | null;
     if (now) strip.scrollLeft = now.offsetLeft - strip.clientWidth / 2 + now.clientWidth / 2;
 }
@@ -1660,8 +1669,8 @@ function renderVeil() {
             '<p class="tag">لمّ الركاب من الموقف، وقّف في وقفهم، وخد الأجرة والبقشيش. الشيفت 5 دقايق.</p></div>' +
             '</div>' +
             '<div class="stats">' +
-            '<div class="st"><i>أعلى نتيجة</i><b class="gold">' + save.best + ' جنيه</b></div>' +
-            '<div class="st"><i>في جيبك</i><b>' + save.wallet + ' جنيه</b></div>' +
+            '<div class="st"><i>أفضل شيفت</i><b class="gold">' + save.best + ' جنيه</b></div>' +
+            '<div class="st"><i>الفلوس اللي في جيبك</i><b>' + save.wallet + ' جنيه</b></div>' +
             '<div class="st"><i>حالة العربية</i><b class="' + (save.condition < 60 ? 'red' : '') + '">' + Math.round(save.condition) + '%</b></div>' +
             '</div>' +
             (interruptedShift > 0 ? '<p class="fine">الشيفت اللي فات اتقطع قبل ما يخلص، والـ' + interruptedShift + ' جنيه اللي كانوا فيه ضاعوا. الفلوس بتتحسب لما الشيفت يخلص بس.</p>' : '') +
@@ -1723,7 +1732,7 @@ function renderVeil() {
             '<p class="kick">الشيفت #' + Math.max(1, save.shifts) + ' · ' + lineOf(game).name + '</p>' +
             '<h1 class="t">' + rate.title + '</h1>' +
             '<div class="purse"><b>' + r.total + '</b><i>نتيجة الشيفت</i></div>' +
-            '<p class="fine">أجرة ' + r.fares + ' + بقشيش ' + r.tips + ' + مهمة ' + r.goalBonus + ' + سمعة ' + r.repMoney + ' − غرامات ' + r.fines + ' − سمكرة ' + r.repairs + '</p>' +
+            '<p class="fine">الشيفت: +' + (r.fares + r.tips + r.goalBonus + r.repMoney) + ' · غرامات: -' + r.fines + ' · صيانة: -' + r.repairs + ' · في جيبك: ' + save.wallet + ' جنيه</p>' +
             '<div class="bd">' +
             '<div><i>أجرة</i><b class="pos">' + r.money + '</b></div>' +
             '<div><i>بقشيش</i><b class="pos">' + r.tips + '</b></div>' +
@@ -1748,13 +1757,12 @@ function renderVeil() {
                     : '<button id="defer" class="cta ghost" type="button">أجّل الصيانة وخد ' + r.repairs + ' جنيه</button><p class="fine">لو أجّلت، الـ' + r.repairs + ' جنيه هتفضل في جيبك، بس العربية هتفضل مخبوطة وهتجري أبطأ في الشيفت الجاي.</p>'
                 : '<p class="fine">العربية سليمة، مفيش صيانة.</p>') +
             '</div>' +
-            '<button id="share" class="cta" type="button">شارك النتيجة</button>' +
-            '<div id="cardbox" class="cardbox"></div>' +
             '<p class="label">طوّر العربية · في جيبك ' + save.wallet + ' جنيه</p>' +
             '<div class="shop">' + shop + '</div>' +
             '<p class="fine">كل جنيه في الترقية مش في الصيانة. الزرار الرمادي معناه إن معاكش فلوس كفاية.</p>' +
             '<p class="fine">' + biggestLoss(r).loss + ' · المرة الجاية: ' + biggestLoss(r).next + '</p>' +
-            '<button id="again" class="cta" type="button">شيفت تاني</button>' +
+            '<div class="stickybar"><button id="share" class="cta ghost" type="button">شارك النتيجة</button><button id="again" class="cta" type="button">شيفت تاني</button></div>' +
+            '<div id="cardbox" class="cardbox"></div>' +
             '<p class="fine">أعلى نتيجة: ' + save.best + ' جنيه. التقدم محفوظ على الجهاز.</p>' +
             '</div>';
         for (const b of Array.from(veil.querySelectorAll('.up'))) {
@@ -1897,6 +1905,10 @@ if (pauseExit) {
 
 document.addEventListener('visibilitychange', () => {
     clearHeld();
+    if (kit) {
+        if (document.hidden) void kit.ctx.suspend();
+        else if (!kit.muted) void kit.ctx.resume();
+    }
     if (document.hidden && (game.phase === 'road' || game.phase === 'stand')) openPause();
 });
 window.addEventListener('blur', () => {
@@ -1909,7 +1921,19 @@ let last = performance.now();
 let farHornAt = 4;
 let warnedDamage = false;
 let frameErrors = 0;
+let frameGate = 0;
+let booted = false;
 function frame(now: number) {
+    if ((game.phase === 'menu' || game.phase === 'over') && now - frameGate < 32) {
+        requestAnimationFrame(frame);
+        return;
+    }
+    frameGate = now;
+    if (!booted) {
+        booted = true;
+        const b = document.getElementById('boot');
+        if (b) b.classList.add('gone');
+    }
     try {
         tick(now);
     } catch (e) {
