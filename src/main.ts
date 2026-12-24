@@ -1303,7 +1303,7 @@ function deferRepair() {
 
 function shareCardData(): string {
     const W = 720;
-    const H = 1080;
+    const H = 1120;
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
@@ -1403,7 +1403,7 @@ function shareCardData(): string {
     nextLines.forEach((line, i) => x.fillText(line, W / 2, y + 44 + lossLines.length * 40 + i * 36));
     x.fillStyle = '#74868f';
     x.font = '600 24px Cairo, Tahoma, sans-serif';
-    x.fillText('mostafaelmalkey.github.io/mahalla-microbus', W / 2, 1046);
+    x.fillText('mostafaelmalkey.github.io/mahalla-microbus', W / 2, Math.min(H - 26, y + boxH + 44));
     return c.toDataURL('image/png');
 }
 
