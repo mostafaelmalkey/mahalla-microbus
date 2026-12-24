@@ -264,11 +264,11 @@
     @media (orientation: landscape) and (max-height: 560px) {
         body { overflow: hidden; }
         .app {
-            display: grid; height: 100dvh; gap: 6px;
+            display: grid; direction: ltr; height: 100dvh; gap: 6px;
             grid-template-rows: 32px 1fr; grid-template-columns: 1fr 172px;
             padding: calc(4px + env(safe-area-inset-top)) 8px calc(4px + env(safe-area-inset-bottom));
         }
-        .top { grid-column: 1 / -1; grid-row: 1; }
+        .top { grid-column: 1 / -1; grid-row: 1; direction: rtl; }
         .bt i { display: none; }
         .mark { width: 26px; height: 26px; font-size: 14px; border-radius: 9px; }
         .snd { width: 34px; height: 34px; border-radius: 10px; font-size: 15px; }
