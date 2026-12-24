@@ -1266,6 +1266,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   var BUS_BOTTOM = 248;
   var WALK_Y = 178;
   var ROAD_TOP = 190;
+  var LANE_UP = 16;
   var SAVE_KEY = "mahalla_microbus_v1";
   var C = {
     ink: "#251f21",
@@ -1759,7 +1760,20 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     for (let i = 0; i < queue; i++) drawPerson(ctx2, sx - 14 + i * 11, WALK_Y + 8, i + sx, 27);
   }
   function drawObstacle(ctx2, sx, o, t) {
-    const bottom = BUS_BOTTOM - 2 - (o.lane === 1 ? 26 : 0);
+    if (o.lane !== 1) {
+      drawObstacleAt(ctx2, sx, o, t);
+      return;
+    }
+    const bottom = BUS_BOTTOM - 2 - LANE_UP;
+    ctx2.save();
+    ctx2.translate(sx, bottom);
+    ctx2.scale(0.86, 0.86);
+    ctx2.translate(-sx, -bottom);
+    drawObstacleAt(ctx2, sx, o, t);
+    ctx2.restore();
+  }
+  function drawObstacleAt(ctx2, sx, o, t) {
+    const bottom = BUS_BOTTOM - 2 - (o.lane === 1 ? LANE_UP : 0);
     if (o.kind === "toktok" && ready("tuktuk")) {
       const h = 38;
       ctx2.fillStyle = "rgba(37,31,33,0.18)";
@@ -2081,7 +2095,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       const sx = BUSX - (h.pos - g.d);
       if (sx < -40 || sx > VW + 40) continue;
       if (h.kind === "checkpoint") {
-        const y = 226 - (h.lane === 1 ? 26 : 0);
+        const y = 226 - (h.lane === 1 ? LANE_UP : 0);
         ctx2.fillStyle = "#f7f1e4";
         rr(ctx2, sx - 26, y - 8, 52, 16, 3);
         ctx2.fill();
@@ -2096,17 +2110,17 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       if (h.kind === "hole") {
         ctx2.fillStyle = "#3a3532";
         ctx2.beginPath();
-        ctx2.ellipse(sx, 226 - (h.lane === 1 ? 26 : 0), 17, 6, 0, 0, Math.PI * 2);
+        ctx2.ellipse(sx, 226 - (h.lane === 1 ? LANE_UP : 0), 17, 6, 0, 0, Math.PI * 2);
         ctx2.fill();
         ctx2.strokeStyle = "#726a63";
         ctx2.lineWidth = 1.5;
         ctx2.stroke();
       } else {
         ctx2.fillStyle = "#e0c257";
-        rr(ctx2, sx - 20, 222 - (h.lane === 1 ? 26 : 0), 40, 9, 4);
+        rr(ctx2, sx - 20, 222 - (h.lane === 1 ? LANE_UP : 0), 40, 9, 4);
         ctx2.fill();
         ctx2.fillStyle = "rgba(37,31,33,0.55)";
-        for (let i = 0; i < 4; i++) ctx2.fillRect(sx - 16 + i * 10, 222 - (h.lane === 1 ? 26 : 0), 4, 9);
+        for (let i = 0; i < 4; i++) ctx2.fillRect(sx - 16 + i * 10, 222 - (h.lane === 1 ? LANE_UP : 0), 4, 9);
       }
     }
     for (let k = 0; k < 4; k++) {
@@ -2171,7 +2185,11 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       for (let i = 0; i < q; i++) drawPerson(ctx2, 110 + i * 12, WALK_Y + 8, i + 5, 27);
     }
     ctx2.save();
-    ctx2.translate(0, -g.laneT * 26);
+    ctx2.translate(0, -g.laneT * LANE_UP);
+    const lk = 1 - g.laneT * 0.08;
+    ctx2.translate(BUSX, BUS_BOTTOM);
+    ctx2.scale(lk, lk);
+    ctx2.translate(-BUSX, -BUS_BOTTOM);
     drawBus(ctx2, g, t);
     ctx2.restore();
     if (ready("street")) {

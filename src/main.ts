@@ -11,6 +11,7 @@ const BUS_H = 56;
 const BUS_BOTTOM = 248;
 const WALK_Y = 178;
 const ROAD_TOP = 190;
+const LANE_UP = 16;
 const SAVE_KEY = 'mahalla_microbus_v1';
 
 const C = {
@@ -559,7 +560,21 @@ function drawStop(ctx: CanvasRenderingContext2D, sx: number, name: string, queue
 }
 
 function drawObstacle(ctx: CanvasRenderingContext2D, sx: number, o: Obstacle, t: number) {
-    const bottom = BUS_BOTTOM - 2 - (o.lane === 1 ? 26 : 0);
+    if (o.lane !== 1) {
+        drawObstacleAt(ctx, sx, o, t);
+        return;
+    }
+    const bottom = BUS_BOTTOM - 2 - LANE_UP;
+    ctx.save();
+    ctx.translate(sx, bottom);
+    ctx.scale(0.86, 0.86);
+    ctx.translate(-sx, -bottom);
+    drawObstacleAt(ctx, sx, o, t);
+    ctx.restore();
+}
+
+function drawObstacleAt(ctx: CanvasRenderingContext2D, sx: number, o: Obstacle, t: number) {
+    const bottom = BUS_BOTTOM - 2 - (o.lane === 1 ? LANE_UP : 0);
     if (o.kind === 'toktok' && ready('tuktuk')) {
         const h = 38;
         ctx.fillStyle = 'rgba(37,31,33,0.18)';
@@ -970,7 +985,7 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         const sx = BUSX - (h.pos - g.d);
         if (sx < -40 || sx > VW + 40) continue;
         if (h.kind === 'checkpoint') {
-            const y = 226 - (h.lane === 1 ? 26 : 0);
+            const y = 226 - (h.lane === 1 ? LANE_UP : 0);
             ctx.fillStyle = '#f7f1e4';
             rr(ctx, sx - 26, y - 8, 52, 16, 3);
             ctx.fill();
@@ -985,17 +1000,17 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         if (h.kind === 'hole') {
             ctx.fillStyle = '#3a3532';
             ctx.beginPath();
-            ctx.ellipse(sx, 226 - (h.lane === 1 ? 26 : 0), 17, 6, 0, 0, Math.PI * 2);
+            ctx.ellipse(sx, 226 - (h.lane === 1 ? LANE_UP : 0), 17, 6, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.strokeStyle = '#726a63';
             ctx.lineWidth = 1.5;
             ctx.stroke();
         } else {
             ctx.fillStyle = '#e0c257';
-            rr(ctx, sx - 20, 222 - (h.lane === 1 ? 26 : 0), 40, 9, 4);
+            rr(ctx, sx - 20, 222 - (h.lane === 1 ? LANE_UP : 0), 40, 9, 4);
             ctx.fill();
             ctx.fillStyle = 'rgba(37,31,33,0.55)';
-            for (let i = 0; i < 4; i++) ctx.fillRect(sx - 16 + i * 10, 222 - (h.lane === 1 ? 26 : 0), 4, 9);
+            for (let i = 0; i < 4; i++) ctx.fillRect(sx - 16 + i * 10, 222 - (h.lane === 1 ? LANE_UP : 0), 4, 9);
         }
     }
 
@@ -1067,7 +1082,11 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         for (let i = 0; i < q; i++) drawPerson(ctx, 110 + i * 12, WALK_Y + 8, i + 5, 27);
     }
     ctx.save();
-    ctx.translate(0, -g.laneT * 26);
+    ctx.translate(0, -g.laneT * LANE_UP);
+    const lk = 1 - g.laneT * 0.08;
+    ctx.translate(BUSX, BUS_BOTTOM);
+    ctx.scale(lk, lk);
+    ctx.translate(-BUSX, -BUS_BOTTOM);
     drawBus(ctx, g, t);
     ctx.restore();
 
