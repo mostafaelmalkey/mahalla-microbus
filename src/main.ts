@@ -1303,7 +1303,7 @@ function deferRepair() {
 
 function shareCardData(): string {
     const W = 720;
-    const H = 960;
+    const H = 1080;
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
@@ -1328,15 +1328,18 @@ function shareCardData(): string {
     x.fillText(rating(game).title, W / 2, 168);
     x.fillStyle = '#ffd479';
     x.font = '900 150px Cairo, Tahoma, sans-serif';
-    x.fillText(String(r.total), W / 2, 340);
+    x.fillText(String(r.total), W / 2, 336);
     x.fillStyle = '#9fb0b6';
-    x.font = '700 34px Cairo, Tahoma, sans-serif';
+    x.font = '700 36px Cairo, Tahoma, sans-serif';
     x.fillText('جنيه في الشيفت', W / 2, 392);
+    x.fillStyle = '#f8f1e4';
+    x.font = '900 44px Cairo, Tahoma, sans-serif';
+    x.fillText(r.served + ' راكب وصّلتهم', W / 2, 452);
     x.strokeStyle = 'rgba(255,255,255,0.16)';
     x.lineWidth = 2;
     x.beginPath();
-    x.moveTo(80, 440);
-    x.lineTo(W - 80, 440);
+    x.moveTo(80, 492);
+    x.lineTo(W - 80, 492);
     x.stroke();
     const rows: [string, string][] = [
         ['ركاب نزّلوا', String(r.served)],
@@ -1344,9 +1347,9 @@ function shareCardData(): string {
         ['وقوف فاتت', String(r.missed)],
         ['بقشيش', String(r.tips) + ' جنيه'],
     ];
-    x.font = '700 30px Cairo, Tahoma, sans-serif';
+    x.font = '700 32px Cairo, Tahoma, sans-serif';
     rows.forEach((row, i) => {
-        const y = 500 + i * 58;
+        const y = 552 + i * 60;
         x.textAlign = 'right';
         x.fillStyle = '#9fb0b6';
         x.fillText(row[0], W - 100, y);
@@ -1358,22 +1361,27 @@ function shareCardData(): string {
     if (best) {
         x.textAlign = 'center';
         x.fillStyle = '#67c3b1';
-        x.font = '800 28px Cairo, Tahoma, sans-serif';
-        x.fillText(best, W / 2, 732);
+        x.font = '800 30px Cairo, Tahoma, sans-serif';
+        x.fillText(best, W / 2, 812);
     }
     x.textAlign = 'center';
     x.fillStyle = goalInfo(game).done ? '#67c3b1' : '#e0a12c';
-    x.font = '800 30px Cairo, Tahoma, sans-serif';
-    x.fillText('المهمة: ' + goalInfo(game).text + ' · ' + (goalInfo(game).done ? 'تمت' : 'ما تمتش'), W / 2, 782);
-    x.fillStyle = '#67c3b1';
-    x.font = '800 30px Cairo, Tahoma, sans-serif';
-    x.fillText(lineOf(game).name, W / 2, 826);
+    x.font = '900 34px Cairo, Tahoma, sans-serif';
+    x.fillText('المهمة: ' + goalInfo(game).text + ' · ' + (goalInfo(game).done ? 'تمت' : 'ما تمتش'), W / 2, 866);
+    x.fillStyle = '#9fb0b6';
+    x.font = '700 28px Cairo, Tahoma, sans-serif';
+    x.fillText(lineOf(game).name, W / 2, 908);
+    x.fillStyle = 'rgba(224,83,63,0.12)';
+    x.fillRect(60, 934, W - 120, 84);
     x.fillStyle = '#e0533f';
-    x.font = '700 26px Cairo, Tahoma, sans-serif';
-    x.fillText(biggestLoss(r).loss, W / 2, 868);
+    x.font = '800 32px Cairo, Tahoma, sans-serif';
+    x.fillText(biggestLoss(r).loss, W / 2, 972);
+    x.fillStyle = '#ffd479';
+    x.font = '800 30px Cairo, Tahoma, sans-serif';
+    x.fillText('المرة الجاية: ' + biggestLoss(r).next, W / 2, 1010);
     x.fillStyle = '#74868f';
     x.font = '600 24px Cairo, Tahoma, sans-serif';
-    x.fillText('mostafaelmalkey.github.io/mahalla-microbus', W / 2, 902);
+    x.fillText('mostafaelmalkey.github.io/mahalla-microbus', W / 2, 1052);
     return c.toDataURL('image/png');
 }
 
@@ -1387,13 +1395,13 @@ function bestMoment(r: ReturnType<typeof result>): string {
 
 function biggestLoss(r: ReturnType<typeof result>): { loss: string; next: string } {
     if (r.crashes >= 3) {
-        return { loss: 'أكبر خسارة: ' + r.crashes + ' خبطة وسمكرة ' + r.repairs + ' جنيه', next: 'الشيفت الجاي: خلي مسافة ورا التوك توك واستخدم الكلاكس قبل ما تعدي' };
+        return { loss: 'أكبر خسارة: ' + r.crashes + ' خبطة وسمكرة ' + r.repairs + ' جنيه', next: 'خلي مسافة ورا التوك توك واستخدم الكلاكس قبل ما تعدي' };
     }
     if (r.missed >= 3) {
-        return { loss: 'أكبر خسارة: ' + r.missed + ' راكب فاتوا وقفهم', next: 'الشيفت الجاي: اهدي قبل الوقف بـ 200 متر واقف في النص' };
+        return { loss: 'أكبر خسارة: ' + r.missed + ' راكب فاتوا وقفهم', next: 'اهدي قبل الوقف بـ 200 متر واقف في النص' };
     }
     if (r.repairs >= 20 && r.repairs >= r.missed * 5) {
-        return { loss: 'أكبر خسارة: سمكرة ' + r.repairs + ' جنيه', next: 'جرّب الشيفت الجاي من غير خبطة، العربية بتاكل فلوس' };
+        return { loss: 'أكبر خسارة: سمكرة ' + r.repairs + ' جنيه', next: 'جرّب من غير خبطة، العربية بتاكل فلوس' };
     }
     if (r.missed > 0) {
         return { loss: 'أكبر خسارة: ' + r.missed + ' راكب فاتوا وقفهم', next: 'خد بالك من الوقف الجاي ووقّف قبله بشوية' };
@@ -1401,7 +1409,7 @@ function biggestLoss(r: ReturnType<typeof result>): { loss: string; next: string
     if (r.tips < 6) {
         return { loss: 'أكبر خسارة: بقشيش قليل (' + r.tips + ' جنيه)', next: 'اهدي قبل الوقف عشان الركاب يدفعوا بقشيش' };
     }
-    return { loss: 'مفيش خسارة كبيرة', next: 'جرّب خط أبعد أو مهمة أصعب الشيفت الجاي' };
+    return { loss: 'مفيش خسارة كبيرة', next: 'جرّب خط أبعد أو مهمة أصعب' };
 }
 
 function renderVeil() {
@@ -1507,7 +1515,7 @@ function renderVeil() {
             '<p class="label">طوّر العربية · في جيبك ' + save.wallet + ' جنيه</p>' +
             '<div class="shop">' + shop + '</div>' +
             '<p class="fine">كل جنيه في الترقية مش في الصيانة. الرمادي محتاج فلوس أكتر في الجيب.</p>' +
-            '<p class="fine">' + biggestLoss(r).loss + ' · ' + biggestLoss(r).next + '</p>' +
+            '<p class="fine">' + biggestLoss(r).loss + ' · المرة الجاية: ' + biggestLoss(r).next + '</p>' +
             '<button id="share" class="cta ghost" type="button">شارك النتيجة</button>' +
             '<div id="cardbox" class="cardbox"></div>' +
             '<button id="again" class="cta" type="button">شيفت تاني</button>' +
