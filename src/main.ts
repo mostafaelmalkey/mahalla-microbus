@@ -850,12 +850,6 @@ function drawObstacle(ctx: CanvasRenderingContext2D, sx: number, o: Obstacle, t:
     ctx.scale(0.86, 0.86);
     ctx.translate(-sx, -bottom);
     drawObstacleAt(ctx, sx, o, t);
-    // السما البعيدة آخر حاجة، فوق صورة الشارع
-    ctx.save();
-    ctx.translate(0, -YOFF);
-    drawSkyline(ctx);
-    ctx.restore();
-    ctx.restore();
 }
 
 function drawObstacleAt(ctx: CanvasRenderingContext2D, sx: number, o: Obstacle, t: number) {
@@ -1722,6 +1716,11 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         bubble(ctx, VW / 2, 182, g.toast.text, bad ? 'red' : 'ink');
         ctx.globalAlpha = 1;
     }
+    // السما البعيدة آخر حاجة، فوق صورة الشارع
+    ctx.save();
+    ctx.translate(0, -YOFF);
+    drawSkyline(ctx);
+    ctx.restore();
     ctx.restore();
 }
 

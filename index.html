@@ -2043,11 +2043,6 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     ctx2.scale(0.86, 0.86);
     ctx2.translate(-sx, -bottom);
     drawObstacleAt(ctx2, sx, o, t);
-    ctx2.save();
-    ctx2.translate(0, -YOFF);
-    drawSkyline(ctx2);
-    ctx2.restore();
-    ctx2.restore();
   }
   function drawObstacleAt(ctx2, sx, o, t) {
     const bottom = BUS_BOTTOM - 2 - (o.lane === 1 ? LANE_UP : 0);
@@ -2789,6 +2784,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       bubble(ctx2, VW / 2, 182, g.toast.text, bad ? "red" : "ink");
       ctx2.globalAlpha = 1;
     }
+    ctx2.save();
+    ctx2.translate(0, -YOFF);
+    drawSkyline(ctx2);
+    ctx2.restore();
     ctx2.restore();
   }
   var canvas = document.getElementById("c");
