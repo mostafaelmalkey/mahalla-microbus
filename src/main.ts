@@ -1142,16 +1142,17 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
         ctx.fill();
         // الباب بيتفتح وينزلق
         if (g.door > 0.02) {
-            const dx = BUSX + 6;
+            // الباب في آخر العربية (اليمين)، مش في نصها
+            const dx = BUSX + w * 0.26;
             ctx.fillStyle = 'rgba(24,20,20,0.92)';
-            rr(ctx, dx - 16, y + 12, 26, 30, 4);
+            rr(ctx, dx - 11, y + 13, 22, 27, 3);
             ctx.fill();
-            const slide = g.door * 22;
+            const slide = g.door * 20;
             ctx.fillStyle = 'rgba(253,251,247,0.95)';
-            rr(ctx, dx - 4 + slide, y + 12, 20, 30, 4);
+            rr(ctx, dx - 2 + slide, y + 13, 18, 27, 3);
             ctx.fill();
             ctx.fillStyle = 'rgba(143,179,171,0.9)';
-            rr(ctx, dx - 1 + slide, y + 16, 14, 12, 3);
+            rr(ctx, dx + 1 + slide, y + 17, 12, 11, 3);
             ctx.fill();
         }
         // ركاب باينين من شبابيك الميكروباص
@@ -1172,10 +1173,14 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
             ctx.fillStyle = 'rgba(38,32,32,0.35)';
             rr(ctx, cx - h * 0.020, cy + h * 0.020, h * 0.040, h * 0.030, h * 0.012);
             ctx.fill();
-            // راس
-            ctx.fillStyle = 'rgba(38,32,32,0.92)';
+            // راس بلون جلد، عشان تبان على القزاز الغامق
+            ctx.fillStyle = C.skin[i % C.skin.length];
             ctx.beginPath();
             ctx.arc(cx, cy, h * 0.066, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(38,32,32,0.45)';
+            ctx.beginPath();
+            ctx.arc(cx, cy - h * 0.024, h * 0.062, Math.PI * 1.05, Math.PI * 1.95);
             ctx.fill();
             // لمعة على الكتف
             ctx.fillStyle = 'rgba(255,255,255,0.14)';

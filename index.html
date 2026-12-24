@@ -2333,16 +2333,16 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       ctx2.ellipse(BUSX + w * 0.27 + shake, BUS_BOTTOM - 0.5, 9, 2.4, 0, 0, Math.PI * 2);
       ctx2.fill();
       if (g.door > 0.02) {
-        const dx = BUSX + 6;
+        const dx = BUSX + w * 0.26;
         ctx2.fillStyle = "rgba(24,20,20,0.92)";
-        rr(ctx2, dx - 16, y2 + 12, 26, 30, 4);
+        rr(ctx2, dx - 11, y2 + 13, 22, 27, 3);
         ctx2.fill();
-        const slide = g.door * 22;
+        const slide = g.door * 20;
         ctx2.fillStyle = "rgba(253,251,247,0.95)";
-        rr(ctx2, dx - 4 + slide, y2 + 12, 20, 30, 4);
+        rr(ctx2, dx - 2 + slide, y2 + 13, 18, 27, 3);
         ctx2.fill();
         ctx2.fillStyle = "rgba(143,179,171,0.9)";
-        rr(ctx2, dx - 1 + slide, y2 + 16, 14, 12, 3);
+        rr(ctx2, dx + 1 + slide, y2 + 17, 12, 11, 3);
         ctx2.fill();
       }
       const seats = [0.26, 0.46, 0.65, 0.85];
@@ -2360,9 +2360,13 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         ctx2.fillStyle = "rgba(38,32,32,0.35)";
         rr(ctx2, cx - h * 0.02, cy + h * 0.02, h * 0.04, h * 0.03, h * 0.012);
         ctx2.fill();
-        ctx2.fillStyle = "rgba(38,32,32,0.92)";
+        ctx2.fillStyle = C.skin[i % C.skin.length];
         ctx2.beginPath();
         ctx2.arc(cx, cy, h * 0.066, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.fillStyle = "rgba(38,32,32,0.45)";
+        ctx2.beginPath();
+        ctx2.arc(cx, cy - h * 0.024, h * 0.062, Math.PI * 1.05, Math.PI * 1.95);
         ctx2.fill();
         ctx2.fillStyle = "rgba(255,255,255,0.14)";
         rr(ctx2, cx - h * 0.062, cy + h * 0.042, h * 0.124, h * 0.026, h * 0.012);
