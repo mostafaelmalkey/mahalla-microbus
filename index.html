@@ -1843,6 +1843,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const base = ROAD_TOP - 16;
     ctx2.save();
     ctx2.translate(sx, base);
+    ctx2.scale(1.18, 1.18);
     if (lm.kind === "bridge") {
       ctx2.fillStyle = "#8d8371";
       ctx2.beginPath();
@@ -1938,7 +1939,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       for (let k = 0; k < 4; k++) ctx2.fillRect(-34 + k * 20, -12, 10, 12);
     }
     ctx2.restore();
-    streetLabel(ctx2, lm.label, sx, base - 74, "#f8f1e4");
+    streetLabel(ctx2, lm.label, sx - 8, base - 88, "#f8f1e4");
   }
   function drawStop(ctx2, sx, name, queue, isNext) {
     ctx2.strokeStyle = "#8a8078";
