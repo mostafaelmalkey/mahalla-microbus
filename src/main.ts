@@ -1,5 +1,5 @@
 // لعبة ميكروباص المحلة - الواجهة والرسم والصوت.
-import { BASE_FARE, capacityOf, changeLane, createGame, goalInfo, honk, DAY, depart, LINES, lineOf, rating, repairCost, result, startShift, step, UPGRADE_COST, UPGRADE_LABEL, UPGRADE_MAX } from './game';
+import { BASE_FARE, capacityOf, changeLane, createGame, goalInfo, honk, DAY, depart, LINES, lineOf, rating, repairCost, result, startShift, step, upgradeEffect, UPGRADE_COST, UPGRADE_LABEL, UPGRADE_MAX } from './game';
 import type { Game, Obstacle, Upgrades } from './game';
 
 const VW = 360;
@@ -1473,6 +1473,7 @@ function renderVeil() {
             const dots = Array.from({ length: max }, (_, i) => '<span class="dot' + (i < level ? ' on' : '') + '"></span>').join('');
             return '<button class="up' + (can ? '' : ' off') + '" type="button" data-up="' + k + '"' + (can ? '' : ' disabled') + '>' +
                 '<b>' + UPGRADE_LABEL[k] + '</b><span class="lvl">' + dots + '</span>' +
+                '<span class="eff">' + (level >= max ? 'وصل لآخره' : upgradeEffect(k, level)) + '</span>' +
                 '<em>' + (level >= max ? 'خلص' : cost + ' جنيه') + '</em></button>';
         }).join('');
         veil.innerHTML =
@@ -1505,7 +1506,7 @@ function renderVeil() {
             '</div>' +
             '<p class="label">طوّر العربية · في جيبك ' + save.wallet + ' جنيه</p>' +
             '<div class="shop">' + shop + '</div>' +
-            '<p class="fine">الترقيات الرمادية محتاجة فلوس أكتر في الجيب.</p>' +
+            '<p class="fine">كل جنيه في الترقية مش في الصيانة. الرمادي محتاج فلوس أكتر في الجيب.</p>' +
             '<p class="fine">' + biggestLoss(r).loss + ' · ' + biggestLoss(r).next + '</p>' +
             '<button id="share" class="cta ghost" type="button">شارك النتيجة</button>' +
             '<div id="cardbox" class="cardbox"></div>' +

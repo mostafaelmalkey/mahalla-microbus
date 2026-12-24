@@ -69,6 +69,15 @@ export const RIDER_STORY = [
 ];
 export const BASE_FARE = 5;
 
+export function upgradeEffect(key: keyof Upgrades, level: number): string {
+    const next = Math.min(level + 1, UPGRADE_MAX[key]);
+    if (key === 'engine') return 'تسريع ' + (230 + level * 30) + ' ← ' + (230 + next * 30);
+    if (key === 'brakes') return 'فرملة ' + (540 + level * 70) + ' ← ' + (540 + next * 70);
+    if (key === 'capacity') return (12 + level * 2) + ' راكب ← ' + (12 + next * 2) + ' راكب';
+    if (key === 'door') return 'وقفة الركاب ' + Math.round((1 - 0.18 * level) * 100) + '% ← ' + Math.round((1 - 0.18 * next) * 100) + '%';
+    return level === 0 ? 'بيلمّ راكب واحد ← اتنين، ويفتح الطريق أبعد' : 'لمّ اتنين من الموقف وطريق أوسع';
+}
+
 export type RiderTrait = 'elder' | 'hasty' | 'calm';
 export type Rider = { dest: number; from: number; fare: number; missed: boolean; trait: RiderTrait; grumpy: boolean; hasty: boolean };
 export const TRAIT_STORY: Record<RiderTrait, string> = {
@@ -311,16 +320,19 @@ export function honk(g: Game) {
     if (g.phase === 'stand') {
         const cap = capacityOf(g);
         if (g.standPool > 0 && g.riders.length < cap) {
-            g.standPool--;
             const n = lineOf(g).stops.length;
-            const dest = pickDest(0, n);
-            g.riders.push({ dest, from: 0, fare: fareFor(0, dest, n), missed: false, trait: rollTrait(), grumpy: false, hasty: false });
-            g.doorHold = 0.6;
-            g.honksCleared += 1;
-            g.reputation += 1;
-            g.floats.push({ text: 'الكلاكس لمّه +1 سمعة', born: g.time, tone: 'good' });
-            g.toast = { text: 'الكلاكس لمّ راكب زيادة', until: g.time + 1.6 };
-            return 1;
+            const pulls = Math.min(1 + g.upgrades.horn, g.standPool, cap - g.riders.length);
+            for (let k = 0; k < pulls; k++) {
+                g.standPool--;
+                const dest = pickDest(0, n);
+                g.riders.push({ dest, from: 0, fare: fareFor(0, dest, n), missed: false, trait: rollTrait(), grumpy: false, hasty: false });
+            }
+            g.doorHold = 0.6 + 0.25 * (pulls - 1);
+            g.honksCleared += pulls;
+            g.reputation += pulls;
+            g.floats.push({ text: 'الكلاكس لمّه +' + pulls + ' سمعة', born: g.time, tone: 'good' });
+            g.toast = { text: pulls > 1 ? 'الكلاكس لمّ ' + pulls + ' ركاب' : 'الكلاكس لمّ راكب زيادة', until: g.time + 1.6 };
+            return pulls;
         }
         g.toast = { text: g.riders.length >= cap ? 'كامل يا أسطى، اتحرك' : 'مفيش حد مستني، اتحرك', until: g.time + 1.6 };
         return 0;
@@ -352,7 +364,8 @@ export function honk(g: Game) {
     let moved = 0;
     for (const o of g.obstacles) {
         const gap = o.pos - g.d;
-        if (gap > 30 && gap < 270 && Math.abs(o.lane - g.targetLane) < 0.6) {
+        const reach = 270 + 60 * g.upgrades.horn;
+        if (gap > 30 && gap < reach && Math.abs(o.lane - g.targetLane) < 0.6) {
             if (o.kind === 'pedestrian') {
                 o.hit = true;
                 o.honked = true;
