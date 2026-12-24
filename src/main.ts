@@ -779,7 +779,7 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         ctx.beginPath();
         ctx.arc(24.5, -45, 2, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = 'rgba(34,28,25,0.68)';
+        ctx.fillStyle = 'rgba(30,25,22,0.75)';
         ctx.fillRect(-14, -9, 6, 9);
         ctx.fillRect(4, -9, 6, 9);
         ctx.fillStyle = 'rgba(30,26,23,0.3)';
@@ -1134,8 +1134,16 @@ function drawCrashFx(ctx: CanvasRenderingContext2D, g: Game, t: number) {
             ctx.globalAlpha = Math.max(0, 1 - k);
             ctx.fillStyle = i % 3 === 0 ? '#ffd873' : i % 3 === 1 ? '#ff9d3d' : '#fff6dc';
             ctx.beginPath();
-            ctx.arc(px, py, 1.4 - k, 0, Math.PI * 2);
+            ctx.arc(px, py, 2.1 - k, 0, Math.PI * 2);
             ctx.fill();
+            if (i % 4 === 0) {
+                ctx.strokeStyle = 'rgba(255,190,90,' + (0.6 * (1 - k)).toFixed(3) + ')';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(px + Math.cos(a) * 7, py + Math.sin(a) * 7);
+                ctx.stroke();
+            }
         }
         ctx.globalAlpha = 1;
     }
@@ -1144,10 +1152,16 @@ function drawCrashFx(ctx: CanvasRenderingContext2D, g: Game, t: number) {
             const ph = ((t * 0.55 + i * 0.27) % 1);
             const sx2 = BUSX - BUS_W * 0.36 + Math.sin(t * 1.7 + i) * 5;
             const sy2 = BUS_BOTTOM - 36 - ph * 56;
-            ctx.globalAlpha = (1 - ph) * 0.55;
-            ctx.fillStyle = i % 2 ? '#3a332e' : '#544b45';
+            const a2 = (1 - ph) * 0.5;
+            const rr2 = 4 + ph * 13;
+            const gx = sx2 + ph * 11, gy = sy2;
+            const puff = ctx.createRadialGradient(gx, gy, 0, gx, gy, rr2);
+            puff.addColorStop(0, 'rgba(52,46,41,' + (a2 * 0.95).toFixed(3) + ')');
+            puff.addColorStop(0.55, 'rgba(66,59,53,' + (a2 * 0.6).toFixed(3) + ')');
+            puff.addColorStop(1, 'rgba(84,75,69,0)');
+            ctx.fillStyle = puff;
             ctx.beginPath();
-            ctx.arc(sx2 + ph * 11, sy2, 3.4 + ph * 10, 0, Math.PI * 2);
+            ctx.arc(gx, gy, rr2, 0, Math.PI * 2);
             ctx.fill();
         }
         ctx.globalAlpha = 1;
@@ -1292,7 +1306,7 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
             ctx.fillStyle = 'rgba(40,34,30,0.5)';
             ctx.beginPath();
             ctx.ellipse(d2x, d2y, 8, 5, 0.22, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 0.9;
+            ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
             ctx.beginPath(); ctx.ellipse(d2x - 1, d2y - 1.5, 6, 3.4, 0.22, Math.PI * 1.05, Math.PI * 1.9); ctx.stroke();
         }
         // لمعة الشمس على الشبابيك
