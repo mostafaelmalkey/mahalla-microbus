@@ -731,12 +731,46 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         ctx.fillStyle = 'rgba(30,26,23,0.3)';
         ctx.fillRect(-30, -2, 60, 2);
     } else if (lm.kind === 'canal') {
-        ctx.fillStyle = '#4d7d84';
-        ctx.fillRect(-30, -12, 60, 12);
-        ctx.fillStyle = 'rgba(255,255,255,0.35)';
-        for (let k = -26; k < 28; k += 11) ctx.fillRect(k, -9 + Math.sin(t * 1.7 + k) * 1.4, 7, 1.5);
+        // الترعة: مية بمنسوب وطرف حجر وقصبة، مش لوح أزرق
+        const wTop = -9;
+        const wBot = 0;
+        // وش الحجر اللي الترعة محفورة فيه
         ctx.fillStyle = '#8b8271';
-        ctx.fillRect(-32, -15, 64, 4);
+        ctx.fillRect(-32, -15, 64, 5);
+        ctx.fillStyle = '#9a9080';
+        ctx.fillRect(-32, -15, 64, 1.5);
+        ctx.fillStyle = '#6f6659';
+        ctx.fillRect(-32, -10, 64, 2);
+        // المية: غامقة تحت وفاتحة عند السطح
+        const water = ctx.createLinearGradient(0, wTop, 0, wBot);
+        water.addColorStop(0, '#7fb0b2');
+        water.addColorStop(0.45, '#4e858a');
+        water.addColorStop(1, '#2c5560');
+        ctx.fillStyle = water;
+        ctx.fillRect(-30, wTop, 60, wBot - wTop);
+        // انعكاس السما على السطح
+        ctx.fillStyle = 'rgba(226,240,236,0.35)';
+        ctx.fillRect(-30, wTop, 60, 1.6);
+        // تمويج
+        for (let k = 0; k < 3; k++) {
+            const yy = wTop + 2.4 + k * 2.6;
+            ctx.fillStyle = 'rgba(255,255,255,' + (0.30 - k * 0.07).toFixed(2) + ')';
+            for (let x = -28; x < 26; x += 9) {
+                const dx = Math.sin(t * 1.3 + k * 2 + x * 0.35) * 2.2;
+                ctx.fillRect(x + dx, yy + Math.sin(t * 1.1 + x) * 0.6, 5.5 - k, 0.9);
+            }
+        }
+        // قصبة على الطرف
+        ctx.strokeStyle = '#4b6b3f';
+        ctx.lineWidth = 1.1;
+        for (let k = 0; k < 4; k++) {
+            const bx = -29 + k * 3.2;
+            const bh = 6 + (k % 3) * 2.5;
+            ctx.beginPath();
+            ctx.moveTo(bx, -14);
+            ctx.quadraticCurveTo(bx - 1.5, -14 - bh * 0.6, bx - 0.5 + Math.sin(t + k) * 1.2, -14 - bh);
+            ctx.stroke();
+        }
         // نخلة
         ctx.strokeStyle = '#6a5a44';
         ctx.lineWidth = 2;
