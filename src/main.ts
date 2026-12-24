@@ -1116,9 +1116,14 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
         ctx.rotate(busPitch);
         ctx.translate(-(BUSX + shake), -BUS_BOTTOM);
         const stretch = 1 + Math.min(0.35, g.speed / 420);
-        ctx.fillStyle = 'rgba(37,31,33,' + (0.22 + Math.min(0.1, g.speed / 1400)).toFixed(3) + ')';
+        // ظل ناعم تحت العربية + ظل أغمق تحتها مباشرة
+        ctx.fillStyle = 'rgba(30,25,24,' + (0.16 + Math.min(0.08, g.speed / 1600)).toFixed(3) + ')';
         ctx.beginPath();
-        ctx.ellipse(BUSX + 4, BUS_BOTTOM + 1.5, w * 0.47 * stretch, 4.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(BUSX + 4, BUS_BOTTOM + 2.5, w * 0.53 * stretch, 7.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(24,20,20,' + (0.30 + Math.min(0.10, g.speed / 1400)).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.ellipse(BUSX + 4, BUS_BOTTOM + 1, w * 0.42 * stretch, 3.6, 0, 0, Math.PI * 2);
         ctx.fill();
         // انعكاس خفيف على الأسفلت
         ctx.save();
@@ -1152,17 +1157,32 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
         // ركاب باينين من شبابيك الميكروباص
         const seats = [0.26, 0.46, 0.65, 0.85];
         const heads = Math.min(seats.length, g.riders.length);
+        // الركاب بيتقصوا عند حرف الشباك، فكتفهم ما ينزلش على جسم العربية
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(BUSX - w / 2 + w * 0.12, y + h * 0.15, w * 0.80, h * 0.20);
+        ctx.clip();
         for (let i = 0; i < heads; i++) {
             const cx = BUSX - w / 2 + w * seats[i] + shake;
-            const cy = y + h * 0.26 + Math.sin(t * 3.1 + i * 1.7) * 0.5;
-            ctx.fillStyle = 'rgba(38,32,32,0.9)';
-            ctx.beginPath();
-            ctx.arc(cx, cy, h * 0.052, 0, Math.PI * 2);
-            ctx.fill();
+            const cy = y + h * 0.255 + Math.sin(t * 3.1 + i * 1.7) * 0.5;
             ctx.fillStyle = ['#4f6b8a', '#7a6a58', '#6b4f5a', '#3f5a4a'][i % 4];
-            rr(ctx, cx - h * 0.058, cy + h * 0.028, h * 0.116, h * 0.095, 2);
+            // كتفين + رقبة
+            rr(ctx, cx - h * 0.074, cy + h * 0.030, h * 0.148, h * 0.115, h * 0.030);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(38,32,32,0.35)';
+            rr(ctx, cx - h * 0.020, cy + h * 0.020, h * 0.040, h * 0.030, h * 0.012);
+            ctx.fill();
+            // راس
+            ctx.fillStyle = 'rgba(38,32,32,0.92)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, h * 0.066, 0, Math.PI * 2);
+            ctx.fill();
+            // لمعة على الكتف
+            ctx.fillStyle = 'rgba(255,255,255,0.14)';
+            rr(ctx, cx - h * 0.062, cy + h * 0.042, h * 0.124, h * 0.026, h * 0.012);
             ctx.fill();
         }
+        ctx.restore();
         // السواق
         if (g.phase === 'road' || g.phase === 'stand') {
             ctx.fillStyle = 'rgba(38,32,32,0.9)';
