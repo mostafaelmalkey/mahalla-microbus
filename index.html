@@ -432,6 +432,16 @@
         .strip { flex: 0 0 auto; }
         .klaxon, .snd { min-height: 44px; }
     }
+    @media (max-height: 600px) {
+        .foot, .bottombar { display: none; }
+        .top { padding: 2px 6px; }
+        .bt b { font-size: 14px; }
+        .horns .klaxon, .horns .klaxon.lane { min-height: 36px; font-size: 12px; }
+        .pad { height: 96px; min-height: 92px; }
+        .pad.stand { height: 100px; max-height: 104px; }
+        .pad.stand .pedal.go { min-height: 56px; max-height: 60px; font-size: 16px; }
+        .pedal small { display: none; }
+    }
     @media (max-height: 560px) {
         .foot { display: none; }
         .pad { min-height: 108px; }
