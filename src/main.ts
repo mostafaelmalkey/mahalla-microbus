@@ -803,33 +803,67 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
     } else if (lm.kind === 'mosque') {
         ctx.fillStyle = '#8b8271';
         ctx.fillRect(-26, -14, 52, 14);
-        // القبة بنصين
-        ctx.fillStyle = '#8fb3ab';
-        ctx.beginPath();
-        ctx.arc(0, -14, 13, Math.PI, Math.PI * 1.5);
-        ctx.fill();
+        ctx.fillStyle = 'rgba(30,26,23,0.28)';
+        ctx.fillRect(-26, -2, 52, 2);
+        // طبلة القبة
+        ctx.fillStyle = '#7d7566';
+        ctx.fillRect(-13, -17, 26, 3);
+        // القبة: لون واحد بلمعة، مش نصين
         ctx.fillStyle = '#4f7f76';
         ctx.beginPath();
-        ctx.arc(0, -14, 13, Math.PI * 1.5, Math.PI * 2);
+        ctx.arc(0, -17, 13, Math.PI, 0);
+        ctx.closePath();
         ctx.fill();
+        ctx.fillStyle = 'rgba(186,216,206,0.40)';
+        ctx.beginPath();
+        ctx.arc(0, -17, 12, Math.PI * 1.06, Math.PI * 1.40);
+        ctx.lineTo(0, -17);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(242,181,60,0.7)';
+        ctx.fillRect(-13, -18, 26, 1.3);
+        // علامة القبة
+        ctx.strokeStyle = '#e8c46a';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, -30);
+        ctx.lineTo(0, -34);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0.6, -35.2, 1.5, Math.PI * 0.15, Math.PI * 1.25);
+        ctx.stroke();
         // مأذنة
         ctx.fillStyle = '#9a9080';
-        ctx.fillRect(22, -40, 5, 40);
-        ctx.fillRect(20, -30, 9, 3);
+        ctx.beginPath();
+        ctx.moveTo(21, -14);
+        ctx.lineTo(22.6, -42);
+        ctx.lineTo(26.4, -42);
+        ctx.lineTo(28, -14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(30,26,23,0.25)';
+        ctx.fillRect(26.4, -42, 1.6, 28);
+        ctx.fillStyle = '#a99f8d';
+        ctx.fillRect(20, -31, 10, 2.5);
         ctx.fillStyle = '#4f7f76';
         ctx.beginPath();
-        ctx.arc(24.5, -40, 4, Math.PI, 0);
+        ctx.arc(24.5, -42, 3.6, Math.PI, 0);
         ctx.fill();
         ctx.strokeStyle = '#f2b53c';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.arc(24.5, -45, 2, 0, Math.PI * 2);
+        ctx.arc(24.5, -47, 1.9, 0, Math.PI * 2);
         ctx.stroke();
+        // بيبان
         ctx.fillStyle = 'rgba(30,25,22,0.75)';
         ctx.fillRect(-14, -9, 6, 9);
         ctx.fillRect(4, -9, 6, 9);
-        ctx.fillStyle = 'rgba(30,26,23,0.3)';
-        ctx.fillRect(-26, -2, 52, 2);
+        ctx.beginPath();
+        ctx.arc(-11, -9, 3, Math.PI, 0);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(7, -9, 3, Math.PI, 0);
+        ctx.fill();
     } else if (lm.kind === 'square') {
         ctx.fillStyle = '#8b8271';
         ctx.fillRect(-30, -5, 60, 5);
