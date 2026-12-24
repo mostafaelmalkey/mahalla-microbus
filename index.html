@@ -930,6 +930,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (taken > 0) parts.push(`\u0637\u0644\u0639 ${taken}`);
     if (parts.length === 0) parts.push("\u0645\u0641\u064A\u0634 \u062D\u062F \u0647\u0646\u0627");
     parts.push(smooth ? tip > 0 ? "\u0648\u0642\u0641 \u0646\u0636\u064A\u0641\u060C \u0628\u0642\u0634\u064A\u0634 +" + tip : "\u0627\u0644\u0631\u0643\u0627\u0628 \u0645\u0628\u0633\u0648\u0637\u064A\u0646" : "\u0627\u0644\u0631\u0643\u0627\u0628 \u0627\u062A\u062E\u0636\u0648\u0627");
+    if (earned + tip > 0) parts.push("+" + (earned + tip) + " \u062C\u0646\u064A\u0647");
     g.toast = { text: parts.join("\u060C "), until: g.time + 1.8 };
     advance(g);
   }
@@ -2273,7 +2274,6 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
     if (game.stops > servedBefore && game.money > 0) {
       sfx.coin();
-      game.toast = { text: "\u0627\u0644\u0648\u0642\u0641 \u062E\u0644\u0635\u060C \u0627\u0644\u0623\u062C\u0631\u0629 \u0641\u064A \u0627\u0644\u062C\u064A\u0628", until: game.time + 1.6 };
       save.pending = Math.max(0, result(game).total);
       writeSave(save);
       if (Math.random() < 0.55) sayPool("getOff", "rider", 0.7);
