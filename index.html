@@ -78,11 +78,17 @@
     }
     /* ---------- الأزرار ---------- */
     .pad {
-        flex: 1 1 auto; min-height: 130px; display: grid; gap: 10px; direction: ltr;
+        flex: 0 0 auto; height: 32vh; min-height: 132px; max-height: 224px;
+        display: grid; gap: 10px; direction: ltr;
         grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr;
         grid-template-areas: "horn horn" "brake gas";
     }
     .pad.hide { display: none; }
+    .foot {
+        margin-top: auto; padding-bottom: 2px; text-align: center;
+        font-size: 10.5px; line-height: 1.6; color: #74868f;
+    }
+    .foot b { color: #a8bcc4; font-weight: 700; }
     .klaxon {
         grid-area: horn; min-height: 44px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.16);
         background: rgba(255,255,255,0.07); color: var(--cream); font: 700 14px var(--font); cursor: pointer;
@@ -188,7 +194,7 @@
         h1.t { font-size: 22px; }
         .hero .art { width: 84px; }
         .purse b { font-size: 38px; }
-        .pad { min-height: 112px; }
+        .pad { min-height: 112px; height: 30vh; }
     }
 </style>
 </head>
@@ -204,6 +210,7 @@
     </div>
     <div class="strip hide" id="strip"></div>
     <div class="pad hide" id="pad"></div>
+    <div class="foot"><b>بنزين</b> تمشي · <b>فرامل</b> تقف · <b>كلاكس</b> تنبّه · الوقفة الهادية بقشيش</div>
 </div>
 <div id="veil" class="veil show"></div>
 <script>
