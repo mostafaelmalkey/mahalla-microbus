@@ -1,4 +1,5 @@
 // لعبة ميكروباص المحلة - الواجهة والرسم والصوت.
+import { QR_ROWS } from './qr';
 import { BASE_FARE, capacityOf, changeLane, createGame, goalInfo, honk, DAY, depart, LINES, lineOf, rating, repairCost, result, startShift, step, upgradeEffect, UPGRADE_COST, UPGRADE_LABEL, UPGRADE_MAX } from './game';
 import type { Game, Obstacle, Upgrades } from './game';
 
@@ -1593,18 +1594,44 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
         y += px(40);
     }
 
+    /* كود QR في الركن، واللينك جنبه */
+    const qn = QR_ROWS.length;
+    const qs = px(146);
+    const pad = px(9);
+    const qx = px(44);
+    const qy = y - px(30);
+    x.fillStyle = '#ffffff';
+    roundPath(x, qx - pad, qy - pad, qs + pad * 2, qs + pad * 2, px(10));
+    x.fill();
+    const cell = qs / qn;
+    x.fillStyle = '#0b171d';
+    for (let qrow = 0; qrow < qn; qrow++) {
+        const rowStr = QR_ROWS[qrow];
+        for (let cc = 0; cc < qn; cc++) {
+            if (rowStr.charCodeAt(cc) === 49) x.fillRect(qx + cc * cell, qy + qrow * cell, Math.ceil(cell), Math.ceil(cell));
+        }
+    }
+    const textRight = W - px(44);
+    const textMax = W - px(44) - qs - px(44) - pad * 2;
+    x.textAlign = 'right';
     x.fillStyle = '#9fb0b6';
     x.font = font(700, 24);
-    x.fillText('العب من اللينك ده', W / 2, y);
-    y += px(34);
+    x.fillText('امسح الكود أو اكتب اللينك', textRight, y);
+    y += px(36);
     x.fillStyle = '#ffd479';
-    x.font = font(800, 30);
-    x.fillText('mostafaelmalkey.github.io/mahalla-microbus', W / 2, y);
-    y += px(28);
+    let linkSize = 28;
+    const linkText = 'mostafaelmalkey.github.io/mahalla-microbus';
+    x.font = font(800, linkSize);
+    while (x.measureText(linkText).width > textMax && linkSize > 15) {
+        linkSize -= 1;
+        x.font = font(800, linkSize);
+    }
+    x.fillText(linkText, textRight, y);
+    y += px(30);
     x.fillStyle = '#5f747d';
     x.font = font(700, 20);
-    x.fillText(VERSION, W / 2, y);
-    y += px(20);
+    x.fillText(VERSION, textRight, y);
+    y = Math.max(y + px(20), qy + qs + pad + px(20));
     return y;
 }
 
