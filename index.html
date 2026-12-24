@@ -99,6 +99,8 @@
     .hrow2 .wants { color: #d8382f; font-weight: 900; }
     .hrow2 .streak { color: #1f8071; font-weight: 900; }
     .hrow2 .lanetag { margin-inline-start: auto; color: #8a5a12; font-weight: 800; }
+    .hrow2.goal .lanetag { display: inline-flex; direction: rtl; gap: 4px; align-items: baseline; }
+    .hrow2.goal .lanetag i, .hrow2.goal .lanetag u { font-style: normal; text-decoration: none; }
     .hrow2.goal { background: rgba(255,245,220,0.95); }
     .hrow2.goal.done { background: rgba(214,245,235,0.96); }
     .hrow2.goal.done .lanetag { color: #1f8071; }
@@ -888,11 +890,11 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
     if (g.goal === "stops") {
       const done = g.stops >= n;
-      return { text: "\u0643\u0644 \u0627\u0644\u0648\u0642\u0641\u0627\u062A", done, bonus, progress: "\u200F" + Math.min(g.stops, n) + " \u0645\u0646 " + n };
+      return { text: "\u0643\u0644 \u0627\u0644\u0648\u0642\u0641\u0627\u062A", done, bonus, progress: "<i>" + Math.min(g.stops, n) + "</i><u>\u0645\u0646</u><i>" + n + "</i>" };
     }
     const tier = g.served >= 18 ? 3 : g.served >= 14 ? 2 : g.served >= 10 ? 1 : 0;
     const tierGoal = tier === 3 ? 18 : tier === 2 ? 14 : 10;
-    return { text: "\u0648\u0635\u0651\u0644 " + tierGoal + " \u0631\u0627\u0643\u0628", done: tier > 0, bonus: bonus * tier, progress: "\u200F" + g.served + " \u0645\u0646 " + tierGoal, tier };
+    return { text: "\u0648\u0635\u0651\u0644 " + tierGoal + " \u0631\u0627\u0643\u0628", done: tier > 0, bonus: bonus * tier, progress: "<i>" + g.served + "</i><u>\u0645\u0646</u><i>" + tierGoal + "</i>", tier };
   }
   function step(g, dt, input2) {
     var _a, _b, _c;
