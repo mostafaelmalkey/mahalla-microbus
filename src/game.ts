@@ -448,11 +448,11 @@ export function goalInfo(g: Game): { text: string; done: boolean; bonus: number;
     }
     if (g.goal === 'stops') {
         const done = g.stops >= n;
-        return { text: 'كل الوقفات', done, bonus, progress: '<i>' + Math.min(g.stops, n) + '</i><u>من</u><i>' + n + '</i>' };
+        return { text: 'كل الوقفات', done, bonus, progress: n + ' من ' + Math.min(g.stops, n) };
     }
     const tier = g.served >= 18 ? 3 : g.served >= 14 ? 2 : g.served >= 10 ? 1 : 0;
     const tierGoal = tier === 3 ? 18 : tier === 2 ? 14 : 10;
-    return { text: 'وصّل ' + tierGoal + ' راكب', done: tier > 0, bonus: bonus * tier, progress: '<i>' + g.served + '</i><u>من</u><i>' + tierGoal + '</i>', tier };
+    return { text: 'وصّل ' + tierGoal + ' راكب', done: tier > 0, bonus: bonus * tier, progress: tierGoal + ' من ' + g.served, tier };
 }
 
 export function step(g: Game, dt: number, input: Input) {
