@@ -731,60 +731,64 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         ctx.fillStyle = 'rgba(30,26,23,0.3)';
         ctx.fillRect(-30, -2, 60, 2);
     } else if (lm.kind === 'canal') {
-        // الترعة: مية بمنسوب وطرف حجر وقصبة، مش لوح أزرق
-        const wTop = -9;
-        const wBot = 0;
+        // الترعة: ميه بعمق منسوب حجر وقصبة، عشان تبان ميه مش لوح
+        const wTop = -26, wBot = 0;
         // وش الحجر اللي الترعة محفورة فيه
-        ctx.fillStyle = '#8b8271';
-        ctx.fillRect(-32, -15, 64, 5);
-        ctx.fillStyle = '#9a9080';
-        ctx.fillRect(-32, -15, 64, 1.5);
-        ctx.fillStyle = '#6f6659';
-        ctx.fillRect(-32, -10, 64, 2);
-        // المية: غامقة تحت وفاتحة عند السطح
+        ctx.fillStyle = '#7d7466';
+        ctx.fillRect(-32, -33, 64, 7);
+        ctx.fillStyle = '#9c9282';
+        ctx.fillRect(-32, -33, 64, 2);
+        ctx.fillStyle = '#4f4a41';
+        ctx.fillRect(-32, -27, 64, 1.6);
+        // الميه
         const water = ctx.createLinearGradient(0, wTop, 0, wBot);
-        water.addColorStop(0, '#7fb0b2');
-        water.addColorStop(0.45, '#4e858a');
-        water.addColorStop(1, '#2c5560');
+        water.addColorStop(0, '#8fc0c0');
+        water.addColorStop(0.35, '#4d868b');
+        water.addColorStop(1, '#22474f');
         ctx.fillStyle = water;
         ctx.fillRect(-30, wTop, 60, wBot - wTop);
         // انعكاس السما على السطح
-        ctx.fillStyle = 'rgba(226,240,236,0.35)';
-        ctx.fillRect(-30, wTop, 60, 1.6);
+        ctx.fillStyle = 'rgba(232,244,240,0.42)';
+        ctx.fillRect(-30, wTop, 60, 2);
         // تمويج
-        for (let k = 0; k < 3; k++) {
-            const yy = wTop + 2.4 + k * 2.6;
-            ctx.fillStyle = 'rgba(255,255,255,' + (0.30 - k * 0.07).toFixed(2) + ')';
-            for (let x = -28; x < 26; x += 9) {
-                const dx = Math.sin(t * 1.3 + k * 2 + x * 0.35) * 2.2;
-                ctx.fillRect(x + dx, yy + Math.sin(t * 1.1 + x) * 0.6, 5.5 - k, 0.9);
+        for (let k = 0; k < 5; k++) {
+            const yy = wTop + 3.4 + k * 4.6;
+            ctx.fillStyle = 'rgba(255,255,255,' + (0.26 - k * 0.035).toFixed(2) + ')';
+            for (let x = -29; x < 27; x += 7) {
+                const dx = Math.sin(t * 1.2 + k * 1.7 + x * 0.42) * 2.4;
+                ctx.fillRect(x + dx, yy + Math.sin(t * 1.1 + x * 0.7) * 0.7, 3.6, 0.8);
             }
         }
+        // حافة الحجر اللي على اليمين
+        ctx.fillStyle = '#8b8271';
+        ctx.fillRect(-32, -30, 4, 30);
+        ctx.fillStyle = 'rgba(40,35,30,0.35)';
+        ctx.fillRect(-28, -30, 1.2, 30);
         // قصبة على الطرف
-        ctx.strokeStyle = '#4b6b3f';
-        ctx.lineWidth = 1.1;
-        for (let k = 0; k < 4; k++) {
-            const bx = -29 + k * 3.2;
-            const bh = 6 + (k % 3) * 2.5;
+        ctx.strokeStyle = '#3f5d35';
+        ctx.lineWidth = 1.2;
+        for (let k = 0; k < 5; k++) {
+            const bx = -29 + k * 2.6;
+            const bh = 9 + (k % 3) * 4;
             ctx.beginPath();
-            ctx.moveTo(bx, -14);
-            ctx.quadraticCurveTo(bx - 1.5, -14 - bh * 0.6, bx - 0.5 + Math.sin(t + k) * 1.2, -14 - bh);
+            ctx.moveTo(bx, -30);
+            ctx.quadraticCurveTo(bx - 1.6, -30 - bh * 0.6, bx - 0.6 + Math.sin(t + k) * 1.4, -30 - bh);
             ctx.stroke();
         }
         // نخلة
         ctx.strokeStyle = '#6a5a44';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(20, -15);
-        ctx.lineTo(23, -38);
+        ctx.moveTo(21, -30);
+        ctx.lineTo(24, -52);
         ctx.stroke();
-        ctx.fillStyle = '#4f7a4a';
-        for (let k = 0; k < 4; k++) {
-            const a = -0.9 + k * 0.5;
+        ctx.fillStyle = '#436b3e';
+        for (let k = 0; k < 5; k++) {
+            const a2 = -1.05 + k * 0.42;
             ctx.beginPath();
-            ctx.moveTo(23, -38);
-            ctx.lineTo(23 + Math.cos(a) * 11, -38 + Math.sin(a) * 5);
-            ctx.lineTo(23 + Math.cos(a) * 8, -35 + Math.sin(a) * 4);
+            ctx.moveTo(24, -52);
+            ctx.lineTo(24 + Math.cos(a2) * 12, -52 + Math.sin(a2) * 5.5);
+            ctx.lineTo(24 + Math.cos(a2) * 8, -48.5 + Math.sin(a2) * 4);
             ctx.closePath();
             ctx.fill();
         }
