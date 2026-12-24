@@ -643,15 +643,21 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
     ctx.save();
     ctx.translate(sx, base);
     ctx.scale(1.55, 1.55);
-    const halo = ctx.createRadialGradient(0, -22, 4, 0, -22, 52);
-    halo.addColorStop(0, 'rgba(255,248,232,0.55)');
-    halo.addColorStop(1, 'rgba(255,248,232,0)');
+    const halo = ctx.createRadialGradient(0, -20, 6, 0, -20, 62);
+    halo.addColorStop(0, 'rgba(252,246,232,0.92)');
+    halo.addColorStop(0.62, 'rgba(252,246,232,0.55)');
+    halo.addColorStop(1, 'rgba(252,246,232,0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(0, -22, 52, 0, Math.PI * 2);
+    ctx.arc(0, -20, 62, 0, Math.PI * 2);
+    ctx.fill();
+    // ظل على الأرض
+    ctx.fillStyle = 'rgba(28,24,22,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 34, 5, 0, 0, Math.PI * 2);
     ctx.fill();
     if (lm.kind === 'bridge') {
-        ctx.fillStyle = '#8d8371';
+        ctx.fillStyle = '#6b6255';
         ctx.beginPath();
         ctx.moveTo(-34, 0);
         ctx.lineTo(-34, -16);
@@ -667,16 +673,16 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         ctx.fillStyle = 'rgba(60,52,45,0.35)';
         for (let k = -30; k <= 30; k += 12) ctx.fillRect(k, -19, 3, 5);
     } else if (lm.kind === 'canal') {
-        ctx.fillStyle = '#4e7f86';
+        ctx.fillStyle = '#35636c';
         ctx.fillRect(-40, -12, 80, 12);
         ctx.fillStyle = 'rgba(255,255,255,0.28)';
         for (let k = -34; k < 36; k += 14) ctx.fillRect(k, -10 + Math.sin(t * 1.6 + k) * 1.2, 8, 1.6);
         ctx.fillStyle = '#6f6759';
         ctx.fillRect(-42, -15, 84, 4);
     } else if (lm.kind === 'factory') {
-        ctx.fillStyle = '#7d7463';
+        ctx.fillStyle = '#5b5346';
         ctx.fillRect(-38, -26, 76, 26);
-        ctx.fillStyle = '#635b4e';
+        ctx.fillStyle = '#453f36';
         for (let k = 0; k < 3; k++) {
             ctx.beginPath();
             ctx.moveTo(-36 + k * 26, -26);
@@ -685,7 +691,7 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
             ctx.closePath();
             ctx.fill();
         }
-        ctx.fillStyle = '#635b4e';
+        ctx.fillStyle = '#453f36';
         ctx.fillRect(-30, -52, 8, 26);
         ctx.fillRect(6, -46, 7, 20);
         for (let k = 0; k < 3; k++) {
@@ -698,16 +704,16 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
             ctx.globalAlpha = 1;
         }
     } else if (lm.kind === 'mosque') {
-        ctx.fillStyle = '#9a9080';
+        ctx.fillStyle = '#756c5d';
         ctx.fillRect(-30, -20, 60, 20);
         ctx.beginPath();
         ctx.arc(0, -20, 15, Math.PI, 0);
         ctx.fill();
-        ctx.fillStyle = '#5d8d84';
+        ctx.fillStyle = '#2f6f66';
         ctx.beginPath();
         ctx.arc(0, -20, 13, Math.PI, 0);
         ctx.fill();
-        ctx.fillStyle = '#9a9080';
+        ctx.fillStyle = '#756c5d';
         ctx.fillRect(26, -46, 6, 46);
         ctx.beginPath();
         ctx.arc(29, -46, 5, Math.PI, 0);
@@ -718,9 +724,9 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         ctx.arc(29, -53, 2.4, 0, Math.PI * 2);
         ctx.stroke();
     } else if (lm.kind === 'square') {
-        ctx.fillStyle = '#8d8371';
+        ctx.fillStyle = '#6b6255';
         ctx.fillRect(-26, -8, 52, 8);
-        ctx.fillStyle = '#7d7463';
+        ctx.fillStyle = '#5b5346';
         ctx.fillRect(-6, -40, 12, 34);
         ctx.fillStyle = '#e6dfd0';
         ctx.beginPath();
@@ -730,10 +736,10 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         ctx.lineWidth = 1;
         ctx.stroke();
     } else {
-        ctx.fillStyle = '#8d8371';
+        ctx.fillStyle = '#6b6255';
         ctx.fillRect(-40, -24, 80, 24);
         for (let k = 0; k < 4; k++) {
-            ctx.fillStyle = k % 2 ? '#b3a58c' : '#4f7f76';
+            ctx.fillStyle = k % 2 ? '#8d8168' : '#2f6f66';
             ctx.beginPath();
             ctx.moveTo(-38 + k * 20, -24);
             ctx.lineTo(-28 + k * 20, -33);
