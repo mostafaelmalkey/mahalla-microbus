@@ -824,12 +824,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       }
     }
     g.riders = keep;
+    if (smooth && g.streak >= 2) {
+      const bonus = Math.min(4, g.streak - 1);
+      g.tips += bonus;
+      g.floats.push({ text: `\u0633\u0644\u0633\u0644\u0629 \xD7${g.streak}`, born: g.time, tone: "good" });
+    }
     if (tip > 0) {
-      if (smooth && g.streak >= 2) {
-        const bonus = Math.min(4, g.streak - 1);
-        tip += bonus;
-        g.floats.push({ text: `\u0633\u0644\u0633\u0644\u0629 \xD7${g.streak}`, born: g.time, tone: "good" });
-      }
       g.tips += tip;
       g.floats.push({ text: `\u0628\u0642\u0634\u064A\u0634 +${tip}`, born: g.time, tone: "good" });
     }
