@@ -74,6 +74,8 @@
     .chip i { font-style: normal; font-size: 9px; color: #5d6b70; }
     .chip b { font-size: 14px; font-weight: 900; color: #14232a; }
     .chip.warn b { color: #d8382f; }
+    .chip.lastlap { background: rgba(224,161,44,0.22); }
+    .chip.lastlap b { color: #8a5a12; }
     .hrow2 {
         display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.92);
         border-radius: 8px; padding: 2px 8px; font-size: 10.5px; color: #33454c; font-weight: 700;
@@ -505,6 +507,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       jolt: 0,
       hint: true,
       progress: 0,
+      lastLap: false,
       upgrades
     };
   }
@@ -589,11 +592,19 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     return { text: "\u0648\u0635\u0651\u0644 16 \u0631\u0627\u0643\u0628", done, bonus: 40, progress: g.served + " \u0631\u0627\u0643\u0628" };
   }
   function step(g, dt, input2) {
+    var _a;
     if (g.phase !== "stand" && g.phase !== "road") return;
     g.time += dt;
     if (g.phase === "road" && (input2.gas || g.speed > 3)) g.started = true;
     if (g.started) g.left = Math.max(0, g.left - dt);
     g.progress = 1 - g.left / DAY;
+    if (g.started && !g.lastLap && g.left <= 60) {
+      g.lastLap = true;
+      g.toast = { text: "\u0622\u062E\u0631 \u0644\u0641\u0629! \u0644\u0645\u0651 \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0637\u0631\u064A\u0642", until: g.time + 3 };
+      for (let i = 0; i < g.waiting.length; i++) {
+        if (g.waiting[i].length < 3) g.waiting[i].push((_a = g.waiting[i][0]) != null ? _a : 1);
+      }
+    }
     if (g.started && g.left <= 0) {
       finish(g, "\u062E\u0644\u0635 \u0627\u0644\u0634\u064A\u0641\u062A");
       return;
@@ -684,7 +695,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       if (Math.abs(g.targetLane - g.laneT) < 0.08) g.laneT = g.targetLane;
     }
     g.d += g.speed * dt;
-    const rush = g.progress < 0.25 || g.progress > 0.72 ? 0.72 : 1;
+    const rush = g.lastLap ? 0.58 : g.progress < 0.25 || g.progress > 0.72 ? 0.72 : 1;
     while (g.d + 900 > g.nextSpawn) {
       g.nextSpawn += (480 + Math.random() * 520) * rush;
       const roll = Math.random();
@@ -1858,7 +1869,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (key === hudKey) return;
     hudKey = key;
     hud.className = "hud";
-    hud.innerHTML = '<div class="hrow"><div class="chip"><i>\u0623\u062C\u0631\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i><b>' + game.money + '</b></div><div class="chip"><i>\u0627\u0644\u0631\u0643\u0627\u0628</i><b>' + game.riders.length + "/" + capacityOf(game) + '</b></div><div class="chip' + (game.left < 15 ? " warn" : "") + '"><i>\u0627\u0644\u0648\u0642\u062A</i><b>' + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + '</b></div></div><div class="hrow2"><span>\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A: <b>' + stopName + "</b></span>" + (wants > 0 ? '<span class="wants">' + wants + " \u0646\u0627\u0632\u0644</span>" : "") + (game.streak >= 2 ? '<span class="streak">\u0633\u0644\u0633\u0644\u0629 \xD7' + game.streak + "</span>" : "") + '<span class="lanetag">' + (game.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" : "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649") + '</span></div><div class="hrow2 goal' + (goalInfo(game).done ? " done" : "") + '"><span>\u0627\u0644\u0645\u0647\u0645\u0629: <b>' + goalInfo(game).text + '</b></span><span class="lanetag">' + goalInfo(game).progress + '</span></div><div class="hrow2"><span>\u0633\u0645\u0643\u0631\u0629</span><span class="mood">' + mood + '</span><span class="dmg' + (game.damage >= 65 ? " crit" : "") + '"><i style="width:' + Math.max(2, Math.round(game.damage)) + "%;background:" + (game.damage > 60 ? "#e0533f" : game.damage > 30 ? "#e0a12c" : "#2f9c8a") + '"></i></span></div>';
+    hud.innerHTML = '<div class="hrow"><div class="chip"><i>\u0623\u062C\u0631\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i><b>' + game.money + '</b></div><div class="chip"><i>\u0627\u0644\u0631\u0643\u0627\u0628</i><b>' + game.riders.length + "/" + capacityOf(game) + '</b></div><div class="chip' + (game.left < 15 ? " warn" : "") + (game.lastLap ? " lastlap" : "") + '"><i>' + (game.lastLap ? "\u0622\u062E\u0631 \u0644\u0641\u0629" : "\u0627\u0644\u0648\u0642\u062A") + "</i><b>" + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + '</b></div></div><div class="hrow2"><span>\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A: <b>' + stopName + "</b></span>" + (wants > 0 ? '<span class="wants">' + wants + " \u0646\u0627\u0632\u0644</span>" : "") + (game.streak >= 2 ? '<span class="streak">\u0633\u0644\u0633\u0644\u0629 \xD7' + game.streak + "</span>" : "") + '<span class="lanetag">' + (game.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" : "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649") + '</span></div><div class="hrow2 goal' + (goalInfo(game).done ? " done" : "") + '"><span>\u0627\u0644\u0645\u0647\u0645\u0629: <b>' + goalInfo(game).text + '</b></span><span class="lanetag">' + goalInfo(game).progress + '</span></div><div class="hrow2"><span>\u0633\u0645\u0643\u0631\u0629</span><span class="mood">' + mood + '</span><span class="dmg' + (game.damage >= 65 ? " crit" : "") + '"><i style="width:' + Math.max(2, Math.round(game.damage)) + "%;background:" + (game.damage > 60 ? "#e0533f" : game.damage > 30 ? "#e0a12c" : "#2f9c8a") + '"></i></span></div>';
   }
   var laneKey = -1;
   function renderLane() {
