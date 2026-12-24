@@ -502,7 +502,7 @@ function drawStreet(ctx: CanvasRenderingContext2D, d: number) {
     BG_W = Math.round((BG_H * img.naturalWidth) / img.naturalHeight);
     const pair = BG_W * 2;
     const off = (((d * 0.22) % pair) + pair) % pair;
-    for (let k = 0; k < 3; k++) {
+    for (let k = -1; k < 3; k++) {
         const base = k * pair - off;
         ctx.drawImage(img, base, ROAD_TOP - BG_H, BG_W, BG_H);
         ctx.save();
@@ -671,116 +671,135 @@ let lastJolt = 0;
 const CANVAS_BUS = true;
 
 function drawBusBody(ctx: CanvasRenderingContext2D, g: Game, x: number, y: number, w: number, h: number) {
-    const ink = 'rgba(37,31,33,0.9)';
-    const wr = h * 0.125;
-    const wy = y + h - wr;
-    const bodyTop = y + h * 0.03;
-    const bodyBottom = y + h * 0.94;
-    // العجل بيتلف مع المسافة
-    for (const cx of [x + w * 0.185, x + w * 0.80]) {
-        ctx.fillStyle = '#26221f';
-        ctx.beginPath();
-        ctx.arc(cx, wy, wr, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#4a453f';
-        ctx.beginPath();
-        ctx.arc(cx, wy, wr * 0.52, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#b9b2a6';
-        ctx.lineWidth = Math.max(0.8, h * 0.014);
-        const spin = g.d * 0.055;
-        for (let k = 0; k < 4; k++) {
-            const a = spin + (k * Math.PI) / 2;
-            ctx.beginPath();
-            ctx.moveTo(cx, wy);
-            ctx.lineTo(cx + Math.cos(a) * wr * 0.46, wy + Math.sin(a) * wr * 0.46);
-            ctx.stroke();
-        }
-        ctx.fillStyle = '#d8d2c6';
-        ctx.beginPath();
-        ctx.arc(cx, wy, wr * 0.17, 0, Math.PI * 2);
-        ctx.fill();
-    }
-    // الجسم
-    const body = ctx.createLinearGradient(0, bodyTop, 0, bodyBottom);
-    body.addColorStop(0, '#ffffff');
-    body.addColorStop(0.38, '#f7f4ed');
-    body.addColorStop(0.72, '#e6e0d4');
-    body.addColorStop(1, '#c9c2b4');
+    const ink = 'rgba(37,31,33,0.92)';
+    const top = y + h * 0.10;
+    const bot = y + h * 0.93;
+    // الهيكل: سقف مستوي ووش مايل قصير زي الميكروباص
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.115, top);
+    ctx.lineTo(x + w * 0.95, top);
+    ctx.quadraticCurveTo(x + w, top, x + w, top + h * 0.10);
+    ctx.lineTo(x + w, bot - h * 0.08);
+    ctx.quadraticCurveTo(x + w, bot, x + w * 0.93, bot);
+    ctx.lineTo(x + w * 0.13, bot);
+    ctx.quadraticCurveTo(x + w * 0.025, bot, x + w * 0.025, bot - h * 0.14);
+    ctx.lineTo(x + w * 0.025, top + h * 0.26);
+    ctx.quadraticCurveTo(x + w * 0.03, top + h * 0.02, x + w * 0.115, top);
+    ctx.closePath();
+    const body = ctx.createLinearGradient(0, top, 0, bot);
+    body.addColorStop(0, '#fdfcf8');
+    body.addColorStop(0.30, '#f4f1e8');
+    body.addColorStop(0.66, '#e7e1d5');
+    body.addColorStop(1, '#c6bfb1');
     ctx.fillStyle = body;
-    rr(ctx, x, bodyTop, w, bodyBottom - bodyTop, h * 0.16);
     ctx.fill();
     ctx.strokeStyle = ink;
     ctx.lineWidth = Math.max(1, h * 0.022);
     ctx.stroke();
-    // السقف بلمعة
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    rr(ctx, x + w * 0.04, y + h * 0.005, w * 0.92, h * 0.075, h * 0.05);
-    ctx.fill();
-    // القزاز: زجاج أمامي + 4 شبابيك
-    const gTop = y + h * 0.12;
-    const gBot = y + h * 0.42;
+    // خط السقف
+    ctx.strokeStyle = 'rgba(37,31,33,0.45)';
+    ctx.lineWidth = Math.max(0.8, h * 0.014);
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.13, top + h * 0.035);
+    ctx.lineTo(x + w * 0.94, top + h * 0.035);
+    ctx.stroke();
+    // الشبابيك
+    const gTop = top + h * 0.075;
+    const gBot = top + h * 0.235;
     const glass = ctx.createLinearGradient(0, gTop, 0, gBot);
-    glass.addColorStop(0, '#9dc0bd');
-    glass.addColorStop(0.45, '#5f8b87');
-    glass.addColorStop(1, '#3f6461');
+    glass.addColorStop(0, '#a7c8c5');
+    glass.addColorStop(0.4, '#63918d');
+    glass.addColorStop(1, '#3b5f5c');
     ctx.fillStyle = glass;
     ctx.beginPath();
-    ctx.moveTo(x + w * 0.045, gTop);
-    ctx.lineTo(x + w * 0.30, gTop);
-    ctx.lineTo(x + w * 0.30, gBot);
-    ctx.lineTo(x + w * 0.045, gBot - h * 0.05);
+    ctx.moveTo(x + w * 0.055, gTop + h * 0.02);
+    ctx.lineTo(x + w * 0.145, gTop);
+    ctx.lineTo(x + w * 0.145, gBot);
+    ctx.lineTo(x + w * 0.055, gBot + h * 0.02);
     ctx.closePath();
     ctx.fill();
-    const paneW = (w * 0.62) / 4;
+    const paneW = (w * 0.78) / 4;
     for (let i = 0; i < 4; i++) {
-        const px = x + w * 0.325 + i * paneW;
-        rr(ctx, px, gTop, paneW - w * 0.012, gBot - gTop, h * 0.045);
+        const px = x + w * 0.165 + i * paneW;
+        rr(ctx, px, gTop, paneW - w * 0.014, gBot - gTop, h * 0.04);
         ctx.fill();
     }
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-    ctx.lineWidth = Math.max(0.8, h * 0.016);
+    // انعكاس في القزاز
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = Math.max(0.9, h * 0.018);
     ctx.beginPath();
-    ctx.moveTo(x + w * 0.10, gBot - h * 0.04);
-    ctx.lineTo(x + w * 0.24, gTop + h * 0.02);
-    ctx.moveTo(x + w * 0.36, gBot - h * 0.01);
-    ctx.lineTo(x + w * 0.50, gTop + h * 0.01);
+    ctx.moveTo(x + w * 0.19, gBot - h * 0.01);
+    ctx.lineTo(x + w * 0.31, gTop + h * 0.01);
+    ctx.moveTo(x + w * 0.62, gBot - h * 0.01);
+    ctx.lineTo(x + w * 0.72, gTop + h * 0.01);
+    ctx.stroke();
+    // خط تحت الشبابيك
+    ctx.strokeStyle = 'rgba(37,31,33,0.35)';
+    ctx.lineWidth = Math.max(0.7, h * 0.012);
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.05, gBot + h * 0.035);
+    ctx.lineTo(x + w * 0.95, gBot + h * 0.035);
     ctx.stroke();
     // الشريط بتاع المحلة
     ctx.fillStyle = '#f2b53c';
-    ctx.fillRect(x + w * 0.02, y + h * 0.53, w * 0.96, h * 0.035);
+    ctx.fillRect(x + w * 0.04, top + h * 0.31, w * 0.94, h * 0.035);
     ctx.fillStyle = '#1f8071';
-    ctx.fillRect(x + w * 0.02, y + h * 0.575, w * 0.96, h * 0.085);
-    // فانوس وشبكة وكابوت
+    ctx.fillRect(x + w * 0.04, top + h * 0.355, w * 0.94, h * 0.085);
+    // فانوس أمامي وشبكة
     ctx.fillStyle = '#ffe9a8';
-    rr(ctx, x + w * 0.012, y + h * 0.66, w * 0.075, h * 0.09, h * 0.03);
+    rr(ctx, x + w * 0.035, top + h * 0.40, w * 0.055, h * 0.075, h * 0.025);
     ctx.fill();
     ctx.strokeStyle = ink;
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.fillStyle = '#3a3532';
-    rr(ctx, x + w * 0.01, y + h * 0.80, w * 0.12, h * 0.10, h * 0.03);
+    rr(ctx, x + w * 0.03, bot - h * 0.10, w * 0.10, h * 0.075, h * 0.02);
     ctx.fill();
     // فانوس خلفي
     ctx.fillStyle = '#c0392b';
-    rr(ctx, x + w * 0.955, y + h * 0.60, w * 0.035, h * 0.12, h * 0.02);
+    rr(ctx, x + w * 0.955, top + h * 0.36, w * 0.032, h * 0.10, h * 0.02);
     ctx.fill();
     // مراية
     ctx.strokeStyle = ink;
-    ctx.lineWidth = Math.max(0.9, h * 0.018);
+    ctx.lineWidth = Math.max(0.9, h * 0.016);
     ctx.beginPath();
-    ctx.moveTo(x + w * 0.05, y + h * 0.34);
-    ctx.lineTo(x - w * 0.015, y + h * 0.30);
+    ctx.moveTo(x + w * 0.06, top + h * 0.26);
+    ctx.lineTo(x - w * 0.012, top + h * 0.21);
     ctx.stroke();
     ctx.fillStyle = '#2f2a28';
-    rr(ctx, x - w * 0.03, y + h * 0.26, w * 0.022, h * 0.09, h * 0.02);
+    rr(ctx, x - w * 0.03, top + h * 0.16, w * 0.02, h * 0.09, h * 0.02);
     ctx.fill();
-    // عجل خلفي: حاجب
-    ctx.strokeStyle = 'rgba(37,31,33,0.25)';
-    ctx.lineWidth = Math.max(1, h * 0.02);
-    ctx.beginPath();
-    ctx.arc(x + w * 0.185, wy - h * 0.02, wr * 1.25, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.stroke();
+    // العجل: بيتلف مع المشوار
+    const wr = h * 0.135;
+    const wy = y + h - wr * 0.92;
+    for (const cx of [x + w * 0.17, x + w * 0.83]) {
+        ctx.fillStyle = 'rgba(24,20,20,0.35)';
+        ctx.beginPath();
+        ctx.arc(cx, wy - wr * 0.15, wr * 1.35, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#26221f';
+        ctx.beginPath();
+        ctx.arc(cx, wy, wr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#5a544c';
+        ctx.beginPath();
+        ctx.arc(cx, wy, wr * 0.58, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#cfc8bb';
+        ctx.lineWidth = Math.max(0.9, h * 0.016);
+        const spin = g.d * 0.06;
+        for (let k = 0; k < 4; k++) {
+            const a = spin + (k * Math.PI) / 2;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a) * wr * 0.18, wy + Math.sin(a) * wr * 0.18);
+            ctx.lineTo(cx + Math.cos(a) * wr * 0.50, wy + Math.sin(a) * wr * 0.50);
+            ctx.stroke();
+        }
+        ctx.fillStyle = '#e6dfd2';
+        ctx.beginPath();
+        ctx.arc(cx, wy, wr * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+    }
 }
 
 function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
@@ -831,7 +850,7 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
             ctx.fill();
         }
         // ركاب باينين من شبابيك الميكروباص
-        const seats = [0.40, 0.56, 0.72, 0.88];
+        const seats = [0.26, 0.46, 0.65, 0.85];
         const heads = Math.min(seats.length, g.riders.length);
         for (let i = 0; i < heads; i++) {
             const cx = BUSX - w / 2 + w * seats[i] + shake;
@@ -848,7 +867,7 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
         if (g.phase === 'road' || g.phase === 'stand') {
             ctx.fillStyle = 'rgba(38,32,32,0.9)';
             ctx.beginPath();
-            ctx.arc(BUSX - w / 2 + w * 0.235 + shake, y + h * 0.26, h * 0.05, 0, Math.PI * 2);
+            ctx.arc(BUSX - w / 2 + w * 0.10 + shake, y + h * 0.25, h * 0.045, 0, Math.PI * 2);
             ctx.fill();
         }
         // لمعة الشمس على الشبابيك
