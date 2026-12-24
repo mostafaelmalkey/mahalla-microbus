@@ -1548,21 +1548,29 @@ function drawBridge(ctx: CanvasRenderingContext2D, d: number) {
     if (a <= 0) return;
     ctx.save();
     ctx.globalAlpha = a;
-    const top = WALK_Y - 14;
+    const top = WALK_Y - 20;
     const bot = WALK_Y + 3;
+    // ضباب فوق السور: الضفة التانية بعيدة مش محل ورا سور
+    const haze = ctx.createLinearGradient(0, top - 34, 0, top);
+    haze.addColorStop(0, 'rgba(236,229,213,0)');
+    haze.addColorStop(1, 'rgba(236,229,213,0.62)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, top - 34, VW, 34);
     // جسم الحجر
-    ctx.fillStyle = '#b3a692';
+    ctx.fillStyle = '#a3957f';
     ctx.fillRect(0, top, VW, bot - top);
     // ضل تحت الكسوة
-    ctx.fillStyle = 'rgba(40,33,30,0.18)';
-    ctx.fillRect(0, top + 5, VW, 2);
+    ctx.fillStyle = 'rgba(40,33,30,0.22)';
+    ctx.fillRect(0, top + 7, VW, 2);
+    ctx.fillStyle = 'rgba(30,25,22,0.20)';
+    ctx.fillRect(0, bot, VW, 3);
     // الكسوة
-    ctx.fillStyle = '#d3c6b0';
+    ctx.fillStyle = '#ded1ba';
     ctx.fillRect(0, top - 3, VW, 3);
     ctx.fillStyle = 'rgba(255,252,244,0.45)';
     ctx.fillRect(0, top - 3, VW, 1);
     // فواصل الحجر
-    ctx.strokeStyle = 'rgba(72,62,52,0.32)';
+    ctx.strokeStyle = 'rgba(60,50,40,0.40)';
     ctx.lineWidth = 1;
     const step = 34;
     const off = d % step;
@@ -1577,8 +1585,8 @@ function drawBridge(ctx: CanvasRenderingContext2D, d: number) {
         ctx.stroke();
     }
     // درابزين حديد فوق السور
-    ctx.strokeStyle = '#4a564f';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#39443e';
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(0, top - 7);
     ctx.lineTo(VW, top - 7);
