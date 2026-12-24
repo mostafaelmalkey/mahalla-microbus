@@ -589,24 +589,24 @@ function drawStreet(ctx: CanvasRenderingContext2D, d: number) {
     const img = IMG.street;
     if (!ready('street')) return;
     BG_W = Math.round((BG_H * img.naturalWidth) / img.naturalHeight);
-    const pair = BG_W * 2;
-    const off = (((d * 0.22) % pair) + pair) % pair;
+    const off = (((d * 0.22) % BG_W) + BG_W) % BG_W;
     // الجزء العلوي (وشوش العمار والبلكونات) بيتعكس، وأماكن اللافتات بتفضل مقروءة
     const srcH = img.naturalHeight;
     const srcW = img.naturalWidth;
     const splitY = Math.round(srcH * 0.60);
     const upH = (BG_H * splitY) / srcH;
     const lowH = BG_H - upH;
-    for (let k = -1; k < 3; k++) {
-        const base = k * pair - off;
-        ctx.drawImage(img, base, ROAD_TOP - BG_H, BG_W, BG_H);
-        const mx = base + pair;
+    // التكرار بيغطي الشاشة كلها: وشوش العمار بتتعكس بالتبادل، والمحلات بتفضل مقروءة
+    const k1 = Math.ceil((VW + off) / BG_W) + 1;
+    for (let k = -1; k < k1; k++) {
+        const base = k * BG_W - off;
+        const mirror = ((k % 2) + 2) % 2 === 1;
         ctx.save();
-        ctx.translate(mx, ROAD_TOP - BG_H);
-        ctx.scale(-1, 1);
+        ctx.translate(mirror ? base + BG_W : base, ROAD_TOP - BG_H);
+        if (mirror) ctx.scale(-1, 1);
         ctx.drawImage(img, 0, 0, srcW, splitY, 0, 0, BG_W, upH);
         ctx.restore();
-        ctx.drawImage(img, 0, splitY, srcW, srcH - splitY, mx, ROAD_TOP - BG_H + upH, BG_W, lowH);
+        ctx.drawImage(img, 0, splitY, srcW, srcH - splitY, base, ROAD_TOP - BG_H + upH, BG_W, lowH);
     }
     const dust = ctx.createLinearGradient(0, ROAD_TOP - 60, 0, ROAD_TOP);
     dust.addColorStop(0, 'rgba(226,208,180,0)');
