@@ -764,6 +764,8 @@ function serveStop(g: Game) {
         const traitLine = first ? TRAIT_STORY[first.trait] : '';
         const line = traitLine || RIDER_STORY[Math.floor(Math.random() * RIDER_STORY.length)];
         g.story = { text: line, until: g.time + 2.8 };
+        if (first && first.trait === 'hasty') g.toast = { text: 'راكب مستعجل: الكلاكس بيزوّد بقشيشه', until: g.time + 2.6 };
+        else if (first && first.trait === 'elder') g.toast = { text: 'راكب كبير: الكلاكس بيضايقه ومش هيديك بقشيش', until: g.time + 2.6 };
     }
     g.doorHold = Math.max(1.1, taken * 0.42 + 0.7) * (1 - 0.18 * g.upgrades.door);
     if (g.riders.length + g.boarding.length >= capacityOf(g)) g.full = true;

@@ -1220,6 +1220,7 @@ function calmForShift(shifts: number): number {
 function coachLine(): string {
     if (game.phase === 'stand') {
         if (save.shifts) return '';
+        if (game.honksCleared === 0 && game.standPool > 0) return 'فيه ناس مستنية على الرصيف — دوس «كلاكس» يركبوا';
         return game.riders.length >= 3 ? 'دوس «اتحرك» وابدأ الشيفت' : 'استنى الركاب يركبوا، وبعدين دوس «اتحرك»';
     }
     if (game.phase !== 'road') return '';
@@ -1228,7 +1229,7 @@ function coachLine(): string {
     const wants = game.riders.some((r) => r.dest === game.nextIdx && !r.missed);
     if (wants && dist <= 70) return 'فرامل! الراكب نازل هنا';
     const danger = game.obstacles.some((o) => !o.hit && (o.lane < 0 || Math.abs(o.lane - game.laneT) < 0.5) && o.pos - game.d > 20 && o.pos - game.d < 190);
-    if (danger && game.speed > 30) return 'قدامك حاجة في حارتك — دوس «غيّر حارة»';
+    if (danger && game.speed > 30) return save.shifts ? 'قدامك حاجة في حارتك — دوس «غيّر حارة»' : 'قدامك عربية واقفة في حارتك — دوس «غيّر حارة»';
     if (game.missed > 0 && dist > 430) return 'فات الوقف! افرمل قبل العلامة الخضرا على الطريق';
     if (!save.shifts && dist > 430) return 'الوقف الجاي ' + stop + ' — العلامة الخضرا على الطريق';
     if (wants && dist > 70 && dist < 320) return 'قربت من ' + stop + ': سيب البنزين واضغط فرامل';
@@ -1316,7 +1317,9 @@ function renderStrip() {
     const dmg = Math.round(game.damage);
     strip.innerHTML = shown.join('') + (rest > 0 ? '<span class="stop more">و ' + rest + ' كمان</span>' : '') +
         '<span class="stop dmgchip' + (dmg >= 65 ? ' crit' : '') + '">' + (dmg >= 85 ? 'هتسيبك · ' : '') + 'سمكرة ' + repairCost(game) + ' جنيه' + '</span>' +
-        '<span class="stop repchip">سمعة ' + (game.reputation >= 0 ? '+' : '') + game.reputation + '</span>';
+        '<span class="stop repchip">سمعة ' + (game.reputation >= 0 ? '+' : '') + game.reputation + '</span>' +
+        (game.riders.filter((r) => r.trait === 'hasty').length ? '<span class="stop repchip">مستعجل ' + game.riders.filter((r) => r.trait === 'hasty').length + '</span>' : '') +
+        (game.riders.filter((r) => r.trait === 'elder').length ? '<span class="stop dmgchip">كبير ' + game.riders.filter((r) => r.trait === 'elder').length + '</span>' : '');
     const now = strip.querySelector('.now') as HTMLElement | null;
     if (now) strip.scrollLeft = now.offsetLeft - strip.clientWidth / 2 + now.clientWidth / 2;
 }
@@ -1494,7 +1497,7 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
 
     const rows: [string, string][] = [
         ['خبطات', pCrash(r.crashes)],
-        ['وقوف فاتت', pStop(r.missed)],
+        ['وقفات فاتت', pStop(r.missed)],
         ['بقشيش', r.tips + ' جنيه'],
         ['أطول سلسلة', '×' + r.streak],
     ];
@@ -1642,7 +1645,7 @@ function biggestLoss(r: ReturnType<typeof result>): { loss: string; next: string
         return { loss: 'أكبر خسارة: ' + pMissed(r.missed), next: 'خد بالك من الوقف الجاي ووقّف قبله بشوية' };
     }
     if (r.tips < 6) {
-        return { loss: 'أكبر خسارة: بقشيش قليل (' + r.tips + ' جنيه)', next: 'اهدي قبل الوقف عشان الركاب يدفعوا بقشيش' };
+        return { loss: 'أكبر خسارة: بقشيش قليل (' + r.tips + ' جنيه)', next: 'اهدي قبل الوقف عشان يدوك بقشيش' };
     }
     return { loss: 'مفيش خسارة كبيرة', next: 'جرّب خط أبعد أو مهمة أصعب' };
 }
