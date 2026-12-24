@@ -2720,12 +2720,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
     if (g.shout) {
       ctx2.globalAlpha = Math.min(1, (g.shout.until - g.time) * 3);
-      bubble(ctx2, BUSX - 40, 152, g.shout.text, "teal");
+      bubble(ctx2, BUSX - 40, 140, g.shout.text, "teal");
       ctx2.globalAlpha = 1;
     }
     if (g.story) {
       ctx2.globalAlpha = Math.min(1, (g.story.until - g.time) * 3);
-      bubble(ctx2, BUSX - 70, 208, g.story.text, "ink");
+      bubble(ctx2, BUSX - 98, 196, g.story.text, "ink");
       ctx2.globalAlpha = 1;
     }
     const tint = dayTint(g);
@@ -2763,7 +2763,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (g.toast) {
       ctx2.globalAlpha = Math.min(1, (g.toast.until - g.time) * 3);
       const bad = /فات|المنافس|خبطة|فرملة|باظت|قطع/.test(g.toast.text);
-      bubble(ctx2, VW / 2, 182, g.toast.text, bad ? "red" : "ink");
+      bubble(ctx2, VW / 2, 166, g.toast.text, bad ? "red" : "ink");
       ctx2.globalAlpha = 1;
     }
     const k = canvas2.width / VW;
