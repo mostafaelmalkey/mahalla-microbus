@@ -1354,6 +1354,7 @@ const CARD_URL = 'https://mostafaelmalkey.github.io/mahalla-microbus/';
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
 function arPlural(n: number, one: string, two: string, few: string, many: string): string {
+    if (n <= 0) return 'مفيش';
     if (n === 1) return one;
     if (n === 2) return two;
     if (n >= 3 && n <= 10) return n + ' ' + few;
@@ -1362,7 +1363,7 @@ function arPlural(n: number, one: string, two: string, few: string, many: string
 const pCrash = (n: number) => arPlural(n, 'خبطة واحدة', 'خبطتين', 'خبطات', 'خبطة');
 const pRider = (n: number) => arPlural(n, 'راكب واحد', 'راكبين', 'ركاب', 'راكب');
 const pStop = (n: number) => arPlural(n, 'وقفة واحدة', 'وقفتين', 'وقفات', 'وقفة');
-const pMissed = (n: number) => (n === 1 ? 'راكب واحد فات وقفه' : arPlural(n, '', 'راكبين فاتوا وقفهم', 'ركاب فاتوا وقفهم', 'راكب فاتوا وقفهم'));
+const pMissed = (n: number) => (n <= 0 ? 'مفيش' : n === 1 ? 'راكب واحد فات وقفه' : arPlural(n, '', 'راكبين فاتوا وقفهم', 'ركاب فاتوا وقفهم', 'راكب فاتوا وقفهم'));
 
 function cardDate(): string {
     const d = new Date();
@@ -1566,9 +1567,15 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
     }
 
     x.fillStyle = '#ffd479';
-    x.font = font(800, 34);
-    x.fillText('العب: mostafaelmalkey.github.io/mahalla-microbus', W / 2, y);
-    y += px(26);
+    const link = 'العب: mostafaelmalkey.github.io/mahalla-microbus';
+    let linkSize = 34;
+    x.font = font(800, linkSize);
+    while (x.measureText(link).width > W - px(80) && linkSize > 18) {
+        linkSize -= 2;
+        x.font = font(800, linkSize);
+    }
+    x.fillText(link, W / 2, y);
+    y += px(linkSize + 6);
     return y;
 }
 
