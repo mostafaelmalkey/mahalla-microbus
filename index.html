@@ -81,7 +81,7 @@
         flex: 0 0 auto; height: 38vh; min-height: 140px; max-height: 290px;
         display: grid; gap: 10px; direction: ltr;
         grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr;
-        grid-template-areas: "horn horn" "brake gas";
+        grid-template-areas: "horn lane" "brake gas";
     }
     .pad.hide { display: none; }
     .foot {
@@ -100,6 +100,11 @@
         background: rgba(255,255,255,0.07); color: var(--cream); font: 700 14px var(--font); cursor: pointer;
     }
     .klaxon:active { background: rgba(255,255,255,0.18); }
+    .klaxon.lane {
+        grid-area: lane; background: rgba(242,181,60,0.16); border-color: rgba(242,181,60,0.45);
+        color: var(--gold2); font-weight: 800;
+    }
+    .klaxon.lane:active { background: rgba(242,181,60,0.3); }
     .pedal {
         border: 0; border-radius: 20px; font-family: var(--font); font-weight: 900; font-size: 21px;
         cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -470,8 +475,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       if (g.skids.length < 26) g.skids.push(g.d);
     }
     if (g.phase === "road") {
-      g.laneT += (g.targetLane - g.laneT) * Math.min(1, dt * 7);
-      if (Math.abs(g.targetLane - g.laneT) < 0.02) g.laneT = g.targetLane;
+      g.laneT += (g.targetLane - g.laneT) * Math.min(1, dt * 20);
+      if (Math.abs(g.targetLane - g.laneT) < 0.08) g.laneT = g.targetLane;
     }
     g.d += g.speed * dt;
     const rush = g.progress < 0.25 || g.progress > 0.72 ? 0.72 : 1;
@@ -1296,6 +1301,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       const x = BUSX + 22 + i * 13;
       drawPerson(ctx2, x, BUS_BOTTOM - 4, i + 1, 26);
     }
+    for (let i = 0; i < 2; i++) {
+      const active = Math.abs(g.laneT - i) < 0.5;
+      ctx2.fillStyle = active ? i === 1 ? "#f2b53c" : "#73a89a" : "rgba(255,255,255,0.4)";
+      rr(ctx2, 12, 240 + i * 12, active ? 20 : 13, 7, 3);
+      ctx2.fill();
+    }
     ctx2.save();
     ctx2.translate(0, -g.laneT * 26);
     drawBus(ctx2, g, t);
@@ -1362,11 +1373,26 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   var muteBtn = document.getElementById("mute");
   var game = createGame(0, save.upgrades);
   var swipeFrom = 0;
+  var swipeX = 0;
+  var swipeDone = false;
   canvas.addEventListener("pointerdown", (e) => {
     swipeFrom = e.clientY;
+    swipeX = e.clientX;
+    swipeDone = false;
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (swipeDone) return;
+    if (Math.abs(e.clientY - swipeFrom) > 12) {
+      swipeDone = true;
+      changeLane(game);
+    }
   });
   canvas.addEventListener("pointerup", (e) => {
-    if (Math.abs(e.clientY - swipeFrom) > 26) changeLane(game);
+    if (swipeDone) return;
+    if (Math.abs(e.clientY - swipeFrom) > 10 || Math.abs(e.clientX - swipeX) < 14) {
+      swipeDone = true;
+      changeLane(game);
+    }
   });
   var input = { gas: false, brake: false };
   var phase = "menu";
@@ -1376,10 +1402,11 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   function renderPad() {
     if (phase === "road") {
       pad.className = "pad";
-      pad.innerHTML = '<button id="klaxon" class="klaxon" type="button">\u0643\u0644\u0627\u0643\u0633</button><button id="brake" class="pedal brake" type="button">\u0641\u0631\u0627\u0645\u0644<small>\u0633\u064A\u0628 \u0627\u0644\u0628\u0646\u0632\u064A\u0646</small></button><button id="gas" class="pedal gas" type="button">\u0628\u0646\u0632\u064A\u0646<small>\u062F\u0648\u0633 \u062A\u0645\u0634\u064A</small></button>';
+      pad.innerHTML = '<button id="klaxon" class="klaxon" type="button">\u0643\u0644\u0627\u0643\u0633</button><button id="lane" class="klaxon lane" type="button">\u063A\u064A\u0651\u0631 \u062D\u0627\u0631\u0629</button><button id="brake" class="pedal brake" type="button">\u0641\u0631\u0627\u0645\u0644<small>\u0633\u064A\u0628 \u0627\u0644\u0628\u0646\u0632\u064A\u0646</small></button><button id="gas" class="pedal gas" type="button">\u0628\u0646\u0632\u064A\u0646<small>\u062F\u0648\u0633 \u062A\u0645\u0634\u064A</small></button>';
       bindHold("gas", "gas");
       bindHold("brake", "brake");
       document.getElementById("klaxon").addEventListener("click", sfx.horn);
+      document.getElementById("lane").addEventListener("click", () => changeLane(game));
     } else if (phase === "stand") {
       pad.className = "pad";
       pad.innerHTML = '<button id="go" class="pedal go" type="button">\u0627\u062A\u062D\u0631\u0643<small>\u0627\u0644\u0645\u0646\u0627\u062F\u064A \u0628\u064A\u0646\u0627\u062F\u064A \u0639\u0644\u0649 \u0627\u0644\u0648\u0642\u0648\u0641</small></button>';
