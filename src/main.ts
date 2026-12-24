@@ -1701,6 +1701,7 @@ const canvas = document.getElementById('c') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
 const veil = document.getElementById('veil') as HTMLDivElement;
 const pad = document.getElementById('pad') as HTMLDivElement;
+const horns = document.getElementById('horns') as HTMLDivElement;
 const strip = document.getElementById('strip') as HTMLDivElement;
 const hud = document.getElementById('hud') as HTMLDivElement;
 const muteBtn = document.getElementById('mute') as HTMLButtonElement;
@@ -1759,10 +1760,12 @@ function bestLabel(): string {
 
 function renderPad() {
     if (phase === 'road') {
+        horns.className = 'horns';
+        horns.innerHTML =
+            '<button id="klaxon" class="klaxon" type="button">كلاكس</button>' +
+            '<button id="lane" class="klaxon lane" type="button">غيّر حارة</button>';
         pad.className = 'pad';
         pad.innerHTML =
-            '<button id="klaxon" class="klaxon" type="button">كلاكس</button>' +
-            '<button id="lane" class="klaxon lane" type="button">غيّر حارة</button>' +
             '<button id="brake" class="pedal brake" type="button">فرامل<small>سيب البنزين</small></button>' +
             '<button id="gas" class="pedal gas" type="button">بنزين<small>' + (save.shifts ? 'دوس تمشي' : 'امسك مش دوسة') + '</small></button>';
         bindHold('gas', 'gas');
@@ -1770,9 +1773,10 @@ function renderPad() {
         (document.getElementById('klaxon') as HTMLButtonElement).addEventListener('click', () => { sfx.horn(game.upgrades.horn); honk(game); });
         (document.getElementById('lane') as HTMLButtonElement).addEventListener('click', () => changeLane(game));
     } else if (phase === 'stand') {
+        horns.className = 'horns';
+        horns.innerHTML = '<button id="klaxon" class="klaxon stand" type="button">كلاكس<small>لمّ الركاب المستنيين</small></button>';
         pad.className = 'pad stand';
-        pad.innerHTML = '<button id="klaxon" class="klaxon stand" type="button">كلاكس<small>لمّ الركاب المستنيين</small></button>' +
-            '<button id="go" class="pedal go" type="button">اتحرك<small>دوس لما تكون جاهز</small></button>';
+        pad.innerHTML = '<button id="go" class="pedal go" type="button">اتحرك<small>دوس لما تكون جاهز</small></button>';
 const goBtn = document.getElementById('go') as HTMLButtonElement;
         const goNow = () => {
             const full = game.riders.length >= capacityOf(game);
@@ -1790,6 +1794,8 @@ const goBtn = document.getElementById('go') as HTMLButtonElement;
         });
         (document.getElementById('klaxon') as HTMLButtonElement).addEventListener('click', () => { sfx.horn(game.upgrades.horn); honk(game); });
     } else {
+        horns.className = 'horns hide';
+        horns.innerHTML = '';
         pad.className = 'pad hide';
         pad.innerHTML = '';
     }

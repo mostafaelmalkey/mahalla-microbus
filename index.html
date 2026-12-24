@@ -72,18 +72,18 @@
     }
     #c { display: block; width: 100%; height: auto; touch-action: none; }
     .hud {
-        position: absolute; inset: 5px 5px auto 5px; display: flex; flex-direction: column; gap: 3px;
+        position: absolute; inset: 4px 4px auto 4px; display: flex; flex-direction: column; gap: 2px;
         pointer-events: none; font-family: var(--font);
     }
     .hud.hide { display: none; }
     .hrow { display: flex; gap: 4px; }
     .chip {
-        flex: 1 1 0; background: rgba(255,255,255,0.94); border-radius: 9px; padding: 2px 4px;
+        flex: 1 1 0; background: rgba(255,255,255,0.94); border-radius: 8px; padding: 1px 4px;
         display: flex; flex-direction: column; align-items: center; line-height: 1.15;
         box-shadow: 0 1px 4px rgba(0,0,0,0.18);
     }
-    .chip i { font-style: normal; font-size: 11px; color: #5d6b70; }
-    .chip b { font-size: 14px; font-weight: 900; color: #14232a; }
+    .chip i { font-style: normal; font-size: 10px; color: #5d6b70; }
+    .chip b { font-size: 13px; font-weight: 900; color: #14232a; }
     .chip.punch { animation: punch 0.34s ease-out; }
     @keyframes punch { 0% { transform: scale(1); } 35% { transform: scale(1.16); } 100% { transform: scale(1); } }
     .klaxon:active { transform: scale(0.96); }
@@ -141,10 +141,14 @@
     .pad {
         flex: 0 0 auto; height: 122px; min-height: 118px; max-height: 132px;
         display: grid; gap: 10px; direction: ltr;
-        grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr;
-        grid-template-areas: "horn lane" "brake gas";
+        grid-template-columns: 1fr 1fr; grid-template-rows: 1fr;
+        grid-template-areas: "brake gas";
     }
     .pad.hide { display: none; }
+    .horns { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; direction: ltr; }
+    .horns.hide { display: none; }
+    .horns .klaxon { min-height: 42px; font-size: 13px; border-radius: 12px; }
+    .horns .klaxon small { font-size: 9.5px; margin-top: 0; }
     .foot {
         flex: 0 0 auto; padding-bottom: 2px; text-align: center;
         font-size: 10.5px; line-height: 1.6; color: #74868f;
@@ -208,8 +212,7 @@
     .pedal small { font-size: 10.5px; font-weight: 600; opacity: 0.62; }
     .pedal.gas { grid-area: gas; background: linear-gradient(180deg, #3cbba4, #1f8071); color: #fff; box-shadow: 0 6px 0 #14574c; }
     .pedal.brake { grid-area: brake; background: linear-gradient(180deg, #f9f3e7, #ddd0b8); color: #3a2f1f; box-shadow: 0 6px 0 #a99a7d; }
-    .pad.stand { flex: 0 0 auto; height: 142px; max-height: 150px; grid-template-rows: auto 1fr; }
-    .pad.stand .klaxon { grid-area: 1 / 1 / 2 / 3; min-height: 48px; font-size: 15px; }
+    .pad.stand { flex: 0 0 auto; height: 132px; max-height: 140px; grid-template-rows: 1fr; grid-template-areas: "go go"; }
     .pad.stand .pedal.go { min-height: 84px; max-height: 120px; }
     .pedal.go {
         grid-area: 2 / 1 / 3 / 3; background: linear-gradient(180deg, var(--gold2), var(--gold));
@@ -444,6 +447,7 @@
         <span class="bt"><b>ميكروباص المحلة</b><i>سرفيس المحلة الكبرى</i></span>
         <button id="pauseBtn" class="snd" type="button" aria-label="وقفة">⏸</button>
     </header>
+    <div class="horns hide" id="horns"></div>
     <div class="stage">
         <canvas id="c" width="360" height="270" aria-label="شاشة اللعبة: الميكروباص في شارع البحر"></canvas>
         <div class="hud hide" id="hud"></div>
@@ -2767,6 +2771,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   var ctx = canvas.getContext("2d");
   var veil = document.getElementById("veil");
   var pad = document.getElementById("pad");
+  var horns = document.getElementById("horns");
   var strip = document.getElementById("strip");
   var hud = document.getElementById("hud");
   var muteBtn = document.getElementById("mute");
@@ -2818,8 +2823,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   }
   function renderPad() {
     if (phase === "road") {
+      horns.className = "horns";
+      horns.innerHTML = '<button id="klaxon" class="klaxon" type="button">\u0643\u0644\u0627\u0643\u0633</button><button id="lane" class="klaxon lane" type="button">\u063A\u064A\u0651\u0631 \u062D\u0627\u0631\u0629</button>';
       pad.className = "pad";
-      pad.innerHTML = '<button id="klaxon" class="klaxon" type="button">\u0643\u0644\u0627\u0643\u0633</button><button id="lane" class="klaxon lane" type="button">\u063A\u064A\u0651\u0631 \u062D\u0627\u0631\u0629</button><button id="brake" class="pedal brake" type="button">\u0641\u0631\u0627\u0645\u0644<small>\u0633\u064A\u0628 \u0627\u0644\u0628\u0646\u0632\u064A\u0646</small></button><button id="gas" class="pedal gas" type="button">\u0628\u0646\u0632\u064A\u0646<small>' + (save.shifts ? "\u062F\u0648\u0633 \u062A\u0645\u0634\u064A" : "\u0627\u0645\u0633\u0643 \u0645\u0634 \u062F\u0648\u0633\u0629") + "</small></button>";
+      pad.innerHTML = '<button id="brake" class="pedal brake" type="button">\u0641\u0631\u0627\u0645\u0644<small>\u0633\u064A\u0628 \u0627\u0644\u0628\u0646\u0632\u064A\u0646</small></button><button id="gas" class="pedal gas" type="button">\u0628\u0646\u0632\u064A\u0646<small>' + (save.shifts ? "\u062F\u0648\u0633 \u062A\u0645\u0634\u064A" : "\u0627\u0645\u0633\u0643 \u0645\u0634 \u062F\u0648\u0633\u0629") + "</small></button>";
       bindHold("gas", "gas");
       bindHold("brake", "brake");
       document.getElementById("klaxon").addEventListener("click", () => {
@@ -2828,8 +2835,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       });
       document.getElementById("lane").addEventListener("click", () => changeLane(game));
     } else if (phase === "stand") {
+      horns.className = "horns";
+      horns.innerHTML = '<button id="klaxon" class="klaxon stand" type="button">\u0643\u0644\u0627\u0643\u0633<small>\u0644\u0645\u0651 \u0627\u0644\u0631\u0643\u0627\u0628 \u0627\u0644\u0645\u0633\u062A\u0646\u064A\u064A\u0646</small></button>';
       pad.className = "pad stand";
-      pad.innerHTML = '<button id="klaxon" class="klaxon stand" type="button">\u0643\u0644\u0627\u0643\u0633<small>\u0644\u0645\u0651 \u0627\u0644\u0631\u0643\u0627\u0628 \u0627\u0644\u0645\u0633\u062A\u0646\u064A\u064A\u0646</small></button><button id="go" class="pedal go" type="button">\u0627\u062A\u062D\u0631\u0643<small>\u062F\u0648\u0633 \u0644\u0645\u0627 \u062A\u0643\u0648\u0646 \u062C\u0627\u0647\u0632</small></button>';
+      pad.innerHTML = '<button id="go" class="pedal go" type="button">\u0627\u062A\u062D\u0631\u0643<small>\u062F\u0648\u0633 \u0644\u0645\u0627 \u062A\u0643\u0648\u0646 \u062C\u0627\u0647\u0632</small></button>';
       const goBtn = document.getElementById("go");
       const goNow = () => {
         const full = game.riders.length >= capacityOf(game);
@@ -2850,6 +2859,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         honk(game);
       });
     } else {
+      horns.className = "horns hide";
+      horns.innerHTML = "";
       pad.className = "pad hide";
       pad.innerHTML = "";
     }
