@@ -467,6 +467,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       standPool: 0,
       wrecked: false,
       goal: "serve",
+      bridge: 0,
       honksCleared: 0,
       jolt: 0,
       hint: true,
@@ -507,6 +508,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   }
   function changeLane(g) {
     if (g.phase !== "road") return;
+    if (g.bridge > 0) {
+      g.toast = { text: "\u0627\u0644\u0643\u0648\u0628\u0631\u064A \u0636\u064A\u0642\u060C \u0645\u0641\u064A\u0634 \u062A\u0639\u062F\u064A\u0629", until: g.time + 1.2 };
+      return;
+    }
     g.targetLane = g.targetLane === 0 ? 1 : 0;
     g.toast = { text: g.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" : "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649", until: g.time + 1 };
   }
@@ -632,10 +637,15 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       const speed = kind === "cart" ? 40 + Math.random() * 25 : kind === "toktok" ? 65 + Math.random() * 35 : 95 + Math.random() * 40;
       const lane = Math.random() < 0.55 ? 1 : 0;
       g.obstacles.push({ pos: g.d + 560 + Math.random() * 260, kind, speed, w: kind === "car" ? 76 : kind === "cart" ? 60 : 46, hit: false, lane, cutting: 0 });
+      if (Math.random() < 0.22) {
+        g.obstacles.push({ pos: g.d + 760 + Math.random() * 320, kind: "lorry", speed: 0, w: 104, hit: false, lane: Math.random() < 0.5 ? 0 : 1, cutting: 0 });
+      }
     }
     while (g.d + 900 > g.nextHazard) {
       g.nextHazard += 260 + Math.random() * 380;
-      g.hazards.push({ pos: g.d + 500 + Math.random() * 400, kind: Math.random() < 0.55 ? "hole" : "bump", hit: false, lane: Math.random() < 0.5 ? 0 : 1 });
+      const hroll = Math.random();
+      const hk = hroll < 0.45 ? "hole" : hroll < 0.8 ? "bump" : "checkpoint";
+      g.hazards.push({ pos: g.d + 500 + Math.random() * 400, kind: hk, hit: false, lane: Math.random() < 0.5 ? 0 : 1 });
     }
     for (const o of g.obstacles) {
       o.pos += o.speed * dt;
@@ -667,6 +677,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       }
     }
     g.obstacles = g.obstacles.filter((o) => o.pos > g.d - 260 && o.pos < g.d + 2600);
+    g.bridge = g.d % 2600 > 2100 ? 1 : 0;
     if (g.phase === "road" && g.nextPos - g.d < 130 && g.arriveSpeed === 0) g.arriveSpeed = g.speed;
     if (g.phase === "road" && Math.abs(g.nextPos - g.d) < 150) {
       g.obstacles = g.obstacles.filter((o) => Math.abs(o.pos - g.nextPos) > 140);
@@ -676,7 +687,16 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       if (Math.abs(g.laneT - h.lane) > 0.5) continue;
       if (Math.abs(h.pos - g.d) < 26) {
         h.hit = true;
-        if (h.kind === "hole" && g.speed > 95) {
+        if (h.kind === "checkpoint") {
+          if (g.speed > 55) {
+            g.money = Math.max(0, g.money - 15);
+            g.complaints++;
+            g.toast = { text: "\u0644\u062C\u0646\u0629! \u063A\u0631\u0627\u0645\u0629 15 \u062C\u0646\u064A\u0647 \u0639\u0644\u0649 \u0627\u0644\u0633\u0631\u0639\u0629", until: g.time + 2 };
+            g.floats.push({ text: "-15", born: g.time, tone: "bad" });
+          } else {
+            g.toast = { text: "\u0639\u062F\u0651\u064A\u062A \u0627\u0644\u0644\u062C\u0646\u0629 \u0628\u0647\u062F\u0648\u0621", until: g.time + 1.4 };
+          }
+        } else if (h.kind === "hole" && g.speed > 95) {
           g.damage = Math.min(100, g.damage + 8);
           g.jolt = 1;
           g.floats.push({ text: "\u062D\u0641\u0631\u0629!", born: g.time, tone: "bad" });
@@ -1219,6 +1239,27 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       sprite(ctx2, "tuktuk", sx, bottom, h);
       return;
     }
+    if (o.kind === "lorry") {
+      ctx2.fillStyle = "rgba(37,31,33,0.2)";
+      ctx2.beginPath();
+      ctx2.ellipse(sx, bottom, 34, 4.5, 0, 0, Math.PI * 2);
+      ctx2.fill();
+      ctx2.fillStyle = "#d9c9a8";
+      rr(ctx2, sx - 40, bottom - 58, 56, 40, 4);
+      ctx2.fill();
+      ctx2.strokeStyle = "rgba(37,31,33,0.25)";
+      ctx2.lineWidth = 1;
+      ctx2.stroke();
+      ctx2.fillStyle = "rgba(37,31,33,0.10)";
+      for (let i = 0; i < 3; i++) ctx2.fillRect(sx - 36, bottom - 52 + i * 12, 48, 6);
+      if (ready("car")) sprite(ctx2, "car", sx + 30, bottom, 40);
+      ctx2.fillStyle = "#3a3330";
+      ctx2.beginPath();
+      ctx2.arc(sx - 28, bottom, 5, 0, Math.PI * 2);
+      ctx2.arc(sx + 2, bottom, 5, 0, Math.PI * 2);
+      ctx2.fill();
+      return;
+    }
     if (o.kind === "car" && ready("car")) {
       const h = 42;
       ctx2.fillStyle = "rgba(37,31,33,0.18)";
@@ -1362,6 +1403,23 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     for (const h of g.hazards) {
       const sx = BUSX - (h.pos - g.d);
       if (sx < -40 || sx > VW + 40) continue;
+      if (h.kind === "checkpoint") {
+        const y = 226 - (h.lane === 1 ? 26 : 0);
+        ctx2.fillStyle = "#f7f1e4";
+        rr(ctx2, sx - 26, y - 8, 52, 16, 3);
+        ctx2.fill();
+        ctx2.fillStyle = "#d8382f";
+        for (let i = 0; i < 5; i++) ctx2.fillRect(sx - 24 + i * 10, y - 8, 5, 16);
+        ctx2.strokeStyle = "rgba(37,31,33,0.35)";
+        ctx2.lineWidth = 1;
+        ctx2.strokeRect(sx - 26, y - 8, 52, 16);
+        ctx2.fillStyle = "#251f21";
+        ctx2.font = '800 9px "Cairo", Tahoma, sans-serif';
+        ctx2.textAlign = "center";
+        ctx2.direction = "rtl";
+        ctx2.fillText("\u0644\u062C\u0646\u0629", sx, y - 12);
+        continue;
+      }
       if (h.kind === "hole") {
         ctx2.fillStyle = "#3a3532";
         ctx2.beginPath();
