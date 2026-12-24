@@ -1099,14 +1099,14 @@ function bindSwipe(el: HTMLElement) {
     });
     el.addEventListener('pointermove', (e) => {
         if (swipeDone) return;
-        if (Math.abs(e.clientY - swipeFrom) > 14) {
+        if (Math.abs(e.clientY - swipeFrom) > 26) {
             swipeDone = true;
             changeLane(game);
         }
     });
     el.addEventListener('pointerup', (e) => {
         if (swipeDone) return;
-        if (Math.abs(e.clientY - swipeFrom) > 12) {
+        if (Math.abs(e.clientY - swipeFrom) > 24) {
             swipeDone = true;
             changeLane(game);
         }
@@ -1918,9 +1918,13 @@ function frame(now: number) {
 }
 
 function tick(now: number) {
-    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    const realDt = Math.min(1.5, Math.max(0, (now - last) / 1000));
+    const dt = Math.min(0.05, realDt);
     last = now;
     if (paused) return;
+    if (game.started && realDt > dt && (game.phase === 'road' || game.phase === 'stand')) {
+        game.left = Math.max(0, game.left - (realDt - dt));
+    }
     const t = now / 1000;
     const crashesBefore = game.crashes;
     const damageBefore = game.damage;
