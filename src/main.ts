@@ -649,10 +649,11 @@ const LANDMARKS: Landmark[] = [
 
 function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: number) {
     const lm = LANDMARKS[i % LANDMARKS.length];
-    const base = WALK_Y - 3;
+    const base = WALK_Y - 7;
     const ink = 'rgba(32,27,24,0.55)';
     ctx.save();
     ctx.translate(sx, base);
+    ctx.scale(1.55, 1.55);
     // هالة خفيفة تفصل المبنى عن الشارع المرسوم
     const halo = ctx.createRadialGradient(0, -18, 4, 0, -18, 44);
     halo.addColorStop(0, 'rgba(250,244,232,0.72)');
@@ -1691,7 +1692,7 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         if (sx < -50 || sx > VW + 50) continue;
         const queue = k === 0 ? g.waiting[idx].length : g.waiting[idx].length > 0 ? 1 : 0;
         // المعلم جنب الوقفة مش فوقها: بعيد عنها 72 بكسل في اتجاه الطريق الجاي
-        if (g.line === 0) drawLandmark(ctx, sx + 72, idx, t);
+        if (g.line === 0) drawLandmark(ctx, sx + 96, idx, t);
         drawStop(ctx, sx, lineOf(g).stops[idx].short, queue, k === 0);
     }
 

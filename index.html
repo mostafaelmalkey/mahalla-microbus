@@ -1876,10 +1876,11 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   ];
   function drawLandmark(ctx2, sx, i, t) {
     const lm = LANDMARKS[i % LANDMARKS.length];
-    const base = WALK_Y - 3;
+    const base = WALK_Y - 7;
     const ink = "rgba(32,27,24,0.55)";
     ctx2.save();
     ctx2.translate(sx, base);
+    ctx2.scale(1.55, 1.55);
     const halo = ctx2.createRadialGradient(0, -18, 4, 0, -18, 44);
     halo.addColorStop(0, "rgba(250,244,232,0.72)");
     halo.addColorStop(1, "rgba(250,244,232,0)");
@@ -2793,7 +2794,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       const sx = BUSX - (pos - g.d);
       if (sx < -50 || sx > VW + 50) continue;
       const queue = k2 === 0 ? g.waiting[idx].length : g.waiting[idx].length > 0 ? 1 : 0;
-      if (g.line === 0) drawLandmark(ctx2, sx + 72, idx, t);
+      if (g.line === 0) drawLandmark(ctx2, sx + 96, idx, t);
       drawStop(ctx2, sx, lineOf(g).stops[idx].short, queue, k2 === 0);
     }
     for (const o of g.obstacles) {
