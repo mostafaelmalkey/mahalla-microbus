@@ -2307,8 +2307,51 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       ctx2.fill();
     }
   }
+  var prevCrashes = 0;
+  var crashAt = -99;
+  function drawCrashFx(ctx2, g, t) {
+    const since = t - crashAt;
+    if (since < 0.12) {
+      ctx2.fillStyle = "rgba(255,248,232," + (0.55 * (1 - since / 0.12)).toFixed(3) + ")";
+      ctx2.fillRect(0, -YOFF, VW, VH + YOFF);
+    }
+    if (since >= 0 && since < 0.5) {
+      const k = since / 0.5;
+      const bx = BUSX - BUS_W * 0.42, by = BUS_BOTTOM - 26;
+      for (let i = 0; i < 16; i++) {
+        const a = -1.9 + i / 16 * 2.6;
+        const sp = 26 + i % 5 * 11;
+        const px = bx + Math.cos(a) * sp * since * 2.1;
+        const py = by + Math.sin(a) * sp * since * 2.1 + 120 * since * since;
+        ctx2.globalAlpha = Math.max(0, 1 - k);
+        ctx2.fillStyle = i % 3 === 0 ? "#ffd873" : i % 3 === 1 ? "#ff9d3d" : "#fff6dc";
+        ctx2.beginPath();
+        ctx2.arc(px, py, 1.4 - k, 0, Math.PI * 2);
+        ctx2.fill();
+      }
+      ctx2.globalAlpha = 1;
+    }
+    if (g.damage > 70) {
+      for (let i = 0; i < 4; i++) {
+        const ph = (t * 0.55 + i * 0.27) % 1;
+        const sx2 = BUSX - BUS_W * 0.36 + Math.sin(t * 1.7 + i) * 5;
+        const sy2 = BUS_BOTTOM - 34 - ph * 42;
+        ctx2.globalAlpha = (1 - ph) * 0.34;
+        ctx2.fillStyle = "#4a4440";
+        ctx2.beginPath();
+        ctx2.arc(sx2 + ph * 8, sy2, 3 + ph * 9, 0, Math.PI * 2);
+        ctx2.fill();
+      }
+      ctx2.globalAlpha = 1;
+    }
+  }
   function drawBus(ctx2, g, t) {
-    const shake = g.jolt > 0 ? Math.sin(t * 60) * g.jolt * 1.9 : 0;
+    if (g.crashes > prevCrashes) {
+      prevCrashes = g.crashes;
+      crashAt = t;
+    }
+    const since = t - crashAt;
+    const shake = (g.jolt > 0 ? Math.sin(t * 60) * g.jolt * 1.9 : 0) + (since < 0.12 ? Math.sin(t * 90) * (1 - since / 0.12) * 3.4 : 0);
     const bob = Math.sin(t * 9) * Math.min(1.3, g.speed / 130);
     const want = g.phase === "road" ? input.brake && g.speed > 8 ? -0.075 : input.gas ? 0.05 : 0 : 0;
     busPitch += (want - busPitch) * 0.16;
@@ -2344,15 +2387,39 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       ctx2.fill();
       if (g.door > 0.02) {
         const dx = BUSX + w * 0.26;
-        ctx2.fillStyle = "rgba(24,20,20,0.92)";
-        rr(ctx2, dx - 11, y2 + 13, 22, 27, 3);
+        const dy = y2 + 13, dw = 22, dh = 27;
+        const open = ctx2.createLinearGradient(0, dy, 0, dy + dh);
+        open.addColorStop(0, "rgba(18,15,14,0.96)");
+        open.addColorStop(0.55, "rgba(38,32,30,0.92)");
+        open.addColorStop(1, "rgba(58,50,44,0.90)");
+        rr(ctx2, dx - dw / 2, dy, dw, dh, 4);
+        ctx2.fillStyle = open;
         ctx2.fill();
-        const slide = g.door * 20;
-        ctx2.fillStyle = "rgba(253,251,247,0.95)";
-        rr(ctx2, dx - 2 + slide, y2 + 13, 18, 27, 3);
+        ctx2.strokeStyle = "rgba(37,31,33,0.55)";
+        ctx2.lineWidth = 1;
+        ctx2.stroke();
+        ctx2.fillStyle = "rgba(240,235,225,0.75)";
+        rr(ctx2, dx - dw / 2 - 1, dy + dh - 2.5, dw + 2, 2.6, 1.2);
         ctx2.fill();
-        ctx2.fillStyle = "rgba(143,179,171,0.9)";
-        rr(ctx2, dx + 1 + slide, y2 + 17, 12, 11, 3);
+        const slide = g.door * 19;
+        const panel = ctx2.createLinearGradient(0, dy, 0, dy + dh);
+        panel.addColorStop(0, "#fdfbf7");
+        panel.addColorStop(1, "#ded7c9");
+        rr(ctx2, dx - dw / 2 + 2 + slide, dy + 1.5, dw - 4, dh - 4, 3.5);
+        ctx2.fillStyle = panel;
+        ctx2.fill();
+        ctx2.strokeStyle = "rgba(37,31,33,0.35)";
+        ctx2.lineWidth = 0.9;
+        ctx2.stroke();
+        const glass2 = ctx2.createLinearGradient(0, dy + 4, 0, dy + 15);
+        glass2.addColorStop(0, "#a7c8c5");
+        glass2.addColorStop(1, "#4e7a76");
+        rr(ctx2, dx - dw / 2 + 4.5 + slide, dy + 4, dw - 9, 11, 2.5);
+        ctx2.fillStyle = glass2;
+        ctx2.fill();
+        ctx2.fillStyle = "rgba(37,31,33,0.65)";
+        ctx2.beginPath();
+        ctx2.arc(dx + dw / 2 - 5 + slide, dy + 19.5, 1.2, 0, Math.PI * 2);
         ctx2.fill();
       }
       const seats = [0.26, 0.46, 0.65, 0.85];
@@ -2388,6 +2455,35 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         ctx2.beginPath();
         ctx2.arc(BUSX - w / 2 + w * 0.1 + shake, y2 + h * 0.25, h * 0.045, 0, Math.PI * 2);
         ctx2.fill();
+      }
+      if (g.damage > 25) {
+        const d1x = BUSX - w * 0.34 + shake, d1y = y2 + h * 0.52;
+        ctx2.fillStyle = "rgba(40,34,30,0.55)";
+        ctx2.beginPath();
+        ctx2.moveTo(d1x - 7, d1y - 5);
+        ctx2.lineTo(d1x + 6, d1y - 2);
+        ctx2.lineTo(d1x + 8, d1y + 5);
+        ctx2.lineTo(d1x - 5, d1y + 4);
+        ctx2.closePath();
+        ctx2.fill();
+        ctx2.strokeStyle = "rgba(255,255,255,0.35)";
+        ctx2.lineWidth = 0.9;
+        ctx2.beginPath();
+        ctx2.moveTo(d1x - 6, d1y - 4);
+        ctx2.lineTo(d1x + 5, d1y - 1);
+        ctx2.stroke();
+      }
+      if (g.damage > 55) {
+        const d2x = BUSX + w * 0.1 + shake, d2y = y2 + h * 0.6;
+        ctx2.fillStyle = "rgba(40,34,30,0.5)";
+        ctx2.beginPath();
+        ctx2.ellipse(d2x, d2y, 8, 5, 0.22, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx2.lineWidth = 0.9;
+        ctx2.beginPath();
+        ctx2.ellipse(d2x - 1, d2y - 1.5, 6, 3.4, 0.22, Math.PI * 1.05, Math.PI * 1.9);
+        ctx2.stroke();
       }
       const gl = ctx2.createLinearGradient(BUSX - w / 2, y2, BUSX + w / 2, y2 + h);
       gl.addColorStop(0, "rgba(255,255,255,0)");
@@ -2796,6 +2892,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       bubble(ctx2, VW / 2, 142, g.toast.text, bad ? "red" : "ink");
       ctx2.globalAlpha = 1;
     }
+    drawCrashFx(ctx2, g, t);
     const k = canvas2.width / VW;
     const bandPx = Math.round(YOFF * k);
     if (bandPx > 2) {
