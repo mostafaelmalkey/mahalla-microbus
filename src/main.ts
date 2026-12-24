@@ -5,7 +5,7 @@ import type { Game, Obstacle, Upgrades } from './game';
 
 const VW = 360;
 const VH = 270;
-const YOFF = 100;
+const YOFF = 150;
 const VH_VIEW = VH + YOFF;
 const BUSX = 288;
 const BUS_W = 106;
@@ -1351,8 +1351,8 @@ function drawSkyline(ctx: CanvasRenderingContext2D) {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, VW, YOFF + 8);
     const blocks: Array<[number, number, number]> = [
-        [0, 34, 48], [38, 26, 30], [70, 46, 60], [120, 22, 26], [148, 38, 42],
-        [190, 28, 34], [224, 48, 66], [276, 24, 28], [306, 40, 46], [350, 30, 26]
+        [0, 34, 96], [38, 26, 70], [70, 46, 118], [120, 22, 62], [148, 38, 84],
+        [190, 28, 74], [224, 48, 126], [276, 24, 66], [306, 40, 90], [350, 30, 64]
     ];
     for (let i = 0; i < blocks.length; i++) {
         const [x, w, h] = blocks[i];
@@ -1369,14 +1369,14 @@ function drawSkyline(ctx: CanvasRenderingContext2D) {
     }
     // مأذنة
     ctx.fillStyle = '#8ba2a9';
-    ctx.fillRect(258, 6, 5, YOFF + 2);
-    ctx.fillRect(255, 24, 11, 3);
+    ctx.fillRect(258, 30, 5, YOFF + 8 - 30);
+    ctx.fillRect(255, 58, 11, 3);
     ctx.beginPath();
-    ctx.arc(260.5, 6, 4, Math.PI, 0);
+    ctx.arc(260.5, 30, 4, Math.PI, 0);
     ctx.fill();
     ctx.fillStyle = '#f2b53c';
     ctx.beginPath();
-    ctx.arc(260.5, 2, 1.6, 0, Math.PI * 2);
+    ctx.arc(260.5, 26, 1.8, 0, Math.PI * 2);
     ctx.fill();
     // خزان مياه على السطح
     ctx.fillStyle = '#7d959c';
