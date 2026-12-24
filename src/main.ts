@@ -645,16 +645,26 @@ function drawObstacle(ctx: CanvasRenderingContext2D, sx: number, o: Obstacle, t:
     ctx.fill();
 }
 
+let busPitch = 0;
+let lastJolt = 0;
+
 function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
     const shake = g.jolt > 0 ? Math.sin(t * 60) * g.jolt * 1.9 : 0;
     const bob = Math.sin(t * 9) * Math.min(1.3, g.speed / 130);
+    const want = g.phase === 'road' ? (input.brake && g.speed > 8 ? -0.075 : input.gas ? 0.05 : 0) : 0;
+    busPitch += (want - busPitch) * 0.16;
     if (ready('bus')) {
         const h = 54;
         const w = Math.round((h * IMG.bus.naturalWidth) / IMG.bus.naturalHeight);
         const y = BUS_BOTTOM - h + bob;
-        ctx.fillStyle = 'rgba(37,31,33,0.22)';
+        ctx.save();
+        ctx.translate(BUSX + shake, BUS_BOTTOM);
+        ctx.rotate(busPitch);
+        ctx.translate(-(BUSX + shake), -BUS_BOTTOM);
+        const stretch = 1 + Math.min(0.35, g.speed / 420);
+        ctx.fillStyle = 'rgba(37,31,33,' + (0.22 + Math.min(0.1, g.speed / 1400)).toFixed(3) + ')';
         ctx.beginPath();
-        ctx.ellipse(BUSX, BUS_BOTTOM + 1, w * 0.46, 4.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(BUSX + 4, BUS_BOTTOM + 1.5, w * 0.47 * stretch, 4.8, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.drawImage(IMG.bus, BUSX - w / 2 + shake, y, w, h);
         // الباب بيتفتح وينزلق
@@ -680,6 +690,7 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
             ctx.lineTo(BUSX + 20, y + 30);
             ctx.stroke();
         }
+        ctx.restore();
         return;
     }
     const x = BUSX - BUS_W / 2;
@@ -1019,20 +1030,50 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     drawBus(ctx, g, t);
     ctx.restore();
 
-    // غبار ورا الميكروباص
-    if (g.speed > 50 && ready('street')) {
-        for (let i = 0; i < 3; i++) {
-            const age = (t * 1.6 + i * 0.33) % 1;
-            const x = BUSX + 40 + age * 60;
-            const y = BUS_BOTTOM - 6 - age * 14;
-            ctx.globalAlpha = 0.16 * (1 - age);
-            ctx.fillStyle = '#d8c8a8';
+    // غبار ورا الميكروباص: أكتر لما يدوس أو يفرمل
+    if (ready('street')) {
+        const hard = (input.gas && g.speed < 70) || (input.brake && g.speed > 30) || g.jolt > 0;
+        const n = g.speed > 40 || hard ? 6 : 0;
+        for (let i = 0; i < n; i++) {
+            const age = (t * (hard ? 2.1 : 1.4) + i * 0.17) % 1;
+            const x = BUSX + 30 + age * (hard ? 78 : 58) + Math.sin(i * 2.1) * 4;
+            const y = BUS_BOTTOM - 4 - age * (hard ? 22 : 14);
+            ctx.globalAlpha = (hard ? 0.26 : 0.15) * (1 - age);
+            ctx.fillStyle = i % 3 === 0 ? '#c9b491' : '#ded0b4';
             ctx.beginPath();
-            ctx.arc(x, y, 4 + age * 9, 0, Math.PI * 2);
+            ctx.arc(x, y, 3 + age * (hard ? 13 : 9), 0, Math.PI * 2);
             ctx.fill();
             ctx.globalAlpha = 1;
         }
     }
+    // إحساس السرعة: خطوط بتمشي على الأسفلت
+    if (g.speed > 100) {
+        const a = Math.min(0.3, (g.speed - 100) / 240);
+        ctx.strokeStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 7; i++) {
+            const yy = 158 + ((i * 13 + g.d * 0.04) % 66);
+            const len = 34 + (i % 4) * 22;
+            const xx = 8 + ((i * 71 + g.d * 2.4) % 330);
+            ctx.beginPath();
+            ctx.moveTo(xx, yy);
+            ctx.lineTo(xx + len, yy);
+            ctx.stroke();
+        }
+    }
+    // نفضة الحفرة والمطب: غبار في مكانها
+    if (g.jolt > lastJolt + 0.2) {
+        for (let i = 0; i < 7; i++) {
+            const age = i / 7;
+            ctx.globalAlpha = 0.3 * (1 - age);
+            ctx.fillStyle = '#b9a888';
+            ctx.beginPath();
+            ctx.arc(BUSX + 6 + age * 26, BUS_BOTTOM - 6 - age * 16, 3 + age * 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+    }
+    lastJolt = g.jolt;
 
     for (const f of g.floats) {
         const age = g.time - f.born;
@@ -1063,6 +1104,23 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         ctx.fillStyle = 'rgba(' + tint.color + ',' + tint.alpha.toFixed(3) + ')';
         ctx.fillRect(0, 0, VW, VH);
     }
+    // تدريج لوني خفيف: دفا فوق، عمق تحت، وفينييت على الحواف
+    const warm = ctx.createLinearGradient(0, ROAD_TOP - 150, 0, ROAD_TOP + 30);
+    warm.addColorStop(0, 'rgba(255,224,164,' + (0.16 * (1 - tint.night * 0.7)).toFixed(3) + ')');
+    warm.addColorStop(1, 'rgba(255,224,164,0)');
+    ctx.fillStyle = warm;
+    ctx.fillRect(0, ROAD_TOP - 150, VW, 180);
+    const cool = ctx.createLinearGradient(0, ROAD_TOP + 10, 0, VH);
+    cool.addColorStop(0, 'rgba(24,40,52,0)');
+    cool.addColorStop(1, 'rgba(24,40,52,' + (0.14 + tint.night * 0.12).toFixed(3) + ')');
+    ctx.fillStyle = cool;
+    ctx.fillRect(0, ROAD_TOP + 10, VW, VH - ROAD_TOP - 10);
+    const vig = ctx.createRadialGradient(VW * 0.52, VH * 0.5, VH * 0.34, VW * 0.52, VH * 0.5, VH * 0.95);
+    vig.addColorStop(0, 'rgba(20,16,14,0)');
+    vig.addColorStop(1, 'rgba(20,16,14,0.30)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, VW, VH);
+
     if (tint.night > 0.05) {
         // النور الأمامي
         const grd = ctx.createLinearGradient(BUSX - 60, BUS_BOTTOM - 20, BUSX - 170, BUS_BOTTOM - 10);
@@ -1257,6 +1315,7 @@ function streetLabel(ctx: CanvasRenderingContext2D, text: string, cx: number, cy
     ctx.restore();
 }
 
+let hudFares = -1;
 function renderHud() {
     if (game.phase !== 'road' && game.phase !== 'stand') {
         if (hudKey !== 'off') {
@@ -1276,10 +1335,12 @@ function renderHud() {
     const key = [game.fares, game.money, game.riders.length, capacityOf(game), secs, stopName, wants, Math.round(game.damage), game.targetLane, goalInfo(game).progress, goalInfo(game).done, mood, game.streak, coach, hasty, elder].join('|');
     if (key === hudKey) return;
     hudKey = key;
+    const punch = game.fares > hudFares && hudFares >= 0;
+    hudFares = game.fares;
     hud.className = 'hud';
     hud.innerHTML =
         '<div class="hrow">' +
-        '<div class="chip"><i>أجرة الشيفت</i><b>' + game.fares + '</b></div>' +
+        '<div class="chip' + (punch ? ' punch' : '') + '"><i>أجرة الشيفت</i><b>' + game.fares + '</b></div>' +
         '<div class="chip"><i>الركاب</i><b>' + game.riders.length + '/' + capacityOf(game) + '</b></div>' +
         '<div class="chip' + (game.left < 15 ? ' warn' : '') + (game.lastLap ? ' lastlap' : '') + '"><i>الوقت</i><b>' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + '</b></div>' +
         '</div>' +
