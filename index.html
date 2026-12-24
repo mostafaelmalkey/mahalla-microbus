@@ -765,7 +765,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         o.hit = true;
         g.crashes++;
         g.streak = 0;
-        g.damage = Math.min(100, g.damage + 16);
+        g.damage = Math.min(100, g.damage + (g.calm ? 9 : 16));
         g.complaints++;
         g.speed = Math.min(g.speed, o.speed * 0.4);
         g.jolt = 1;
@@ -1897,10 +1897,13 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const dist = game.nextPos - game.d;
     const stop = lineOf(game).stops[game.nextIdx].short;
     if (game.served > 0) return "";
+    if (dist <= 70) return "\u0641\u0631\u0627\u0645\u0644! \u0627\u0644\u0631\u0627\u0643\u0628 \u0646\u0627\u0632\u0644 \u0647\u0646\u0627";
+    const danger = game.obstacles.some((o) => !o.hit && (o.lane < 0 || Math.abs(o.lane - game.laneT) < 0.5) && o.pos - game.d > 20 && o.pos - game.d < 190);
+    if (danger && game.speed > 30) return "\u0642\u062F\u0627\u0645\u0643 \u062D\u0627\u062C\u0629 \u0641\u064A \u062D\u0627\u0631\u062A\u0643 \u2014 \u062F\u0648\u0633 \xAB\u063A\u064A\u0651\u0631 \u062D\u0627\u0631\u0629\xBB";
     if (game.missed > 0 && dist > 430) return "\u0641\u0627\u062A \u0627\u0644\u0648\u0642\u0641! \u0627\u0641\u0631\u0645\u0644 \u0642\u0628\u0644 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062E\u0636\u0631\u0627 \u0639\u0644\u0649 \u0627\u0644\u0637\u0631\u064A\u0642";
     if (dist > 430) return "\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A " + stop + " \u2014 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062E\u0636\u0631\u0627 \u0639\u0644\u0649 \u0627\u0644\u0637\u0631\u064A\u0642";
     if (dist > 70) return "\u0642\u0631\u0628\u062A \u0645\u0646 " + stop + ": \u0633\u064A\u0628 \u0627\u0644\u0628\u0646\u0632\u064A\u0646 \u0648\u0627\u0636\u063A\u0637 \u0641\u0631\u0627\u0645\u0644";
-    return "\u0641\u0631\u0627\u0645\u0644! \u0627\u0644\u0631\u0627\u0643\u0628 \u0646\u0627\u0632\u0644 \u0647\u0646\u0627";
+    return "";
   }
   function renderHud() {
     if (game.phase !== "road" && game.phase !== "stand") {
