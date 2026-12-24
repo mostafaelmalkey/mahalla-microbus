@@ -1357,31 +1357,53 @@ function shareCardData(): string {
         x.fillStyle = '#f8f1e4';
         x.fillText(row[1], 100, y);
     });
+    const wrap = (text: string, max: number): string[] => {
+        const words = text.split(' ');
+        const lines: string[] = [];
+        let cur = '';
+        for (const w of words) {
+            const t = cur ? cur + ' ' + w : w;
+            if (x.measureText(t).width > max && cur) {
+                lines.push(cur);
+                cur = w;
+            } else cur = t;
+        }
+        if (cur) lines.push(cur);
+        return lines.slice(0, 2);
+    };
     const best = bestMoment(r);
+    x.textAlign = 'center';
+    let y = 792;
     if (best) {
-        x.textAlign = 'center';
         x.fillStyle = '#67c3b1';
         x.font = '800 30px Cairo, Tahoma, sans-serif';
-        x.fillText(best, W / 2, 812);
+        x.fillText(best, W / 2, y);
+        y += 46;
     }
-    x.textAlign = 'center';
     x.fillStyle = goalInfo(game).done ? '#67c3b1' : '#e0a12c';
     x.font = '900 34px Cairo, Tahoma, sans-serif';
-    x.fillText('المهمة: ' + goalInfo(game).text + ' · ' + (goalInfo(game).done ? 'تمت' : 'ما تمتش'), W / 2, 866);
+    x.fillText('المهمة: ' + goalInfo(game).text + ' · ' + (goalInfo(game).done ? 'تمت' : 'ما تمتش'), W / 2, y);
+    y += 44;
     x.fillStyle = '#9fb0b6';
     x.font = '700 28px Cairo, Tahoma, sans-serif';
-    x.fillText(lineOf(game).name, W / 2, 908);
+    x.fillText(lineOf(game).name, W / 2, y);
+    y += 30;
+    x.font = '800 32px Cairo, Tahoma, sans-serif';
+    const lossLines = wrap(biggestLoss(r).loss, W - 150);
+    x.font = '800 28px Cairo, Tahoma, sans-serif';
+    const nextLines = wrap('المرة الجاية: ' + biggestLoss(r).next, W - 150);
+    const boxH = 34 + lossLines.length * 40 + nextLines.length * 36;
     x.fillStyle = 'rgba(224,83,63,0.12)';
-    x.fillRect(60, 934, W - 120, 84);
+    x.fillRect(56, y, W - 112, boxH);
     x.fillStyle = '#e0533f';
     x.font = '800 32px Cairo, Tahoma, sans-serif';
-    x.fillText(biggestLoss(r).loss, W / 2, 972);
+    lossLines.forEach((line, i) => x.fillText(line, W / 2, y + 44 + i * 40));
     x.fillStyle = '#ffd479';
-    x.font = '800 30px Cairo, Tahoma, sans-serif';
-    x.fillText('المرة الجاية: ' + biggestLoss(r).next, W / 2, 1010);
+    x.font = '800 28px Cairo, Tahoma, sans-serif';
+    nextLines.forEach((line, i) => x.fillText(line, W / 2, y + 44 + lossLines.length * 40 + i * 36));
     x.fillStyle = '#74868f';
     x.font = '600 24px Cairo, Tahoma, sans-serif';
-    x.fillText('mostafaelmalkey.github.io/mahalla-microbus', W / 2, 1052);
+    x.fillText('mostafaelmalkey.github.io/mahalla-microbus', W / 2, 1046);
     return c.toDataURL('image/png');
 }
 
