@@ -426,6 +426,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       nextHazard: 340,
       hardBrake: 0,
       started: false,
+      arriveSpeed: 0,
       standPool: 0,
       jolt: 0,
       hint: true,
@@ -504,8 +505,11 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     } else {
       g.door = Math.max(0, g.door - dt * 3.2);
     }
-    if (g.door > 0.65 && g.boarding.length > 0) {
-      g.boarding.pop();
+    if (g.door > 0.65 && g.boarding.length > 0 && g.riders.length < capacityOf(g)) {
+      const b = g.boarding.shift();
+      g.riders.push({ dest: b.dest, from: g.nextIdx, fare: b.fare, missed: false });
+      g.floats.push({ text: "+1 \u0631\u0627\u0643\u0628", born: g.time, tone: "good" });
+      g.doorHold = Math.max(g.doorHold, 0.45);
     }
   }
   function stepStand(g, dt) {
@@ -590,6 +594,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       }
     }
     g.obstacles = g.obstacles.filter((o) => o.pos > g.d - 260 && o.pos < g.d + 2600);
+    if (g.phase === "road" && g.nextPos - g.d < 130 && g.arriveSpeed === 0) g.arriveSpeed = g.speed;
     if (g.phase === "road" && Math.abs(g.nextPos - g.d) < 150) {
       g.obstacles = g.obstacles.filter((o) => Math.abs(o.pos - g.nextPos) > 140);
     }
@@ -639,7 +644,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     let grumpy = 0;
     let tip = 0;
     let earned = 0;
-    const smooth = g.speed < 6 && g.hardBrake <= 0;
+    const smooth = g.hardBrake <= 0 && g.arriveSpeed < 50;
     const keep = [];
     for (const r of g.riders) {
       if (r.dest === idx) {
@@ -716,6 +721,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   function advance(g) {
     g.nextPos += GAP;
     g.nextIdx = (g.nextIdx + 1) % lineOf(g).stops.length;
+    g.arriveSpeed = 0;
   }
   function repairCost(g) {
     return Math.round(g.damage * 0.6);
@@ -1416,7 +1422,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   });
   canvas.addEventListener("pointerup", (e) => {
     if (swipeDone) return;
-    if (Math.abs(e.clientY - swipeFrom) > 10 || Math.abs(e.clientX - swipeX) < 14) {
+    if (Math.abs(e.clientY - swipeFrom) > 10) {
       swipeDone = true;
       changeLane(game);
     }
