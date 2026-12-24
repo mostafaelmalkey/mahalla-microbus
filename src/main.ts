@@ -700,7 +700,7 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
             ctx.globalAlpha = 1;
         }
         // شبابيك
-        ctx.fillStyle = 'rgba(40,34,30,0.55)';
+        ctx.fillStyle = 'rgba(34,28,25,0.72)';
         for (let k = 0; k < 5; k++) ctx.fillRect(-26 + k * 11, -13, 6, 5);
         ctx.strokeStyle = ink;
         ctx.strokeRect(-30, -18, 60, 18);
@@ -779,7 +779,7 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         ctx.beginPath();
         ctx.arc(24.5, -45, 2, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = 'rgba(40,34,30,0.5)';
+        ctx.fillStyle = 'rgba(34,28,25,0.68)';
         ctx.fillRect(-14, -9, 6, 9);
         ctx.fillRect(4, -9, 6, 9);
         ctx.fillStyle = 'rgba(30,26,23,0.3)';
@@ -1113,6 +1113,8 @@ function drawBusBody(ctx: CanvasRenderingContext2D, g: Game, x: number, y: numbe
 
 let prevCrashes = 0;
 let crashAt = -99;
+let lastT = 0;
+let fxFreeze: number | null = null;
 
 
 function drawCrashFx(ctx: CanvasRenderingContext2D, g: Game, t: number) {
@@ -1141,11 +1143,11 @@ function drawCrashFx(ctx: CanvasRenderingContext2D, g: Game, t: number) {
         for (let i = 0; i < 4; i++) {
             const ph = ((t * 0.55 + i * 0.27) % 1);
             const sx2 = BUSX - BUS_W * 0.36 + Math.sin(t * 1.7 + i) * 5;
-            const sy2 = BUS_BOTTOM - 34 - ph * 42;
-            ctx.globalAlpha = (1 - ph) * 0.34;
-            ctx.fillStyle = '#4a4440';
+            const sy2 = BUS_BOTTOM - 36 - ph * 56;
+            ctx.globalAlpha = (1 - ph) * 0.55;
+            ctx.fillStyle = i % 2 ? '#3a332e' : '#544b45';
             ctx.beginPath();
-            ctx.arc(sx2 + ph * 8, sy2, 3 + ph * 9, 0, Math.PI * 2);
+            ctx.arc(sx2 + ph * 11, sy2, 3.4 + ph * 10, 0, Math.PI * 2);
             ctx.fill();
         }
         ctx.globalAlpha = 1;
@@ -1153,8 +1155,9 @@ function drawCrashFx(ctx: CanvasRenderingContext2D, g: Game, t: number) {
 }
 
 function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
+    lastT = t;
     if (g.crashes > prevCrashes) { prevCrashes = g.crashes; crashAt = t; }
-    const since = t - crashAt;
+    const since = fxFreeze !== null ? fxFreeze : t - crashAt;
     const shake = (g.jolt > 0 ? Math.sin(t * 60) * g.jolt * 1.9 : 0) + (since < 0.12 ? Math.sin(t * 90) * (1 - since / 0.12) * 3.4 : 0);
     const bob = Math.sin(t * 9) * Math.min(1.3, g.speed / 130);
     const want = g.phase === 'road' ? (input.brake && g.speed > 8 ? -0.075 : input.gas ? 0.05 : 0) : 0;
@@ -1195,8 +1198,8 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
         // الباب بيتفتح وينزلق
         if (g.door > 0.02) {
             // الباب في آخر العربية (اليمين): فتحة بحرف مدوّر ودرجة وحرف عتبة
-            const dx = BUSX + w * 0.26;
-            const dy = y + 13, dw = 22, dh = 27;
+            const dx = BUSX + w * 0.20;
+            const dy = y + 13, dw = 19, dh = 27;
             const open = ctx.createLinearGradient(0, dy, 0, dy + dh);
             open.addColorStop(0, 'rgba(18,15,14,0.96)');
             open.addColorStop(0.55, 'rgba(38,32,30,0.92)');
@@ -1212,7 +1215,7 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
             rr(ctx, dx - dw / 2 - 1, dy + dh - 2.5, dw + 2, 2.6, 1.2);
             ctx.fill();
             // الضلفة اللي بتتزحلق
-            const slide = g.door * 19;
+            const slide = g.door * 12;
             const panel = ctx.createLinearGradient(0, dy, 0, dy + dh);
             panel.addColorStop(0, '#fdfbf7');
             panel.addColorStop(1, '#ded7c9');
@@ -1839,6 +1842,7 @@ const hud = document.getElementById('hud') as HTMLDivElement;
 const muteBtn = document.getElementById('mute') as HTMLButtonElement;
 const game = createGame(0, save.upgrades, 100 - save.condition);
 (window as any).__mb = game;
+(window as any).__fxAt = (age: number | null) => { fxFreeze = age; return fxFreeze; };
 let swipeFrom = 0;
 let swipeX = 0;
 let swipeDone = false;

@@ -1922,7 +1922,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         ctx2.fill();
         ctx2.globalAlpha = 1;
       }
-      ctx2.fillStyle = "rgba(40,34,30,0.55)";
+      ctx2.fillStyle = "rgba(34,28,25,0.72)";
       for (let k = 0; k < 5; k++) ctx2.fillRect(-26 + k * 11, -13, 6, 5);
       ctx2.strokeStyle = ink;
       ctx2.strokeRect(-30, -18, 60, 18);
@@ -1996,7 +1996,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       ctx2.beginPath();
       ctx2.arc(24.5, -45, 2, 0, Math.PI * 2);
       ctx2.stroke();
-      ctx2.fillStyle = "rgba(40,34,30,0.5)";
+      ctx2.fillStyle = "rgba(34,28,25,0.68)";
       ctx2.fillRect(-14, -9, 6, 9);
       ctx2.fillRect(4, -9, 6, 9);
       ctx2.fillStyle = "rgba(30,26,23,0.3)";
@@ -2309,6 +2309,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   }
   var prevCrashes = 0;
   var crashAt = -99;
+  var lastT = 0;
+  var fxFreeze = null;
   function drawCrashFx(ctx2, g, t) {
     const since = t - crashAt;
     if (since < 0.12) {
@@ -2335,22 +2337,23 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       for (let i = 0; i < 4; i++) {
         const ph = (t * 0.55 + i * 0.27) % 1;
         const sx2 = BUSX - BUS_W * 0.36 + Math.sin(t * 1.7 + i) * 5;
-        const sy2 = BUS_BOTTOM - 34 - ph * 42;
-        ctx2.globalAlpha = (1 - ph) * 0.34;
-        ctx2.fillStyle = "#4a4440";
+        const sy2 = BUS_BOTTOM - 36 - ph * 56;
+        ctx2.globalAlpha = (1 - ph) * 0.55;
+        ctx2.fillStyle = i % 2 ? "#3a332e" : "#544b45";
         ctx2.beginPath();
-        ctx2.arc(sx2 + ph * 8, sy2, 3 + ph * 9, 0, Math.PI * 2);
+        ctx2.arc(sx2 + ph * 11, sy2, 3.4 + ph * 10, 0, Math.PI * 2);
         ctx2.fill();
       }
       ctx2.globalAlpha = 1;
     }
   }
   function drawBus(ctx2, g, t) {
+    lastT = t;
     if (g.crashes > prevCrashes) {
       prevCrashes = g.crashes;
       crashAt = t;
     }
-    const since = t - crashAt;
+    const since = fxFreeze !== null ? fxFreeze : t - crashAt;
     const shake = (g.jolt > 0 ? Math.sin(t * 60) * g.jolt * 1.9 : 0) + (since < 0.12 ? Math.sin(t * 90) * (1 - since / 0.12) * 3.4 : 0);
     const bob = Math.sin(t * 9) * Math.min(1.3, g.speed / 130);
     const want = g.phase === "road" ? input.brake && g.speed > 8 ? -0.075 : input.gas ? 0.05 : 0 : 0;
@@ -2386,8 +2389,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       ctx2.ellipse(BUSX + w * 0.27 + shake, BUS_BOTTOM - 0.5, 9, 2.4, 0, 0, Math.PI * 2);
       ctx2.fill();
       if (g.door > 0.02) {
-        const dx = BUSX + w * 0.26;
-        const dy = y2 + 13, dw = 22, dh = 27;
+        const dx = BUSX + w * 0.2;
+        const dy = y2 + 13, dw = 19, dh = 27;
         const open = ctx2.createLinearGradient(0, dy, 0, dy + dh);
         open.addColorStop(0, "rgba(18,15,14,0.96)");
         open.addColorStop(0.55, "rgba(38,32,30,0.92)");
@@ -2401,7 +2404,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         ctx2.fillStyle = "rgba(240,235,225,0.75)";
         rr(ctx2, dx - dw / 2 - 1, dy + dh - 2.5, dw + 2, 2.6, 1.2);
         ctx2.fill();
-        const slide = g.door * 19;
+        const slide = g.door * 12;
         const panel = ctx2.createLinearGradient(0, dy, 0, dy + dh);
         panel.addColorStop(0, "#fdfbf7");
         panel.addColorStop(1, "#ded7c9");
@@ -2921,6 +2924,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   var muteBtn = document.getElementById("mute");
   var game = createGame(0, save.upgrades, 100 - save.condition);
   window.__mb = game;
+  window.__fxAt = (age) => {
+    fxFreeze = age;
+    return fxFreeze;
+  };
   var swipeFrom = 0;
   var swipeX = 0;
   var swipeDone = false;
