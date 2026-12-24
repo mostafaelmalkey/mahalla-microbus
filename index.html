@@ -66,6 +66,17 @@
     .how h2 { font-size: 17px; margin: 0 0 6px; }
     .how ol { margin: 0; padding-inline-start: 20px; color: var(--ink2); font-size: 14px; line-height: 1.8; }
     .line { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 12.5px; line-height: 1.7; }
+    .lines { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 300px; margin-top: 4px; }
+    .line {
+        display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+        padding: 7px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.4);
+        background: rgba(255,255,255,0.14); color: #fff; font: inherit; text-align: right;
+        cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .line b { font-size: 13px; }
+    .line span { font-size: 10px; opacity: 0.82; }
+    .line em { font-size: 9px; opacity: 0.62; font-style: normal; }
+    .line:active { background: rgba(255,255,255,0.28); }
     @media (max-width: 380px) {
         .key { min-height: 54px; font-size: 16px; }
         .horn { flex-basis: 64px; font-size: 13px; }
@@ -79,7 +90,7 @@
     <header class="head">
         <h1>ميكروباص المحلة</h1>
         <p class="sub">خط الشون - المشحمة</p>
-        <p class="intro">سوق سرفيس في المحلة الكبرى: لمّ الركاب من الموقف، وقّف عند كل وقف ينزلوا فيه، ولمّ الأجرة. الشيفت ٩٠ ثانية، والميكروباص بياخد ١٢ راكب، والراكب بيدفع ٥ جنيه.</p>
+        <p class="intro">سوق سرفيس في المحلة الكبرى: اختار خطك، لمّ الركاب من الموقف، وقّف عند كل وقف ينزلوا فيه، خد الأجرة والبقشيش، وخلي بالك من التكاتك والكارو والحفر. الشيفت ١٠٠ ثانية، والميكروباص بياخد ١٢ راكب.</p>
     </header>
     <div class="stage">
         <canvas id="c" aria-label="شاشة اللعبة: الميكروباص في شارع البحر"></canvas>
@@ -89,54 +100,102 @@
     <section class="how">
         <h2>إزاي تلعب</h2>
         <ol>
-            <li>في الموقف: استنى الركاب يركبوا، وبعدين اضغط اتحرك.</li>
+            <li>في الموقف: استنى الركاب يركبوا، والمنادي بينادي على الوقوف، وبعدين اضغط اتحرك.</li>
             <li>في الطريق: دوس بنزين تمشي، وسيبها واضغط فرامل قبل الوقف عشان تقف عنده.</li>
-            <li>الراكب اللي وقفه جاي بيقول على اليمين، وقّف ونزّله وخد الأجرة.</li>
+            <li>الراكب اللي وقفه جاي بيقول على اليمين، وقّف ونزّله وخد الأجرة. الأجرة بتزيد كل ما الوقف بعد.</li>
+            <li>الوقفة الهادية بتاخد بقشيش. الفرملة القوية والخبطات بتزوّد الشكاوى والسمكرة.</li>
+            <li>خلي بالك من التكاتك والكارو والعربيات اللي قدامك، ومن الحفر والمطبات: الخبطة بتخرب العربية.</li>
             <li>لو فاتك وقف، الراكب بيزعل ومابيدفعش، واللي مستني على الوقف بيركب ميكروباص تاني.</li>
         </ol>
     </section>
-    <p class="line">الخط والأسماء من شارع البحر في المحلة الكبرى: الشون، الكوبري، البحر، البندر، بنزايون، أبو راضي، المشحمة. الأرقام تقديرية، ومفيش فلوس حقيقية ولا ركاب حقيقيين.</p>
+    <p class="line">الخطوط من المحلة الكبرى: خط البحر (الشون، الكوبري، البحر، البندر، بنزايون، أبو راضي، المشحمة) من شارع البحر، وخط الميناء البري على قرى ميكروباص الملون (عياش، شبرا ملكان، الهياتم، صفط تراب، بلقينا)، وخط طنطا لطلبة الجامعة. ترتيب الوقوف في خط القرى وخط طنطا تقريبي. الأرقام والأجرة تقديرية، ومفيش فلوس حقيقية ولا ركاب حقيقيين.</p>
 </main>
 <script>
 (() => {
   // src/game.ts
-  var STOPS = [
-    { name: "\u0645\u064A\u062F\u0627\u0646 \u0627\u0644\u0634\u0648\u0646", short: "\u0627\u0644\u0634\u0648\u0646" },
-    { name: "\u0643\u0648\u0628\u0631\u064A \u0627\u0644\u0634\u0648\u0646", short: "\u0627\u0644\u0643\u0648\u0628\u0631\u064A" },
-    { name: "\u0634\u0627\u0631\u0639 \u0627\u0644\u0628\u062D\u0631", short: "\u0627\u0644\u0628\u062D\u0631" },
-    { name: "\u0627\u0644\u0628\u0646\u062F\u0631", short: "\u0627\u0644\u0628\u0646\u062F\u0631" },
-    { name: "\u0628\u0646\u0632\u0627\u064A\u0648\u0646", short: "\u0628\u0646\u0632\u0627\u064A\u0648\u0646" },
-    { name: "\u0623\u0628\u0648 \u0631\u0627\u0636\u064A", short: "\u0623\u0628\u0648 \u0631\u0627\u0636\u064A" },
-    { name: "\u0627\u0644\u0645\u0634\u062D\u0645\u0629", short: "\u0627\u0644\u0645\u0634\u062D\u0645\u0629" }
+  var LINES = [
+    {
+      name: "\u062E\u0637 \u0627\u0644\u0628\u062D\u0631",
+      short: "\u0627\u0644\u0628\u062D\u0631",
+      stops: [
+        { name: "\u0645\u064A\u062F\u0627\u0646 \u0627\u0644\u0634\u0648\u0646", short: "\u0627\u0644\u0634\u0648\u0646" },
+        { name: "\u0643\u0648\u0628\u0631\u064A \u0627\u0644\u0634\u0648\u0646", short: "\u0627\u0644\u0643\u0648\u0628\u0631\u064A" },
+        { name: "\u0634\u0627\u0631\u0639 \u0627\u0644\u0628\u062D\u0631", short: "\u0627\u0644\u0628\u062D\u0631" },
+        { name: "\u0627\u0644\u0628\u0646\u062F\u0631", short: "\u0627\u0644\u0628\u0646\u062F\u0631" },
+        { name: "\u0628\u0646\u0632\u0627\u064A\u0648\u0646", short: "\u0628\u0646\u0632\u0627\u064A\u0648\u0646" },
+        { name: "\u0623\u0628\u0648 \u0631\u0627\u0636\u064A", short: "\u0623\u0628\u0648 \u0631\u0627\u0636\u064A" },
+        { name: "\u0627\u0644\u0645\u0634\u062D\u0645\u0629", short: "\u0627\u0644\u0645\u0634\u062D\u0645\u0629" }
+      ],
+      note: "\u0634\u0627\u0631\u0639 \u0627\u0644\u0628\u062D\u0631 \u0645\u0646 \u0627\u0644\u0634\u0648\u0646 \u0644\u0644\u0645\u0634\u062D\u0645\u0629"
+    },
+    {
+      name: "\u062E\u0637 \u0627\u0644\u0645\u064A\u0646\u0627\u0621 \u0627\u0644\u0628\u0631\u064A",
+      short: "\u0627\u0644\u0645\u064A\u0646\u0627\u0621",
+      stops: [
+        { name: "\u0627\u0644\u0645\u064A\u0646\u0627\u0621 \u0627\u0644\u0628\u0631\u064A", short: "\u0627\u0644\u0645\u064A\u0646\u0627\u0621" },
+        { name: "\u0639\u064A\u0627\u0634", short: "\u0639\u064A\u0627\u0634" },
+        { name: "\u0634\u0628\u0631\u0627 \u0645\u0644\u0643\u0627\u0646", short: "\u0634\u0628\u0631\u0627" },
+        { name: "\u0627\u0644\u0647\u064A\u0627\u062A\u0645", short: "\u0627\u0644\u0647\u064A\u0627\u062A\u0645" },
+        { name: "\u0635\u0641\u0637 \u062A\u0631\u0627\u0628", short: "\u0635\u0641\u0637" },
+        { name: "\u0628\u0644\u0642\u064A\u0646\u0627", short: "\u0628\u0644\u0642\u064A\u0646\u0627" }
+      ],
+      note: "\u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0628\u0627\u0635 \u0627\u0644\u0645\u0644\u0648\u0646 \u0639\u0644\u0649 \u062E\u0637 \u0627\u0644\u0642\u0631\u0649"
+    },
+    {
+      name: "\u062E\u0637 \u0637\u0646\u0637\u0627",
+      short: "\u0637\u0646\u0637\u0627",
+      stops: [
+        { name: "\u0645\u064A\u062F\u0627\u0646 \u0627\u0644\u0634\u0648\u0646", short: "\u0627\u0644\u0634\u0648\u0646" },
+        { name: "\u0634\u0627\u0631\u0639 \u0627\u0644\u0628\u062D\u0631", short: "\u0627\u0644\u0628\u062D\u0631" },
+        { name: "\u0633\u0643\u0629 \u0637\u0646\u0637\u0627", short: "\u0633\u0643\u0629 \u0637\u0646\u0637\u0627" },
+        { name: "\u0645\u062F\u062E\u0644 \u0637\u0646\u0637\u0627", short: "\u0627\u0644\u0645\u062F\u062E\u0644" },
+        { name: "\u062C\u0627\u0645\u0639\u0629 \u0637\u0646\u0637\u0627", short: "\u0627\u0644\u062C\u0627\u0645\u0639\u0629" }
+      ],
+      note: "\u062E\u0637 \u0637\u0644\u0628\u0629 \u0627\u0644\u062C\u0627\u0645\u0639\u0629 \u0648\u0627\u0644\u0645\u0648\u0638\u0641\u064A\u0646"
+    }
   ];
   var CAPACITY = 12;
-  var FARE = 5;
-  var DAY = 90;
+  var DAY = 100;
   var GAP = 700;
   var ZONE = 46;
   var CREEP = 150;
-  var MAX_SPEED = 180;
-  function pickDest(from) {
-    const ahead = 1 + Math.floor(Math.random() * 4);
-    return (from + ahead) % STOPS.length;
+  var MAX_SPEED = 185;
+  var BASE_FARE = 5;
+  function lineOf(g) {
+    return LINES[g.line];
   }
-  function freshQueue(at) {
+  function pickDest(from, n) {
+    const ahead = 1 + Math.floor(Math.random() * Math.max(1, Math.min(4, n - 1)));
+    return (from + ahead) % n;
+  }
+  function freshQueue(at, n) {
     const count = 1 + Math.floor(Math.random() * 3);
     const queue = [];
-    for (let i = 0; i < count; i++) queue.push(pickDest(at));
+    for (let i = 0; i < count; i++) queue.push(pickDest(at, n));
     return queue;
   }
-  function createGame() {
+  function fareFor(from, dest, n) {
+    const hops = (dest - from + n) % n || 1;
+    return BASE_FARE + 2 * (hops - 1);
+  }
+  function createGame(line = 0) {
+    const n = LINES[line].stops.length;
     return {
       phase: "menu",
+      line,
       time: 0,
       left: DAY,
       money: 0,
+      tips: 0,
       served: 0,
       missed: 0,
       lost: 0,
+      complaints: 0,
+      damage: 0,
+      crashes: 0,
+      full: false,
       riders: [],
-      waiting: STOPS.map((_, i) => freshQueue(i)),
+      waiting: LINES[line].stops.map((_, i) => freshQueue(i, n)),
       d: 0,
       speed: 0,
       nextIdx: 0,
@@ -147,22 +206,35 @@
       shout: null,
       toast: null,
       floats: [],
+      obstacles: [],
+      hazards: [],
+      nextSpawn: 520,
+      nextHazard: 340,
+      hardBrake: 0,
+      jolt: 0,
       hint: true,
-      jolt: 0
+      total: 0
     };
   }
-  function startShift(g) {
-    const fresh = createGame();
+  function startShift(g, line) {
+    const fresh = createGame(line);
     Object.assign(g, fresh);
     g.phase = "stand";
-    g.riders = [{ dest: pickDest(0), missed: false }, { dest: pickDest(0), missed: false }];
+    const n = LINES[line].stops.length;
+    const d1 = pickDest(0, n);
+    const d2 = pickDest(0, n);
+    g.riders = [
+      { dest: d1, from: 0, fare: fareFor(0, d1, n), missed: false },
+      { dest: d2, from: 0, fare: fareFor(0, d2, n), missed: false }
+    ];
     g.standWait = 0.5;
-    g.shout = { text: `${STOPS[g.riders[0].dest].short}... \u064A\u0627 \u0623\u0633\u0637\u0649 ${STOPS[g.riders[0].dest].short}`, until: 1.6 };
+    const short = LINES[line].stops[d1].short;
+    g.shout = { text: `${short}... \u064A\u0627 \u0623\u0633\u0637\u0649 ${short}`, until: 1.6 };
   }
   function depart(g) {
     if (g.phase !== "stand") return;
     g.phase = "road";
-    g.nextIdx = 1;
+    g.nextIdx = 1 % lineOf(g).stops.length;
     g.nextPos = GAP;
     g.stopDone = 0;
     g.speed = 0;
@@ -173,8 +245,7 @@
     g.time += dt;
     g.left = Math.max(0, g.left - dt);
     if (g.left <= 0) {
-      g.phase = "over";
-      g.speed = 0;
+      finish(g, "\u062E\u0644\u0635 \u0627\u0644\u0634\u064A\u0641\u062A");
       return;
     }
     if (g.phase === "stand") stepStand(g, dt);
@@ -183,28 +254,92 @@
     if (g.shout && g.shout.until <= g.time) g.shout = null;
     if (g.toast && g.toast.until <= g.time) g.toast = null;
     if (g.jolt > 0) g.jolt = Math.max(0, g.jolt - dt * 2.4);
+    if (g.hardBrake > 0) g.hardBrake = Math.max(0, g.hardBrake - dt);
+  }
+  function finish(g, text) {
+    g.phase = "over";
+    g.speed = 0;
+    g.toast = { text, until: g.time + 2 };
   }
   function stepStand(g, dt) {
     g.standWait -= dt;
     if (g.standWait > 0) return;
     g.standWait = 0.5 + Math.random() * 0.55;
+    const n = lineOf(g).stops.length;
     if (g.riders.length < CAPACITY) {
-      const dest = pickDest(0);
-      g.riders.push({ dest, missed: false });
-      const short = STOPS[dest].short;
+      const dest = pickDest(0, n);
+      g.riders.push({ dest, from: 0, fare: fareFor(0, dest, n), missed: false });
+      const short = lineOf(g).stops[dest].short;
       g.shout = { text: `${short}... ${short} \u064A\u0627 \u0631\u0627\u0643\u0628`, until: g.time + 1.1 };
       g.floats.push({ text: "+1 \u0631\u0627\u0643\u0628", born: g.time, tone: "good" });
     } else {
+      g.full = true;
       g.toast = { text: "\u0643\u0627\u0645\u0644 \u064A\u0627 \u0623\u0633\u0637\u0649\u060C \u0627\u062A\u062D\u0631\u0643", until: g.time + 2.2 };
     }
   }
   function stepRoad(g, dt, input2) {
+    const before = g.speed;
     if (input2.gas) g.speed += 230 * dt;
     if (input2.brake) g.speed -= 540 * dt;
     if (!input2.gas && !input2.brake) g.speed -= 75 * dt;
     if (g.speed < 0) g.speed = 0;
     if (g.speed > MAX_SPEED) g.speed = MAX_SPEED;
+    if (g.speed - before < -420 && g.riders.length > 0 && g.hardBrake <= 0) {
+      g.complaints++;
+      g.hardBrake = 2.5;
+      g.toast = { text: "\u0641\u0631\u0645\u0644\u0629 \u0642\u0648\u064A\u0629! \u0627\u0644\u0631\u0643\u0627\u0628 \u0627\u062A\u062E\u0636\u0648\u0627", until: g.time + 1.8 };
+    }
     g.d += g.speed * dt;
+    while (g.d + 900 > g.nextSpawn) {
+      g.nextSpawn += 480 + Math.random() * 520;
+      const roll = Math.random();
+      const kind = roll < 0.45 ? "toktok" : roll < 0.8 ? "cart" : "car";
+      const speed = kind === "cart" ? 40 + Math.random() * 25 : kind === "toktok" ? 65 + Math.random() * 35 : 95 + Math.random() * 40;
+      g.obstacles.push({ pos: g.d + 560 + Math.random() * 260, kind, speed, w: kind === "car" ? 76 : kind === "cart" ? 60 : 46, hit: false });
+    }
+    while (g.d + 900 > g.nextHazard) {
+      g.nextHazard += 260 + Math.random() * 380;
+      g.hazards.push({ pos: g.d + 500 + Math.random() * 400, kind: Math.random() < 0.55 ? "hole" : "bump", hit: false });
+    }
+    for (const o of g.obstacles) {
+      o.pos += o.speed * dt;
+      const gap = o.pos - g.d;
+      if (!o.hit && gap < 30 + o.w / 2 && gap > -34 - o.w / 2) {
+        o.hit = true;
+        g.crashes++;
+        g.damage = Math.min(100, g.damage + 16);
+        g.complaints++;
+        g.speed = Math.min(g.speed, o.speed * 0.4);
+        g.jolt = 1;
+        g.floats.push({ text: "\u062E\u0628\u0637\u0629!", born: g.time, tone: "bad" });
+        g.toast = { text: "\u062E\u0628\u0637\u0629! \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0627\u062A\u062E\u0631\u0628\u0634\u062A", until: g.time + 2 };
+        if (g.damage >= 100) {
+          finish(g, "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0628\u0627\u0638\u062A\u060C \u062E\u0644\u0635 \u0627\u0644\u0634\u064A\u0641\u062A");
+          return;
+        }
+      }
+    }
+    g.obstacles = g.obstacles.filter((o) => o.pos > g.d - 260 && o.pos < g.d + 2600);
+    for (const h of g.hazards) {
+      if (h.hit) continue;
+      if (Math.abs(h.pos - g.d) < 26) {
+        h.hit = true;
+        if (h.kind === "hole" && g.speed > 95) {
+          g.damage = Math.min(100, g.damage + 8);
+          g.jolt = 1;
+          g.floats.push({ text: "\u062D\u0641\u0631\u0629!", born: g.time, tone: "bad" });
+        } else if (h.kind === "bump" && g.speed > 70) {
+          g.damage = Math.min(100, g.damage + 5);
+          g.jolt = 1;
+          g.floats.push({ text: "\u0645\u0637\u0628", born: g.time, tone: "bad" });
+        }
+        if (g.damage >= 100) {
+          finish(g, "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0628\u0627\u0638\u062A\u060C \u062E\u0644\u0635 \u0627\u0644\u0634\u064A\u0641\u062A");
+          return;
+        }
+      }
+    }
+    g.hazards = g.hazards.filter((h) => h.pos > g.d - 200 && h.pos < g.d + 2600);
     const dist = g.nextPos - g.d;
     if (g.speed < 10 && dist <= CREEP && dist > -ZONE) {
       g.d = Math.min(g.nextPos, g.d + 130 * dt);
@@ -222,16 +357,20 @@
   }
   function serveStop(g) {
     const idx = g.nextIdx;
+    const n = lineOf(g).stops.length;
     let off = 0;
     let grumpy = 0;
+    let tip = 0;
+    const smooth = g.speed < 6 && g.hardBrake <= 0;
     const keep = [];
     for (const r of g.riders) {
       if (r.dest === idx) {
         if (r.missed) grumpy++;
         else {
           off++;
-          g.money += FARE;
+          g.money += r.fare;
           g.served++;
+          if (smooth) tip += r.fare >= 7 ? 2 : 1;
         }
       } else if (r.missed) {
         grumpy++;
@@ -240,18 +379,23 @@
       }
     }
     g.riders = keep;
+    if (tip > 0) {
+      g.tips += tip;
+      g.floats.push({ text: `\u0628\u0642\u0634\u064A\u0634 +${tip}`, born: g.time, tone: "good" });
+    }
     let on = 0;
     const queue = g.waiting[idx];
     while (queue.length > 0 && g.riders.length < CAPACITY) {
-      g.riders.push({ dest: queue.shift(), missed: false });
+      const dest = queue.shift();
+      g.riders.push({ dest, from: idx, fare: fareFor(idx, dest, n), missed: false });
       on++;
     }
-    g.waiting[idx] = freshQueue(idx);
+    if (g.riders.length >= CAPACITY) g.full = true;
+    g.waiting[idx] = freshQueue(idx, n);
     g.stopDone = g.nextPos;
     g.stops++;
-    advance(g);
     if (g.stops === 1) g.hint = false;
-    if (off > 0) g.floats.push({ text: `+${off * FARE}`, born: g.time, tone: "good" });
+    if (off > 0) g.floats.push({ text: `+${off * BASE_FARE}`, born: g.time, tone: "good" });
     if (grumpy > 0) g.floats.push({ text: `${grumpy} \u0632\u0639\u0644\u0627\u0646`, born: g.time, tone: "bad" });
     const parts = [];
     if (off > 0) parts.push(`\u0646\u0632\u0644 ${off}`);
@@ -259,9 +403,11 @@
     if (on > 0) parts.push(`\u0637\u0644\u0639 ${on}`);
     if (parts.length === 0) parts.push("\u0645\u0641\u064A\u0634 \u062D\u062F \u0647\u0646\u0627");
     g.toast = { text: parts.join("\u060C "), until: g.time + 1.8 };
+    advance(g);
   }
   function passStop(g) {
     const idx = g.nextIdx;
+    const n = lineOf(g).stops.length;
     let sore = 0;
     for (const r of g.riders) {
       if (r.dest === idx && !r.missed) {
@@ -271,6 +417,7 @@
     }
     if (sore > 0) {
       g.missed += sore;
+      g.complaints += sore;
       g.jolt = 1;
       g.toast = { text: "\u0641\u0627\u062A \u0627\u0644\u0648\u0642\u0641! \u0627\u0644\u0631\u0627\u0643\u0628 \u0632\u0639\u0644", until: g.time + 2 };
     }
@@ -281,21 +428,30 @@
         g.toast = { text: "\u0627\u0644\u0645\u0646\u0627\u0641\u0633 \u062E\u062F \u0627\u0644\u0631\u0643\u0627\u0628", until: g.time + 2 };
       }
     }
-    g.waiting[idx] = freshQueue(idx);
+    g.waiting[idx] = freshQueue(idx, n);
     advance(g);
   }
   function advance(g) {
     g.nextPos += GAP;
-    g.nextIdx = (g.nextIdx + 1) % STOPS.length;
+    g.nextIdx = (g.nextIdx + 1) % lineOf(g).stops.length;
+  }
+  function repairCost(g) {
+    return Math.round(g.damage * 0.6);
+  }
+  function result(g) {
+    const repairs = repairCost(g);
+    const total = g.money + g.tips - repairs;
+    return { money: g.money, tips: g.tips, repairs, total, served: g.served, missed: g.missed, complaints: g.complaints, damage: g.damage, crashes: g.crashes };
   }
   function rating(g) {
-    if (g.money >= 190) return { title: "\u0623\u0633\u0637\u0649 \u0627\u0644\u0645\u062D\u0644\u0629", note: "\u0627\u0644\u0634\u064A\u0641\u062A \u0643\u0644\u0647 \u062A\u0645\u0627\u0645\u060C \u0648\u0627\u0644\u062E\u0637 \u0628\u064A\u0642\u0648\u0644 \u0639\u0644\u064A\u0643 \u0643\u0644\u0627\u0645 \u062D\u0644\u0648." };
-    if (g.money >= 120) return { title: "\u0633\u0648\u0627\u0642 \u0634\u0627\u0637\u0631", note: "\u0639\u0631\u0641\u062A \u062A\u0644\u0645 \u0627\u0644\u0631\u0643\u0627\u0628 \u0648\u062A\u0646\u0632\u0644\u0647\u0645 \u0641\u064A \u0648\u0642\u062A\u0647\u0645." };
-    if (g.money >= 45) return { title: "\u0644\u0633\u0647 \u0628\u062A\u062A\u0639\u0644\u0645", note: "\u0627\u0644\u0634\u064A\u0641\u062A \u0643\u0627\u0646 \u0642\u0635\u064A\u0631\u060C \u062C\u0631\u0651\u0628 \u062A\u0642\u0641 \u0639\u0646\u062F \u0643\u0644 \u0648\u0642\u0641 \u0648\u062A\u0644\u0645 \u0623\u0643\u062A\u0631." };
-    return { title: "\u0628\u0644\u0627\u0634 \u0633\u0631\u0641\u064A\u0633", note: "\u0627\u0644\u0634\u064A\u0641\u062A \u0639\u062F\u0651\u064A \u0645\u0646 \u063A\u064A\u0631 \u0641\u0644\u0648\u0633\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A." };
+    const t = result(g).total;
+    if (t >= 210) return { title: "\u0623\u0633\u0637\u0649 \u0627\u0644\u0645\u062D\u0644\u0629", note: "\u0634\u064A\u0641\u062A \u0646\u0636\u064A\u0641\u060C \u0648\u0627\u0644\u062E\u0637 \u0628\u064A\u0642\u0648\u0644 \u0639\u0644\u064A\u0643 \u0643\u0644\u0627\u0645 \u062D\u0644\u0648." };
+    if (t >= 140) return { title: "\u0633\u0648\u0627\u0642 \u0634\u0627\u0637\u0631", note: "\u0639\u0631\u0641\u062A \u062A\u0644\u0645 \u0648\u062A\u0646\u0632\u0651\u0644 \u0645\u0646 \u063A\u064A\u0631 \u062E\u0628\u0637\u0627\u062A." };
+    if (t >= 70) return { title: "\u0644\u0633\u0647 \u0628\u062A\u062A\u0639\u0644\u0645", note: "\u0642\u0644\u0644 \u0627\u0644\u062E\u0628\u0637\u0627\u062A \u0648\u0648\u0642\u0651\u0641 \u0639\u0646\u062F \u0643\u0644 \u0648\u0642\u0641." };
+    return { title: "\u0628\u0644\u0627\u0634 \u0633\u0631\u0641\u064A\u0633", note: "\u0627\u0644\u0634\u064A\u0641\u062A \u0639\u062F\u0651\u064A \u062E\u0633\u0627\u0631\u0629\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A." };
   }
 
-  // src/standalone.ts
+  // src/main.ts
   var VW = 360;
   var VH = 270;
   var BUSX = 288;
@@ -310,6 +466,7 @@
     teal: "#73a89a",
     tealDark: "#3f7f72",
     red: "#d8382f",
+    amber: "#e0a12c",
     sky1: "#dbe9ef",
     sky2: "#f8f1e5",
     road: "#5b5551",
@@ -449,6 +606,83 @@
       ctx2.fill();
     }
   }
+  function wheel(ctx2, x, y, r) {
+    ctx2.fillStyle = "#2a2523";
+    ctx2.beginPath();
+    ctx2.arc(x, y, r, 0, Math.PI * 2);
+    ctx2.fill();
+    ctx2.fillStyle = "#8d8478";
+    ctx2.beginPath();
+    ctx2.arc(x, y, r * 0.38, 0, Math.PI * 2);
+    ctx2.fill();
+  }
+  function drawObstacle(ctx2, sx, o, t) {
+    const bottom = BUS_BOTTOM - 2;
+    if (o.kind === "cart") {
+      const y2 = bottom - 34;
+      ctx2.fillStyle = "rgba(37,31,33,0.16)";
+      ctx2.beginPath();
+      ctx2.ellipse(sx, bottom, 28, 4, 0, 0, Math.PI * 2);
+      ctx2.fill();
+      ctx2.fillStyle = "#a9855c";
+      rr(ctx2, sx - 22, y2 + 10, 44, 12, 3);
+      ctx2.fill();
+      ctx2.fillStyle = "#c9b070";
+      rr(ctx2, sx - 20, y2, 34, 12, 5);
+      ctx2.fill();
+      ctx2.fillStyle = "#8d7a5f";
+      ctx2.fillRect(sx + 12, y2 + 6, 16, 3);
+      wheel(ctx2, sx - 14, bottom - 4, 7);
+      wheel(ctx2, sx + 14, bottom - 4, 7);
+      ctx2.fillStyle = "#6b5a45";
+      ctx2.beginPath();
+      ctx2.ellipse(sx - 26, y2 + 14, 7, 9, 0, 0, Math.PI * 2);
+      ctx2.fill();
+      return;
+    }
+    if (o.kind === "toktok") {
+      const y2 = bottom - 30;
+      ctx2.fillStyle = "rgba(37,31,33,0.16)";
+      ctx2.beginPath();
+      ctx2.ellipse(sx, bottom, 22, 3.5, 0, 0, Math.PI * 2);
+      ctx2.fill();
+      ctx2.fillStyle = "#2f6f63";
+      rr(ctx2, sx - 18, y2 + 6, 36, 16, 5);
+      ctx2.fill();
+      ctx2.fillStyle = "#f2d24b";
+      rr(ctx2, sx - 16, y2, 22, 14, 5);
+      ctx2.fill();
+      ctx2.fillStyle = C.glass;
+      rr(ctx2, sx - 13, y2 + 3, 15, 8, 3);
+      ctx2.fill();
+      ctx2.fillStyle = C.red;
+      rr(ctx2, sx + 6, y2 + 9, 10, 8, 3);
+      ctx2.fill();
+      wheel(ctx2, sx - 12, bottom - 4, 5.5);
+      wheel(ctx2, sx + 12, bottom - 4, 5.5);
+      ctx2.fillStyle = "rgba(37,31,33,0.25)";
+      ctx2.beginPath();
+      ctx2.arc(sx + 16, y2 + 4, 2 + Math.sin(t * 8) * 0.6, 0, Math.PI * 2);
+      ctx2.fill();
+      return;
+    }
+    const y = bottom - 32;
+    ctx2.fillStyle = "rgba(37,31,33,0.16)";
+    ctx2.beginPath();
+    ctx2.ellipse(sx, bottom, 34, 4, 0, 0, Math.PI * 2);
+    ctx2.fill();
+    ctx2.fillStyle = "#c9ccd1";
+    rr(ctx2, sx - 32, y + 8, 64, 16, 5);
+    ctx2.fill();
+    ctx2.fillStyle = "#9aa3ab";
+    rr(ctx2, sx - 22, y - 2, 40, 14, 6);
+    ctx2.fill();
+    ctx2.fillStyle = C.glass;
+    rr(ctx2, sx - 18, y + 1, 32, 8, 3);
+    ctx2.fill();
+    wheel(ctx2, sx - 20, bottom - 4, 7);
+    wheel(ctx2, sx + 20, bottom - 4, 7);
+  }
   function drawBus(ctx2, g, t) {
     const x = BUSX - BUS_W / 2;
     const y = BUS_BOTTOM - BUS_H;
@@ -477,8 +711,7 @@
       ctx2.lineTo(bx + 28 + (BUS_W - 36) / 4 * i, y + 29);
       ctx2.stroke();
     }
-    const slots = 8;
-    for (let i = 0; i < Math.min(g.riders.length, slots); i++) {
+    for (let i = 0; i < Math.min(g.riders.length, 8); i++) {
       const col = i % 4;
       const row = Math.floor(i / 4);
       const hx = bx + 33 + col * 10.5;
@@ -499,21 +732,29 @@
     ctx2.font = '700 6.5px "Segoe UI", Tahoma, Arial, sans-serif';
     ctx2.textAlign = "center";
     ctx2.direction = "rtl";
-    ctx2.fillText("\u0627\u0644\u0645\u0634\u062D\u0645\u0629", bx + 28, y + 40.6);
-    for (const wx of [bx + 22, bx + BUS_W - 22]) {
-      ctx2.fillStyle = "#2a2523";
-      ctx2.beginPath();
-      ctx2.arc(wx, BUS_BOTTOM - 4, 8, 0, Math.PI * 2);
-      ctx2.fill();
-      ctx2.fillStyle = "#8d8478";
-      ctx2.beginPath();
-      ctx2.arc(wx, BUS_BOTTOM - 4, 3, 0, Math.PI * 2);
-      ctx2.fill();
-    }
+    ctx2.fillText(lineOf(g).stops[lineOf(g).stops.length - 1].short, bx + 28, y + 40.6);
+    wheel(ctx2, bx + 22, BUS_BOTTOM - 4, 8);
+    wheel(ctx2, bx + BUS_W - 22, BUS_BOTTOM - 4, 8);
     ctx2.fillStyle = "#ffe9a8";
     ctx2.beginPath();
     ctx2.arc(bx + 5, y + 34, 3, 0, Math.PI * 2);
     ctx2.fill();
+    if (g.damage > 35) {
+      ctx2.strokeStyle = "rgba(37,31,33,0.35)";
+      ctx2.lineWidth = 1.4;
+      ctx2.beginPath();
+      ctx2.moveTo(bx + 62, y + 12);
+      ctx2.lineTo(bx + 70, y + 22);
+      ctx2.lineTo(bx + 64, y + 30);
+      ctx2.stroke();
+    }
+    if (g.damage > 70) {
+      ctx2.strokeStyle = "rgba(37,31,33,0.3)";
+      ctx2.beginPath();
+      ctx2.moveTo(bx + 84, y + 10);
+      ctx2.lineTo(bx + 90, y + 20);
+      ctx2.stroke();
+    }
   }
   function bubble(ctx2, cx, cy, text, tone) {
     ctx2.font = '700 10px "Segoe UI", Tahoma, Arial, sans-serif';
@@ -560,27 +801,40 @@
     ctx2.fillStyle = "rgba(255,255,255,0.86)";
     ctx2.fill();
     const wantsOff = g.riders.filter((r) => r.dest === g.nextIdx && !r.missed).length;
-    const name = g.phase === "stand" ? "\u0627\u0644\u0645\u0648\u0642\u0641" : STOPS[g.nextIdx].short;
+    const name = g.phase === "stand" ? "\u0627\u0644\u0645\u0648\u0642\u0641" : lineOf(g).stops[g.nextIdx].short;
     ctx2.direction = "rtl";
     ctx2.textAlign = "right";
     ctx2.fillStyle = C.ink;
     ctx2.font = '700 9.5px "Segoe UI", Tahoma, Arial, sans-serif';
-    const label = g.phase === "stand" ? "\u0627\u0644\u0645\u0648\u0642\u0641: \u0645\u064A\u062F\u0627\u0646 \u0627\u0644\u0634\u0648\u0646" : "\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A: " + name;
+    const label = g.phase === "stand" ? "\u0627\u0644\u0645\u0648\u0642\u0641: " + lineOf(g).stops[0].name : "\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A: " + name;
     ctx2.fillText(label, VW - 18, 70.5);
     if (wantsOff > 0) {
       const w = ctx2.measureText(label).width;
       ctx2.fillStyle = C.red;
       ctx2.fillText(wantsOff + " \u0646\u0627\u0632\u0644", VW - 26 - w, 70.5);
     }
+    const barX = 20;
+    const barW = 54;
+    ctx2.fillStyle = "rgba(37,31,33,0.12)";
+    rr(ctx2, barX, 64, barW, 6, 3);
+    ctx2.fill();
+    ctx2.fillStyle = g.damage > 60 ? C.red : g.damage > 30 ? C.amber : C.teal;
+    rr(ctx2, barX, 64, Math.max(2, barW * g.damage / 100), 6, 3);
+    ctx2.fill();
+    ctx2.textAlign = "left";
+    ctx2.font = '600 7.5px "Segoe UI", Tahoma, Arial, sans-serif';
+    ctx2.fillStyle = C.ink2;
+    ctx2.direction = "ltr";
+    ctx2.fillText("\u0633\u0645\u0643\u0631\u0629", barX + barW + 4, 70);
     if (g.phase === "road") {
       const left = VW - 18 - ctx2.measureText(label).width - (wantsOff > 0 ? 46 : 0);
-      const barW = Math.max(30, left - 22);
+      const progW = Math.max(24, left - (barX + barW + 30));
       const frac = Math.max(0, Math.min(1, 1 - (g.nextPos - g.d) / 700));
       ctx2.fillStyle = "rgba(37,31,33,0.12)";
-      rr(ctx2, 22, 64, barW, 6, 3);
+      rr(ctx2, barX + barW + 30, 64, progW, 6, 3);
       ctx2.fill();
       ctx2.fillStyle = C.teal;
-      rr(ctx2, 22, 64, Math.max(3, barW * frac), 6, 3);
+      rr(ctx2, barX + barW + 30, 64, Math.max(3, progW * frac), 6, 3);
       ctx2.fill();
     }
   }
@@ -620,7 +874,7 @@
     ctx2.fillRect(0, ROAD_TOP, VW, 3);
     const dashOff = g.d % 60;
     ctx2.fillStyle = C.line;
-    for (let x = -60 + dashOff; x < VW + 60; x += 60) ctx2.fillRect(x, 244, 26, 3);
+    for (let x = -60 + dashOff; x < VW + 60; x += 60) ctx2.fillRect(x, 210, 26, 3);
     const palmSpan = 470;
     const palmOff = g.d % palmSpan;
     for (let rep = -1; rep <= 2; rep++) {
@@ -640,13 +894,37 @@
         ctx2.setLineDash([]);
       }
     }
+    for (const h of g.hazards) {
+      const sx = BUSX - (h.pos - g.d);
+      if (sx < -40 || sx > VW + 40) continue;
+      if (h.kind === "hole") {
+        ctx2.fillStyle = "#3a3532";
+        ctx2.beginPath();
+        ctx2.ellipse(sx, 226, 17, 6, 0, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.strokeStyle = "#726a63";
+        ctx2.lineWidth = 1.5;
+        ctx2.stroke();
+      } else {
+        ctx2.fillStyle = "#e0c257";
+        rr(ctx2, sx - 20, 222, 40, 9, 4);
+        ctx2.fill();
+        ctx2.fillStyle = "rgba(37,31,33,0.55)";
+        for (let i = 0; i < 4; i++) ctx2.fillRect(sx - 16 + i * 10, 222, 4, 9);
+      }
+    }
     for (let k = 0; k < 4; k++) {
       const pos = g.nextPos + k * 700;
-      const idx = (g.nextIdx + k) % STOPS.length;
+      const idx = (g.nextIdx + k) % lineOf(g).stops.length;
       const sx = BUSX - (pos - g.d);
       if (sx < -50 || sx > VW + 50) continue;
       const queue = k === 0 ? g.waiting[idx].length : g.waiting[idx].length > 0 ? 1 : 0;
-      drawStop(ctx2, sx, STOPS[idx].short, queue, k === 0);
+      drawStop(ctx2, sx, lineOf(g).stops[idx].short, queue, k === 0);
+    }
+    for (const o of g.obstacles) {
+      const sx = BUSX - (o.pos - g.d);
+      if (sx < -60 || sx > VW + 60) continue;
+      drawObstacle(ctx2, sx, o, t);
     }
     drawBus(ctx2, g, t);
     for (const f of g.floats) {
@@ -668,38 +946,81 @@
     drawHud(ctx2, g);
     if (g.toast) {
       ctx2.globalAlpha = Math.min(1, (g.toast.until - g.time) * 3);
-      bubble(ctx2, VW / 2, 92, g.toast.text, g.toast.text.indexOf("\u0641\u0627\u062A") >= 0 || g.toast.text.indexOf("\u0627\u0644\u0645\u0646\u0627\u0641\u0633") >= 0 ? "red" : "ink");
+      const bad = g.toast.text.indexOf("\u0641\u0627\u062A") >= 0 || g.toast.text.indexOf("\u0627\u0644\u0645\u0646\u0627\u0641\u0633") >= 0 || g.toast.text.indexOf("\u062E\u0628\u0637\u0629") >= 0 || g.toast.text.indexOf("\u0641\u0631\u0645\u0644\u0629") >= 0 || g.toast.text.indexOf("\u0628\u0627\u0638\u062A") >= 0;
+      bubble(ctx2, VW / 2, 92, g.toast.text, bad ? "red" : "ink");
       ctx2.globalAlpha = 1;
     }
   }
-  function horn() {
+  var engine = null;
+  function audioCtx() {
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      const ac = new Ctx();
+      return Ctx ? new Ctx() : null;
+    } catch {
+      return null;
+    }
+  }
+  function engineStart() {
+    if (engine) return;
+    const ac = audioCtx();
+    if (!ac) return;
+    try {
+      const osc = ac.createOscillator();
       const gain = ac.createGain();
-      gain.gain.setValueAtTime(0.05, ac.currentTime);
-      gain.gain.exponentialRampToValueAtTime(8e-4, ac.currentTime + 0.32);
+      osc.type = "sawtooth";
+      osc.frequency.value = 58;
+      gain.gain.value = 0;
+      osc.connect(gain);
       gain.connect(ac.destination);
-      for (const f of [392, 494]) {
+      osc.start();
+      engine = { ctx: ac, osc, gain };
+    } catch {
+      engine = null;
+    }
+  }
+  function engineUpdate(speed, running) {
+    if (!engine) return;
+    const target = running ? 0.012 + speed / 185 * 0.02 : 0;
+    try {
+      engine.osc.frequency.setTargetAtTime(52 + speed * 0.55, engine.ctx.currentTime, 0.08);
+      engine.gain.gain.setTargetAtTime(target, engine.ctx.currentTime, 0.12);
+    } catch {
+    }
+  }
+  function blip(freqs, dur, type, vol) {
+    const ac = audioCtx();
+    if (!ac) return;
+    try {
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(vol, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(8e-4, ac.currentTime + dur);
+      gain.connect(ac.destination);
+      for (const f of freqs) {
         const osc = ac.createOscillator();
-        osc.type = "square";
+        osc.type = type;
         osc.frequency.value = f;
         osc.connect(gain);
         osc.start();
-        osc.stop(ac.currentTime + 0.33);
+        osc.stop(ac.currentTime + dur);
       }
-      setTimeout(() => void ac.close(), 500);
+      setTimeout(() => void ac.close(), (dur + 0.2) * 1e3);
     } catch {
     }
+  }
+  function horn() {
+    blip([392, 494], 0.33, "square", 0.05);
+  }
+  function crash() {
+    blip([90, 60], 0.25, "sawtooth", 0.09);
   }
   var canvas = document.getElementById("c");
   var ctx = canvas.getContext("2d");
   var veil = document.getElementById("veil");
   var pad = document.getElementById("pad");
-  var game = createGame();
+  var game = createGame(0);
   var input = { gas: false, brake: false };
   var phase = "menu";
+  var lastCrash = 0;
   function renderPad() {
     if (phase === "road") {
       pad.innerHTML = '<button id="gas" class="key gas" type="button">\u0628\u0646\u0632\u064A\u0646</button><button id="brake" class="key brake" type="button">\u0641\u0631\u0627\u0645\u0644</button><button id="horn" class="horn" type="button" aria-label="\u0643\u0644\u0627\u0643\u0633">\u0643\u0644\u0627\u0643\u0633</button>';
@@ -713,7 +1034,7 @@
     } else if (phase === "over") {
       pad.innerHTML = '<p class="pad-note">\u0627\u0644\u0634\u064A\u0641\u062A \u062E\u0644\u0635. \u0627\u0636\u063A\u0637 \u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A \u062A\u062C\u0631\u0628 \u0645\u0646 \u0627\u0644\u0623\u0648\u0644.</p>';
     } else {
-      pad.innerHTML = '<p class="pad-note">\u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0628\u0627\u0635 \u0648\u0627\u0642\u0641 \u0641\u064A \u0627\u0644\u0645\u0648\u0642\u0641. \u0627\u0636\u063A\u0637 \u0627\u0628\u062F\u0623 \u0627\u0644\u0634\u064A\u0641\u062A.</p>';
+      pad.innerHTML = '<p class="pad-note">\u0627\u062E\u062A\u0627\u0631 \u062E\u0637 \u0648\u0627\u0628\u062F\u0623 \u0627\u0644\u0634\u064A\u0641\u062A.</p>';
     }
   }
   function bindHold(id, which) {
@@ -739,13 +1060,25 @@
   function renderVeil() {
     if (phase === "menu") {
       veil.className = "veil show";
-      veil.innerHTML = '<p class="kicker">\u062E\u0637 \u0633\u0631\u0641\u064A\u0633 \u0627\u0644\u0645\u062D\u0644\u0629</p><h1 class="vtitle">\u0645\u064A\u0643\u0631\u0648\u0628\u0627\u0635 \u0627\u0644\u0634\u0648\u0646 - \u0627\u0644\u0645\u0634\u062D\u0645\u0629</h1><p class="vnote">\u0634\u064A\u0641\u062A \u0648\u0627\u062D\u062F\u060C ' + DAY + " \u062B\u0627\u0646\u064A\u0629\u060C \u0648\u0643\u0644 \u0631\u0627\u0643\u0628 \u0628\u064A\u0646\u0632\u0644 \u0628\u064A\u062F\u0641\u0639 " + FARE + ' \u062C\u0646\u064A\u0647.</p><button id="start" class="cta" type="button">\u0627\u0628\u062F\u0623 \u0627\u0644\u0634\u064A\u0641\u062A</button>';
-      document.getElementById("start").addEventListener("click", () => startShift(game));
+      const buttons = LINES.map(
+        (l, i) => '<button class="line" type="button" data-line="' + i + '"><b>' + l.name + "</b><span>" + l.note + "</span><em>" + l.stops.length + " \u0648\u0642\u0648\u0641</em></button>"
+      ).join("");
+      veil.innerHTML = '<p class="kicker">\u062E\u0637\u0648\u0637 \u0633\u0631\u0641\u064A\u0633 \u0627\u0644\u0645\u062D\u0644\u0629 \u0627\u0644\u0643\u0628\u0631\u0649</p><h1 class="vtitle">\u0627\u062E\u062A\u0627\u0631 \u062E\u0637\u0643</h1><div class="lines">' + buttons + "</div>";
+      for (const b of Array.from(veil.querySelectorAll(".line"))) {
+        b.addEventListener("click", () => {
+          const i = Number(b.dataset.line);
+          startShift(game, i);
+          engineStart();
+        });
+      }
     } else if (phase === "over") {
-      const r = rating(game);
+      const r = result(game);
+      const rate = rating(game);
       veil.className = "veil show";
-      veil.innerHTML = '<p class="kicker">\u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A</p><h1 class="vtitle">' + r.title + '</h1><p class="vscore">' + game.money + ' \u062C\u0646\u064A\u0647</p><p class="vnote">\u0646\u0632\u0651\u0644\u062A ' + game.served + " \u0631\u0627\u0643\u0628\u060C \u0648" + game.missed + " \u0641\u0627\u062A\u0648\u0627 \u0648\u0642\u0641\u0647\u0645. " + r.note + '</p><button id="again" class="cta" type="button">\u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A</button>';
-      document.getElementById("again").addEventListener("click", () => startShift(game));
+      veil.innerHTML = '<p class="kicker">\u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A - ' + lineOf(game).name + '</p><h1 class="vtitle">' + rate.title + '</h1><p class="vscore">' + r.total + ' \u062C\u0646\u064A\u0647</p><p class="vnote">\u0623\u062C\u0631\u0629 ' + r.money + " + \u0628\u0642\u0634\u064A\u0634 " + r.tips + " - \u0633\u0645\u0643\u0631\u0629 " + r.repairs + ". \u0646\u0632\u0651\u0644\u062A " + r.served + " \u0631\u0627\u0643\u0628\u060C " + r.missed + " \u0641\u0627\u062A\u0648\u0627 \u0648\u0642\u0641\u0647\u0645\u060C \u0648" + r.crashes + ' \u062E\u0628\u0637\u0629.</p><button id="again" class="cta" type="button">\u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A</button>';
+      document.getElementById("again").addEventListener("click", () => {
+        game.phase = "menu";
+      });
     } else {
       veil.className = "veil";
       veil.innerHTML = "";
@@ -755,7 +1088,12 @@
   function frame(now) {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1e3));
     last = now;
+    const beforeCrashes = game.crashes;
     step(game, dt, input);
+    if (game.crashes > beforeCrashes && now - lastCrash > 300) {
+      lastCrash = now;
+      crash();
+    }
     if (game.phase !== phase) {
       phase = game.phase;
       if (phase !== "road") {
@@ -765,10 +1103,12 @@
       renderVeil();
       renderPad();
     }
+    engineUpdate(game.speed, game.phase === "road" || game.phase === "stand");
     draw(ctx, canvas, game, now / 1e3);
     requestAnimationFrame(frame);
   }
   window.addEventListener("keydown", (e) => {
+    engineStart();
     if (game.phase !== "road") return;
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
       e.preventDefault();
@@ -784,6 +1124,7 @@
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") input.gas = false;
     if (e.code === "ArrowDown" || e.code === "KeyS") input.brake = false;
   });
+  window.addEventListener("pointerdown", engineStart, { once: true });
   renderVeil();
   renderPad();
   requestAnimationFrame(frame);
