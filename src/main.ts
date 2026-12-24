@@ -1345,7 +1345,10 @@ let slowFrames = 0;
 function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game, t: number) {
     const cssW = canvas.clientWidth || 320;
     const cssH = (cssW * VH) / VW;
-    if (!dprCap) dprCap = Math.min(3, window.devicePixelRatio || 1);
+    if (!dprCap) {
+        dprCap = Math.min(3, window.devicePixelRatio || 1);
+        (window as any).__dpr = dprCap;
+    }
     const dpr = dprCap;
     const pw = Math.round(cssW * dpr);
     const ph = Math.round(cssH * dpr);
@@ -2622,8 +2625,11 @@ function frame(now: number) {
     if (game.phase === 'road' || game.phase === 'stand') {
         if (span > 21.5) slowFrames++;
         else if (slowFrames > 0) slowFrames--;
+        // الهبوط درجة واحدة بس ومفيش رجوع تاني في نفس الجلسة، عشان مفيش تذبذب
         if (slowFrames > 120 && dprCap > 1) {
             dprCap = Math.max(1, dprCap - 1);
+            (window as any).__dpr = dprCap;
+            console.info('dpr cap ->', dprCap);
             slowFrames = 0;
             const cv = document.getElementById('c') as HTMLCanvasElement | null;
             if (cv) cv.width = 0;

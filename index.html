@@ -2438,7 +2438,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   function draw(ctx2, canvas2, g, t) {
     const cssW = canvas2.clientWidth || 320;
     const cssH = cssW * VH / VW;
-    if (!dprCap) dprCap = Math.min(3, window.devicePixelRatio || 1);
+    if (!dprCap) {
+      dprCap = Math.min(3, window.devicePixelRatio || 1);
+      window.__dpr = dprCap;
+    }
     const dpr = dprCap;
     const pw = Math.round(cssW * dpr);
     const ph = Math.round(cssH * dpr);
@@ -3511,6 +3514,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       else if (slowFrames > 0) slowFrames--;
       if (slowFrames > 120 && dprCap > 1) {
         dprCap = Math.max(1, dprCap - 1);
+        window.__dpr = dprCap;
+        console.info("dpr cap ->", dprCap);
         slowFrames = 0;
         const cv = document.getElementById("c");
         if (cv) cv.width = 0;
