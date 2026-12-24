@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efec">
+<title>ميكروباص المحلة الكبرى</title>
+<style>
+    :root {
+        --ink: #251f21;
+        --ink2: #585254;
+        --teal: #3f7f72;
+        --sand: #f4efec;
+        --page: #ffffff;
+        --line: #eae9ea;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--sand); }
+    body {
+        font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+        color: var(--ink);
+        -webkit-text-size-adjust: 100%;
+        padding: 14px 12px calc(22px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 520px; margin: 0 auto; background: var(--page); border-radius: 20px; padding: 18px 16px 22px; }
+    .head { text-align: center; margin-bottom: 12px; }
+    .head h1 { font-size: 26px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
+    .head .sub { margin: 0 0 10px; color: var(--teal); font-weight: 600; font-size: 14px; }
+    .head .intro { margin: 0 auto; max-width: 380px; color: var(--ink2); font-size: 14px; line-height: 1.7; }
+    .stage { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #dbe9ef; }
+    #c { display: block; width: 100%; height: auto; touch-action: manipulation; }
+    .veil {
+        position: absolute; inset: 0; display: none; flex-direction: column;
+        align-items: center; justify-content: center; gap: 4px; padding: 14px 18px;
+        text-align: center; background: rgba(37, 31, 33, 0.82); color: #fff;
+    }
+    .veil.show { display: flex; }
+    .kicker { margin: 0; font-size: 11px; opacity: 0.75; }
+    .vtitle { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; }
+    .vscore { margin: 2px 0 0; font-size: 26px; font-weight: 800; color: #9fd3c4; }
+    .vnote { margin: 2px 0 8px; font-size: 12px; line-height: 1.55; opacity: 0.9; max-width: 270px; }
+    .cta {
+        min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px;
+        background: #fff; color: var(--ink); font: inherit; font-weight: 700; font-size: 15px;
+        cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .cta:active { transform: scale(0.98); }
+    .pad { display: flex; gap: 8px; margin-top: 10px; }
+    .key {
+        flex: 1 1 auto; min-height: 58px; border-radius: 16px; border: 1px solid var(--ink);
+        background: var(--ink); color: #fff; font: inherit; font-weight: 800; font-size: 18px;
+        touch-action: none; user-select: none; -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent; cursor: pointer;
+    }
+    .key.brake { background: #fff; color: var(--ink); }
+    .key.go { background: var(--teal); border-color: var(--teal); }
+    .key.is-down { transform: translateY(1px) scale(0.985); background: var(--teal); border-color: var(--teal); color: #fff; }
+    .horn {
+        flex: 0 0 74px; min-height: 58px; border-radius: 16px; border: 1px solid var(--line);
+        background: var(--sand); color: var(--ink2); font: inherit; font-weight: 700; font-size: 14px;
+        -webkit-tap-highlight-color: transparent; cursor: pointer;
+    }
+    .horn:active { background: #e9e2dc; }
+    .pad-note { margin: 0; padding: 8px 0; font-size: 13px; color: var(--ink2); }
+    .how { margin-top: 18px; }
+    .how h2 { font-size: 17px; margin: 0 0 6px; }
+    .how ol { margin: 0; padding-inline-start: 20px; color: var(--ink2); font-size: 14px; line-height: 1.8; }
+    .line { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 12.5px; line-height: 1.7; }
+    @media (max-width: 380px) {
+        .key { min-height: 54px; font-size: 16px; }
+        .horn { flex-basis: 64px; font-size: 13px; }
+        .vtitle { font-size: 18px; }
+        .vscore { font-size: 22px; }
+    }
+</style>
+</head>
+<body>
+<main class="wrap">
+    <header class="head">
+        <h1>ميكروباص المحلة</h1>
+        <p class="sub">خط الشون - المشحمة</p>
+        <p class="intro">سوق سرفيس في المحلة الكبرى: لمّ الركاب من الموقف، وقّف عند كل وقف ينزلوا فيه، ولمّ الأجرة. الشيفت ٩٠ ثانية، والميكروباص بياخد ١٢ راكب، والراكب بيدفع ٥ جنيه.</p>
+    </header>
+    <div class="stage">
+        <canvas id="c" aria-label="شاشة اللعبة: الميكروباص في شارع البحر"></canvas>
+        <div id="veil" class="veil show"></div>
+    </div>
+    <div class="pad" id="pad"></div>
+    <section class="how">
+        <h2>إزاي تلعب</h2>
+        <ol>
+            <li>في الموقف: استنى الركاب يركبوا، وبعدين اضغط اتحرك.</li>
+            <li>في الطريق: دوس بنزين تمشي، وسيبها واضغط فرامل قبل الوقف عشان تقف عنده.</li>
+            <li>الراكب اللي وقفه جاي بيقول على اليمين، وقّف ونزّله وخد الأجرة.</li>
+            <li>لو فاتك وقف، الراكب بيزعل ومابيدفعش، واللي مستني على الوقف بيركب ميكروباص تاني.</li>
+        </ol>
+    </section>
+    <p class="line">الخط والأسماء من شارع البحر في المحلة الكبرى: الشون، الكوبري، البحر، البندر، بنزايون، أبو راضي، المشحمة. الأرقام تقديرية، ومفيش فلوس حقيقية ولا ركاب حقيقيين.</p>
+</main>
+<script>
+(() => {
+  // src/game.ts
+  var STOPS = [
+    { name: "\u0645\u064A\u062F\u0627\u0646 \u0627\u0644\u0634\u0648\u0646", short: "\u0627\u0644\u0634\u0648\u0646" },
+    { name: "\u0643\u0648\u0628\u0631\u064A \u0627\u0644\u0634\u0648\u0646", short: "\u0627\u0644\u0643\u0648\u0628\u0631\u064A" },
+    { name: "\u0634\u0627\u0631\u0639 \u0627\u0644\u0628\u062D\u0631", short: "\u0627\u0644\u0628\u062D\u0631" },
+    { name: "\u0627\u0644\u0628\u0646\u062F\u0631", short: "\u0627\u0644\u0628\u0646\u062F\u0631" },
+    { name: "\u0628\u0646\u0632\u0627\u064A\u0648\u0646", short: "\u0628\u0646\u0632\u0627\u064A\u0648\u0646" },
+    { name: "\u0623\u0628\u0648 \u0631\u0627\u0636\u064A", short: "\u0623\u0628\u0648 \u0631\u0627\u0636\u064A" },
+    { name: "\u0627\u0644\u0645\u0634\u062D\u0645\u0629", short: "\u0627\u0644\u0645\u0634\u062D\u0645\u0629" }
+  ];
+  var CAPACITY = 12;
+  var FARE = 5;
+  var DAY = 90;
+  var GAP = 700;
+  var ZONE = 46;
+  var CREEP = 150;
+  var MAX_SPEED = 180;
+  function pickDest(from) {
+    const ahead = 1 + Math.floor(Math.random() * 4);
+    return (from + ahead) % STOPS.length;
+  }
+  function freshQueue(at) {
+    const count = 1 + Math.floor(Math.random() * 3);
+    const queue = [];
+    for (let i = 0; i < count; i++) queue.push(pickDest(at));
+    return queue;
+  }
+  function createGame() {
+    return {
+      phase: "menu",
+      time: 0,
+      left: DAY,
+      money: 0,
+      served: 0,
+      missed: 0,
+      lost: 0,
+      riders: [],
+      waiting: STOPS.map((_, i) => freshQueue(i)),
+      d: 0,
+      speed: 0,
+      nextIdx: 0,
+      nextPos: 0,
+      stopDone: -1,
+      stops: 0,
+      standWait: 0.35,
+      shout: null,
+      toast: null,
+      floats: [],
+      hint: true,
+      jolt: 0
+    };
+  }
+  function startShift(g) {
+    const fresh = createGame();
+    Object.assign(g, fresh);
+    g.phase = "stand";
+    g.riders = [{ dest: pickDest(0), missed: false }, { dest: pickDest(0), missed: false }];
+    g.standWait = 0.5;
+    g.shout = { text: `${STOPS[g.riders[0].dest].short}... \u064A\u0627 \u0623\u0633\u0637\u0649 ${STOPS[g.riders[0].dest].short}`, until: 1.6 };
+  }
+  function depart(g) {
+    if (g.phase !== "stand") return;
+    g.phase = "road";
+    g.nextIdx = 1;
+    g.nextPos = GAP;
+    g.stopDone = 0;
+    g.speed = 0;
+    g.toast = { text: "\u0639\u0644\u0649 \u0628\u0631\u0643\u0629 \u0627\u0644\u0644\u0647", until: g.time + 1.6 };
+  }
+  function step(g, dt, input2) {
+    if (g.phase !== "stand" && g.phase !== "road") return;
+    g.time += dt;
+    g.left = Math.max(0, g.left - dt);
+    if (g.left <= 0) {
+      g.phase = "over";
+      g.speed = 0;
+      return;
+    }
+    if (g.phase === "stand") stepStand(g, dt);
+    else stepRoad(g, dt, input2);
+    g.floats = g.floats.filter((f) => g.time - f.born < 1.4);
+    if (g.shout && g.shout.until <= g.time) g.shout = null;
+    if (g.toast && g.toast.until <= g.time) g.toast = null;
+    if (g.jolt > 0) g.jolt = Math.max(0, g.jolt - dt * 2.4);
+  }
+  function stepStand(g, dt) {
+    g.standWait -= dt;
+    if (g.standWait > 0) return;
+    g.standWait = 0.5 + Math.random() * 0.55;
+    if (g.riders.length < CAPACITY) {
+      const dest = pickDest(0);
+      g.riders.push({ dest, missed: false });
+      const short = STOPS[dest].short;
+      g.shout = { text: `${short}... ${short} \u064A\u0627 \u0631\u0627\u0643\u0628`, until: g.time + 1.1 };
+      g.floats.push({ text: "+1 \u0631\u0627\u0643\u0628", born: g.time, tone: "good" });
+    } else {
+      g.toast = { text: "\u0643\u0627\u0645\u0644 \u064A\u0627 \u0623\u0633\u0637\u0649\u060C \u0627\u062A\u062D\u0631\u0643", until: g.time + 2.2 };
+    }
+  }
+  function stepRoad(g, dt, input2) {
+    if (input2.gas) g.speed += 230 * dt;
+    if (input2.brake) g.speed -= 540 * dt;
+    if (!input2.gas && !input2.brake) g.speed -= 75 * dt;
+    if (g.speed < 0) g.speed = 0;
+    if (g.speed > MAX_SPEED) g.speed = MAX_SPEED;
+    g.d += g.speed * dt;
+    const dist = g.nextPos - g.d;
+    if (g.speed < 10 && dist <= CREEP && dist > -ZONE) {
+      g.d = Math.min(g.nextPos, g.d + 130 * dt);
+      g.speed = 0;
+      if (g.nextPos - g.d <= 1.5) {
+        g.d = g.nextPos;
+        serveStop(g);
+        return;
+      }
+    }
+    if (g.nextPos - g.d < -ZONE) passStop(g);
+    if (!g.shout && g.riders.some((r) => r.dest === g.nextIdx && !r.missed) && g.nextPos - g.d < 300 && g.nextPos - g.d > 40) {
+      g.shout = { text: "\u0639\u0644\u0649 \u0627\u0644\u064A\u0645\u064A\u0646 \u064A\u0627 \u0623\u0633\u0637\u0649!", until: g.time + 1.5 };
+    }
+  }
+  function serveStop(g) {
+    const idx = g.nextIdx;
+    let off = 0;
+    let grumpy = 0;
+    const keep = [];
+    for (const r of g.riders) {
+      if (r.dest === idx) {
+        if (r.missed) grumpy++;
+        else {
+          off++;
+          g.money += FARE;
+          g.served++;
+        }
+      } else if (r.missed) {
+        grumpy++;
+      } else {
+        keep.push(r);
+      }
+    }
+    g.riders = keep;
+    let on = 0;
+    const queue = g.waiting[idx];
+    while (queue.length > 0 && g.riders.length < CAPACITY) {
+      g.riders.push({ dest: queue.shift(), missed: false });
+      on++;
+    }
+    g.waiting[idx] = freshQueue(idx);
+    g.stopDone = g.nextPos;
+    g.stops++;
+    advance(g);
+    if (g.stops === 1) g.hint = false;
+    if (off > 0) g.floats.push({ text: `+${off * FARE}`, born: g.time, tone: "good" });
+    if (grumpy > 0) g.floats.push({ text: `${grumpy} \u0632\u0639\u0644\u0627\u0646`, born: g.time, tone: "bad" });
+    const parts = [];
+    if (off > 0) parts.push(`\u0646\u0632\u0644 ${off}`);
+    if (grumpy > 0) parts.push(`${grumpy} \u0645\u0634\u064A \u0632\u0639\u0644\u0627\u0646`);
+    if (on > 0) parts.push(`\u0637\u0644\u0639 ${on}`);
+    if (parts.length === 0) parts.push("\u0645\u0641\u064A\u0634 \u062D\u062F \u0647\u0646\u0627");
+    g.toast = { text: parts.join("\u060C "), until: g.time + 1.8 };
+  }
+  function passStop(g) {
+    const idx = g.nextIdx;
+    let sore = 0;
+    for (const r of g.riders) {
+      if (r.dest === idx && !r.missed) {
+        r.missed = true;
+        sore++;
+      }
+    }
+    if (sore > 0) {
+      g.missed += sore;
+      g.jolt = 1;
+      g.toast = { text: "\u0641\u0627\u062A \u0627\u0644\u0648\u0642\u0641! \u0627\u0644\u0631\u0627\u0643\u0628 \u0632\u0639\u0644", until: g.time + 2 };
+    }
+    if (g.waiting[idx].length > 0) {
+      g.lost += g.waiting[idx].length;
+      if (sore === 0) {
+        g.jolt = 0.6;
+        g.toast = { text: "\u0627\u0644\u0645\u0646\u0627\u0641\u0633 \u062E\u062F \u0627\u0644\u0631\u0643\u0627\u0628", until: g.time + 2 };
+      }
+    }
+    g.waiting[idx] = freshQueue(idx);
+    advance(g);
+  }
+  function advance(g) {
+    g.nextPos += GAP;
+    g.nextIdx = (g.nextIdx + 1) % STOPS.length;
+  }
+  function rating(g) {
+    if (g.money >= 190) return { title: "\u0623\u0633\u0637\u0649 \u0627\u0644\u0645\u062D\u0644\u0629", note: "\u0627\u0644\u0634\u064A\u0641\u062A \u0643\u0644\u0647 \u062A\u0645\u0627\u0645\u060C \u0648\u0627\u0644\u062E\u0637 \u0628\u064A\u0642\u0648\u0644 \u0639\u0644\u064A\u0643 \u0643\u0644\u0627\u0645 \u062D\u0644\u0648." };
+    if (g.money >= 120) return { title: "\u0633\u0648\u0627\u0642 \u0634\u0627\u0637\u0631", note: "\u0639\u0631\u0641\u062A \u062A\u0644\u0645 \u0627\u0644\u0631\u0643\u0627\u0628 \u0648\u062A\u0646\u0632\u0644\u0647\u0645 \u0641\u064A \u0648\u0642\u062A\u0647\u0645." };
+    if (g.money >= 45) return { title: "\u0644\u0633\u0647 \u0628\u062A\u062A\u0639\u0644\u0645", note: "\u0627\u0644\u0634\u064A\u0641\u062A \u0643\u0627\u0646 \u0642\u0635\u064A\u0631\u060C \u062C\u0631\u0651\u0628 \u062A\u0642\u0641 \u0639\u0646\u062F \u0643\u0644 \u0648\u0642\u0641 \u0648\u062A\u0644\u0645 \u0623\u0643\u062A\u0631." };
+    return { title: "\u0628\u0644\u0627\u0634 \u0633\u0631\u0641\u064A\u0633", note: "\u0627\u0644\u0634\u064A\u0641\u062A \u0639\u062F\u0651\u064A \u0645\u0646 \u063A\u064A\u0631 \u0641\u0644\u0648\u0633\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A." };
+  }
+
+  // src/standalone.ts
+  var VW = 360;
+  var VH = 270;
+  var BUSX = 288;
+  var BUS_W = 106;
+  var BUS_H = 56;
+  var BUS_BOTTOM = 248;
+  var WALK_Y = 178;
+  var ROAD_TOP = 190;
+  var C = {
+    ink: "#251f21",
+    ink2: "#585254",
+    teal: "#73a89a",
+    tealDark: "#3f7f72",
+    red: "#d8382f",
+    sky1: "#dbe9ef",
+    sky2: "#f8f1e5",
+    road: "#5b5551",
+    roadEdge: "#6d6660",
+    line: "#f3ead8",
+    walk: "#d9d0c3",
+    curb: "#b5a89a",
+    far: "#ded5c8",
+    far2: "#d2c8b9",
+    far3: "#c8bdad",
+    win: "#bfb3a2",
+    bus: "#fdfbf7",
+    glass: "#8fb3ab",
+    skin: ["#c98f68", "#a9683f", "#e3b892", "#8a5a3b"],
+    scarf: ["#d8382f", "#3f7f72", "#7b5ea7", "#c9762b"]
+  };
+  function seeded(seed) {
+    let a = seed;
+    return () => {
+      a = a + 1831565813 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var CITY = (() => {
+    const rnd = seeded(11);
+    const out = [];
+    let x = 0;
+    for (let i = 0; i < 18; i++) {
+      const kind = i === 3 ? "factory" : i === 10 ? "minaret" : rnd() < 0.3 ? "shop" : "block";
+      const w = kind === "factory" ? 74 : kind === "minaret" ? 40 : 46 + Math.floor(rnd() * 30);
+      const h = kind === "factory" ? 88 : kind === "minaret" ? 112 : 48 + Math.floor(rnd() * 44);
+      out.push({ x, w, h, tone: Math.floor(rnd() * 3), kind });
+      x += w + 5;
+    }
+    return out;
+  })();
+  var CITY_SPAN = CITY[CITY.length - 1].x + CITY[CITY.length - 1].w + 5;
+  function rr(ctx2, x, y, w, h, r) {
+    ctx2.beginPath();
+    ctx2.roundRect(x, y, w, h, r);
+  }
+  function wrap(base, offset, span) {
+    return ((base + offset) % span + span) % span;
+  }
+  function drawBuilding(ctx2, b, sx) {
+    const tone = [C.far, C.far2, C.far3][b.tone];
+    const top = WALK_Y - b.h;
+    ctx2.fillStyle = tone;
+    ctx2.fillRect(sx, top, b.w, b.h);
+    if (b.kind === "factory") {
+      ctx2.fillStyle = "#b8a894";
+      ctx2.fillRect(sx + b.w - 26, top - 26, 12, 28);
+      ctx2.fillStyle = C.red;
+      ctx2.fillRect(sx + b.w - 26, top - 20, 12, 5);
+      for (let i = 0; i < 3; i++) {
+        ctx2.fillStyle = "rgba(255,255,255,0.55)";
+        ctx2.beginPath();
+        ctx2.arc(sx + b.w - 20 + i * 3, top - 30 - i * 7, 4 + i, 0, Math.PI * 2);
+        ctx2.fill();
+      }
+      ctx2.fillStyle = "rgba(37,31,33,0.10)";
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) ctx2.fillRect(sx + 8 + c * 15, top + 14 + r * 22, 9, 11);
+      return;
+    }
+    if (b.kind === "minaret") {
+      ctx2.fillStyle = "#cfc3b1";
+      ctx2.fillRect(sx + 12, top - 34, 14, 40);
+      ctx2.beginPath();
+      ctx2.arc(sx + 19, top - 34, 9, Math.PI, 0);
+      ctx2.fill();
+      ctx2.fillStyle = C.tealDark;
+      ctx2.fillRect(sx + 18, top - 46, 2, 8);
+      return;
+    }
+    if (b.kind === "shop") {
+      ctx2.fillStyle = C.tealDark;
+      ctx2.fillRect(sx, top + b.h - 20, b.w, 20);
+      ctx2.fillStyle = "rgba(255,255,255,0.8)";
+      ctx2.fillRect(sx + 6, top + b.h - 16, b.w - 12, 12);
+      return;
+    }
+    ctx2.fillStyle = C.win;
+    const cols = Math.max(2, Math.floor(b.w / 15));
+    const rows = Math.max(2, Math.floor(b.h / 20));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if ((r * 3 + c * 5 + b.tone) % 4 === 0) continue;
+        ctx2.fillRect(sx + 7 + c * 15, top + 10 + r * 20, 8, 10);
+      }
+    }
+  }
+  function drawPerson(ctx2, x, feetY, i, h = 15) {
+    const skin = C.skin[i % C.skin.length];
+    ctx2.fillStyle = i % 3 === 0 ? C.scarf[i % C.scarf.length] : skin;
+    ctx2.beginPath();
+    ctx2.arc(x, feetY - h + 3, 3, 0, Math.PI * 2);
+    ctx2.fill();
+    ctx2.fillStyle = i % 2 === 0 ? "#4f6b8a" : "#7a6a58";
+    rr(ctx2, x - 3.2, feetY - h + 6, 6.4, h - 6, 2);
+    ctx2.fill();
+  }
+  function drawStop(ctx2, sx, name, queue, isNext) {
+    ctx2.strokeStyle = "#8a8078";
+    ctx2.lineWidth = 2;
+    ctx2.beginPath();
+    ctx2.moveTo(sx, WALK_Y + 4);
+    ctx2.lineTo(sx, 128);
+    ctx2.stroke();
+    const w = 66;
+    rr(ctx2, sx - w / 2, 110, w, 19, 5);
+    ctx2.fillStyle = isNext ? C.tealDark : "#fbf8f2";
+    ctx2.fill();
+    ctx2.strokeStyle = isNext ? C.tealDark : "#b9ada0";
+    ctx2.lineWidth = 1.5;
+    ctx2.stroke();
+    ctx2.fillStyle = isNext ? "#ffffff" : C.ink;
+    ctx2.font = '600 9px "Segoe UI", Tahoma, Arial, sans-serif';
+    ctx2.textAlign = "center";
+    ctx2.direction = "rtl";
+    ctx2.fillText(name, sx, 123);
+    for (let i = 0; i < queue; i++) drawPerson(ctx2, sx - 15 + i * 10, WALK_Y + 5, i + sx);
+  }
+  function drawPalm(ctx2, sx) {
+    ctx2.strokeStyle = "#8d7a5f";
+    ctx2.lineWidth = 3;
+    ctx2.beginPath();
+    ctx2.moveTo(sx, WALK_Y + 4);
+    ctx2.quadraticCurveTo(sx - 3, WALK_Y - 16, sx - 6, WALK_Y - 30);
+    ctx2.stroke();
+    ctx2.fillStyle = "#4f7d5c";
+    for (let a = 0; a < 5; a++) {
+      const ang = -2.5 + a * 0.5;
+      ctx2.beginPath();
+      ctx2.ellipse(sx - 6 + Math.cos(ang) * 9, WALK_Y - 32 + Math.sin(ang) * 6, 10, 3.4, ang, 0, Math.PI * 2);
+      ctx2.fill();
+    }
+  }
+  function drawBus(ctx2, g, t) {
+    const x = BUSX - BUS_W / 2;
+    const y = BUS_BOTTOM - BUS_H;
+    const shake = g.jolt > 0 ? Math.sin(t * 60) * g.jolt * 1.6 : 0;
+    const bx = x + shake;
+    ctx2.fillStyle = "rgba(37,31,33,0.16)";
+    ctx2.beginPath();
+    ctx2.ellipse(BUSX, BUS_BOTTOM + 1, BUS_W * 0.47, 4.5, 0, 0, Math.PI * 2);
+    ctx2.fill();
+    rr(ctx2, bx, y, BUS_W, BUS_H, 9);
+    ctx2.fillStyle = C.bus;
+    ctx2.fill();
+    ctx2.lineWidth = 2;
+    ctx2.strokeStyle = C.ink;
+    ctx2.stroke();
+    rr(ctx2, bx + 5, y + 8, 19, 21, 4);
+    ctx2.fillStyle = C.glass;
+    ctx2.fill();
+    rr(ctx2, bx + 28, y + 8, BUS_W - 36, 21, 4);
+    ctx2.fill();
+    ctx2.strokeStyle = "rgba(37,31,33,0.5)";
+    ctx2.lineWidth = 1.4;
+    for (let i = 1; i < 4; i++) {
+      ctx2.beginPath();
+      ctx2.moveTo(bx + 28 + (BUS_W - 36) / 4 * i, y + 8);
+      ctx2.lineTo(bx + 28 + (BUS_W - 36) / 4 * i, y + 29);
+      ctx2.stroke();
+    }
+    const slots = 8;
+    for (let i = 0; i < Math.min(g.riders.length, slots); i++) {
+      const col = i % 4;
+      const row = Math.floor(i / 4);
+      const hx = bx + 33 + col * 10.5;
+      const hy = y + 17 + row * 8;
+      ctx2.fillStyle = C.skin[(i + g.riders.length) % C.skin.length];
+      ctx2.beginPath();
+      ctx2.arc(hx, hy, 3.1, 0, Math.PI * 2);
+      ctx2.fill();
+    }
+    ctx2.fillStyle = C.tealDark;
+    ctx2.fillRect(bx + 2, y + 33, BUS_W - 4, 6);
+    ctx2.fillStyle = C.red;
+    ctx2.fillRect(bx + 2, y + 39, BUS_W - 4, 3);
+    rr(ctx2, bx + 6, y + 34, 44, 9, 3);
+    ctx2.fillStyle = "#fff";
+    ctx2.fill();
+    ctx2.fillStyle = C.ink;
+    ctx2.font = '700 6.5px "Segoe UI", Tahoma, Arial, sans-serif';
+    ctx2.textAlign = "center";
+    ctx2.direction = "rtl";
+    ctx2.fillText("\u0627\u0644\u0645\u0634\u062D\u0645\u0629", bx + 28, y + 40.6);
+    for (const wx of [bx + 22, bx + BUS_W - 22]) {
+      ctx2.fillStyle = "#2a2523";
+      ctx2.beginPath();
+      ctx2.arc(wx, BUS_BOTTOM - 4, 8, 0, Math.PI * 2);
+      ctx2.fill();
+      ctx2.fillStyle = "#8d8478";
+      ctx2.beginPath();
+      ctx2.arc(wx, BUS_BOTTOM - 4, 3, 0, Math.PI * 2);
+      ctx2.fill();
+    }
+    ctx2.fillStyle = "#ffe9a8";
+    ctx2.beginPath();
+    ctx2.arc(bx + 5, y + 34, 3, 0, Math.PI * 2);
+    ctx2.fill();
+  }
+  function bubble(ctx2, cx, cy, text, tone) {
+    ctx2.font = '700 10px "Segoe UI", Tahoma, Arial, sans-serif';
+    ctx2.direction = "rtl";
+    ctx2.textAlign = "center";
+    const w = Math.min(VW - 24, ctx2.measureText(text).width + 22);
+    const x = Math.max(8, Math.min(VW - w - 8, cx - w / 2));
+    rr(ctx2, x, cy, w, 22, 11);
+    ctx2.fillStyle = tone === "ink" ? "rgba(37,31,33,0.92)" : tone === "red" ? "rgba(216,56,47,0.95)" : "rgba(63,127,114,0.95)";
+    ctx2.fill();
+    ctx2.fillStyle = "#fff";
+    ctx2.fillText(text, x + w / 2, cy + 15);
+  }
+  function drawHud(ctx2, g) {
+    rr(ctx2, 8, 8, VW - 16, 44, 12);
+    ctx2.fillStyle = "rgba(255,255,255,0.94)";
+    ctx2.fill();
+    ctx2.strokeStyle = "rgba(37,31,33,0.10)";
+    ctx2.lineWidth = 1;
+    ctx2.stroke();
+    ctx2.direction = "rtl";
+    ctx2.textAlign = "center";
+    ctx2.fillStyle = C.ink2;
+    ctx2.font = '600 8.5px "Segoe UI", Tahoma, Arial, sans-serif';
+    ctx2.fillText("\u0627\u0644\u0641\u0644\u0648\u0633", VW - 34, 22);
+    ctx2.fillText("\u0627\u0644\u0631\u0643\u0627\u0628", VW / 2, 22);
+    ctx2.fillText("\u0627\u0644\u0648\u0642\u062A", 34, 22);
+    ctx2.fillStyle = C.tealDark;
+    ctx2.font = '800 15px "Segoe UI", Tahoma, Arial, sans-serif';
+    ctx2.fillText(String(g.money), VW - 34, 42);
+    ctx2.fillStyle = C.ink;
+    ctx2.fillText(g.riders.length + "/" + CAPACITY, VW / 2, 42);
+    ctx2.fillStyle = g.left < 15 ? C.red : C.ink;
+    const secs = Math.max(0, Math.ceil(g.left));
+    ctx2.fillText(Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0"), 34, 42);
+    ctx2.strokeStyle = "rgba(37,31,33,0.10)";
+    ctx2.beginPath();
+    ctx2.moveTo(VW - 100, 14);
+    ctx2.lineTo(VW - 100, 46);
+    ctx2.moveTo(100, 14);
+    ctx2.lineTo(100, 46);
+    ctx2.stroke();
+    rr(ctx2, 8, 57, VW - 16, 20, 8);
+    ctx2.fillStyle = "rgba(255,255,255,0.86)";
+    ctx2.fill();
+    const wantsOff = g.riders.filter((r) => r.dest === g.nextIdx && !r.missed).length;
+    const name = g.phase === "stand" ? "\u0627\u0644\u0645\u0648\u0642\u0641" : STOPS[g.nextIdx].short;
+    ctx2.direction = "rtl";
+    ctx2.textAlign = "right";
+    ctx2.fillStyle = C.ink;
+    ctx2.font = '700 9.5px "Segoe UI", Tahoma, Arial, sans-serif';
+    const label = g.phase === "stand" ? "\u0627\u0644\u0645\u0648\u0642\u0641: \u0645\u064A\u062F\u0627\u0646 \u0627\u0644\u0634\u0648\u0646" : "\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A: " + name;
+    ctx2.fillText(label, VW - 18, 70.5);
+    if (wantsOff > 0) {
+      const w = ctx2.measureText(label).width;
+      ctx2.fillStyle = C.red;
+      ctx2.fillText(wantsOff + " \u0646\u0627\u0632\u0644", VW - 26 - w, 70.5);
+    }
+    if (g.phase === "road") {
+      const left = VW - 18 - ctx2.measureText(label).width - (wantsOff > 0 ? 46 : 0);
+      const barW = Math.max(30, left - 22);
+      const frac = Math.max(0, Math.min(1, 1 - (g.nextPos - g.d) / 700));
+      ctx2.fillStyle = "rgba(37,31,33,0.12)";
+      rr(ctx2, 22, 64, barW, 6, 3);
+      ctx2.fill();
+      ctx2.fillStyle = C.teal;
+      rr(ctx2, 22, 64, Math.max(3, barW * frac), 6, 3);
+      ctx2.fill();
+    }
+  }
+  function draw(ctx2, canvas2, g, t) {
+    const cssW = canvas2.clientWidth || 320;
+    const cssH = cssW * VH / VW;
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const pw = Math.round(cssW * dpr);
+    const ph = Math.round(cssH * dpr);
+    if (canvas2.width !== pw || canvas2.height !== ph) {
+      canvas2.width = pw;
+      canvas2.height = ph;
+    }
+    const s = cssW / VW * dpr;
+    ctx2.setTransform(s, 0, 0, s, 0, 0);
+    ctx2.clearRect(0, 0, VW, VH);
+    const sky = ctx2.createLinearGradient(0, 0, 0, ROAD_TOP);
+    sky.addColorStop(0, C.sky1);
+    sky.addColorStop(1, C.sky2);
+    ctx2.fillStyle = sky;
+    ctx2.fillRect(0, 0, VW, ROAD_TOP);
+    const cityOff = g.d * 0.42;
+    for (let rep = -1; rep <= 2; rep++) {
+      for (const b of CITY) {
+        const sx = b.x + wrap(cityOff, 0, CITY_SPAN) + rep * CITY_SPAN;
+        if (sx > VW + 30 || sx + b.w < -30) continue;
+        drawBuilding(ctx2, b, sx);
+      }
+    }
+    ctx2.fillStyle = C.walk;
+    ctx2.fillRect(0, WALK_Y, VW, ROAD_TOP - WALK_Y);
+    ctx2.fillStyle = C.curb;
+    ctx2.fillRect(0, ROAD_TOP - 2, VW, 2);
+    ctx2.fillStyle = C.road;
+    ctx2.fillRect(0, ROAD_TOP, VW, VH - ROAD_TOP);
+    ctx2.fillStyle = C.roadEdge;
+    ctx2.fillRect(0, ROAD_TOP, VW, 3);
+    const dashOff = g.d % 60;
+    ctx2.fillStyle = C.line;
+    for (let x = -60 + dashOff; x < VW + 60; x += 60) ctx2.fillRect(x, 244, 26, 3);
+    const palmSpan = 470;
+    const palmOff = g.d % palmSpan;
+    for (let rep = -1; rep <= 2; rep++) {
+      const sx = 96 + palmOff + rep * palmSpan;
+      if (sx > VW + 30 || sx < -30) continue;
+      drawPalm(ctx2, sx);
+    }
+    const zoneX = BUSX - (g.nextPos - g.d);
+    if (g.phase === "road" || g.phase === "stand") {
+      if (zoneX > -60 && zoneX < VW + 60) {
+        ctx2.fillStyle = "rgba(115,168,154,0.30)";
+        ctx2.fillRect(zoneX - 46, ROAD_TOP + 4, 92, 52);
+        ctx2.strokeStyle = "rgba(255,255,255,0.85)";
+        ctx2.lineWidth = 2;
+        ctx2.setLineDash([6, 6]);
+        ctx2.strokeRect(zoneX - 46, ROAD_TOP + 4, 92, 52);
+        ctx2.setLineDash([]);
+      }
+    }
+    for (let k = 0; k < 4; k++) {
+      const pos = g.nextPos + k * 700;
+      const idx = (g.nextIdx + k) % STOPS.length;
+      const sx = BUSX - (pos - g.d);
+      if (sx < -50 || sx > VW + 50) continue;
+      const queue = k === 0 ? g.waiting[idx].length : g.waiting[idx].length > 0 ? 1 : 0;
+      drawStop(ctx2, sx, STOPS[idx].short, queue, k === 0);
+    }
+    drawBus(ctx2, g, t);
+    for (const f of g.floats) {
+      const age = g.time - f.born;
+      const y = 186 - age * 34;
+      ctx2.globalAlpha = Math.max(0, 1 - age / 1.4);
+      ctx2.font = '800 14px "Segoe UI", Tahoma, Arial, sans-serif';
+      ctx2.textAlign = "center";
+      ctx2.direction = "rtl";
+      ctx2.fillStyle = f.tone === "good" ? C.tealDark : C.red;
+      ctx2.fillText(f.text, BUSX - 6, y);
+      ctx2.globalAlpha = 1;
+    }
+    if (g.shout) {
+      ctx2.globalAlpha = Math.min(1, (g.shout.until - g.time) * 3);
+      bubble(ctx2, BUSX - 40, 152, g.shout.text, "teal");
+      ctx2.globalAlpha = 1;
+    }
+    drawHud(ctx2, g);
+    if (g.toast) {
+      ctx2.globalAlpha = Math.min(1, (g.toast.until - g.time) * 3);
+      bubble(ctx2, VW / 2, 92, g.toast.text, g.toast.text.indexOf("\u0641\u0627\u062A") >= 0 || g.toast.text.indexOf("\u0627\u0644\u0645\u0646\u0627\u0641\u0633") >= 0 ? "red" : "ink");
+      ctx2.globalAlpha = 1;
+    }
+  }
+  function horn() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ac = new Ctx();
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.05, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(8e-4, ac.currentTime + 0.32);
+      gain.connect(ac.destination);
+      for (const f of [392, 494]) {
+        const osc = ac.createOscillator();
+        osc.type = "square";
+        osc.frequency.value = f;
+        osc.connect(gain);
+        osc.start();
+        osc.stop(ac.currentTime + 0.33);
+      }
+      setTimeout(() => void ac.close(), 500);
+    } catch {
+    }
+  }
+  var canvas = document.getElementById("c");
+  var ctx = canvas.getContext("2d");
+  var veil = document.getElementById("veil");
+  var pad = document.getElementById("pad");
+  var game = createGame();
+  var input = { gas: false, brake: false };
+  var phase = "menu";
+  function renderPad() {
+    if (phase === "road") {
+      pad.innerHTML = '<button id="gas" class="key gas" type="button">\u0628\u0646\u0632\u064A\u0646</button><button id="brake" class="key brake" type="button">\u0641\u0631\u0627\u0645\u0644</button><button id="horn" class="horn" type="button" aria-label="\u0643\u0644\u0627\u0643\u0633">\u0643\u0644\u0627\u0643\u0633</button>';
+      bindHold("gas", "gas");
+      bindHold("brake", "brake");
+      document.getElementById("horn").addEventListener("click", horn);
+    } else if (phase === "stand") {
+      pad.innerHTML = '<button id="go" class="key go" type="button">\u0627\u062A\u062D\u0631\u0643</button><button id="horn" class="horn" type="button" aria-label="\u0643\u0644\u0627\u0643\u0633">\u0643\u0644\u0627\u0643\u0633</button>';
+      document.getElementById("go").addEventListener("click", () => depart(game));
+      document.getElementById("horn").addEventListener("click", horn);
+    } else if (phase === "over") {
+      pad.innerHTML = '<p class="pad-note">\u0627\u0644\u0634\u064A\u0641\u062A \u062E\u0644\u0635. \u0627\u0636\u063A\u0637 \u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A \u062A\u062C\u0631\u0628 \u0645\u0646 \u0627\u0644\u0623\u0648\u0644.</p>';
+    } else {
+      pad.innerHTML = '<p class="pad-note">\u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0628\u0627\u0635 \u0648\u0627\u0642\u0641 \u0641\u064A \u0627\u0644\u0645\u0648\u0642\u0641. \u0627\u0636\u063A\u0637 \u0627\u0628\u062F\u0623 \u0627\u0644\u0634\u064A\u0641\u062A.</p>';
+    }
+  }
+  function bindHold(id, which) {
+    const el = document.getElementById(id);
+    const on = (e) => {
+      e.preventDefault();
+      input[which] = true;
+      el.classList.add("is-down");
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+      }
+    };
+    const off = () => {
+      input[which] = false;
+      el.classList.remove("is-down");
+    };
+    el.addEventListener("pointerdown", on);
+    el.addEventListener("pointerup", off);
+    el.addEventListener("pointercancel", off);
+    el.addEventListener("pointerleave", off);
+  }
+  function renderVeil() {
+    if (phase === "menu") {
+      veil.className = "veil show";
+      veil.innerHTML = '<p class="kicker">\u062E\u0637 \u0633\u0631\u0641\u064A\u0633 \u0627\u0644\u0645\u062D\u0644\u0629</p><h1 class="vtitle">\u0645\u064A\u0643\u0631\u0648\u0628\u0627\u0635 \u0627\u0644\u0634\u0648\u0646 - \u0627\u0644\u0645\u0634\u062D\u0645\u0629</h1><p class="vnote">\u0634\u064A\u0641\u062A \u0648\u0627\u062D\u062F\u060C ' + DAY + " \u062B\u0627\u0646\u064A\u0629\u060C \u0648\u0643\u0644 \u0631\u0627\u0643\u0628 \u0628\u064A\u0646\u0632\u0644 \u0628\u064A\u062F\u0641\u0639 " + FARE + ' \u062C\u0646\u064A\u0647.</p><button id="start" class="cta" type="button">\u0627\u0628\u062F\u0623 \u0627\u0644\u0634\u064A\u0641\u062A</button>';
+      document.getElementById("start").addEventListener("click", () => startShift(game));
+    } else if (phase === "over") {
+      const r = rating(game);
+      veil.className = "veil show";
+      veil.innerHTML = '<p class="kicker">\u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A</p><h1 class="vtitle">' + r.title + '</h1><p class="vscore">' + game.money + ' \u062C\u0646\u064A\u0647</p><p class="vnote">\u0646\u0632\u0651\u0644\u062A ' + game.served + " \u0631\u0627\u0643\u0628\u060C \u0648" + game.missed + " \u0641\u0627\u062A\u0648\u0627 \u0648\u0642\u0641\u0647\u0645. " + r.note + '</p><button id="again" class="cta" type="button">\u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A</button>';
+      document.getElementById("again").addEventListener("click", () => startShift(game));
+    } else {
+      veil.className = "veil";
+      veil.innerHTML = "";
+    }
+  }
+  var last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1e3));
+    last = now;
+    step(game, dt, input);
+    if (game.phase !== phase) {
+      phase = game.phase;
+      if (phase !== "road") {
+        input.gas = false;
+        input.brake = false;
+      }
+      renderVeil();
+      renderPad();
+    }
+    draw(ctx, canvas, game, now / 1e3);
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener("keydown", (e) => {
+    if (game.phase !== "road") return;
+    if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+      e.preventDefault();
+      input.gas = true;
+    } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+      e.preventDefault();
+      input.brake = true;
+    } else if (e.code === "KeyH") {
+      horn();
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") input.gas = false;
+    if (e.code === "ArrowDown" || e.code === "KeyS") input.brake = false;
+  });
+  renderVeil();
+  renderPad();
+  requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>
