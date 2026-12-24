@@ -5,7 +5,7 @@ import type { Game, Obstacle, Upgrades } from './game';
 
 const VW = 360;
 const VH = 270;
-const YOFF = 80;
+const YOFF = 100;
 const VH_VIEW = VH + YOFF;
 const BUSX = 288;
 const BUS_W = 106;
@@ -1408,6 +1408,13 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     ctx.fillStyle = up;
     ctx.fillRect(0, 0, VW, ROAD_TOP + YOFF);
     drawSkyline(ctx);
+    // ضباب خفيف عند حد السما عشان مفيش خط فاصل
+    const seam = ctx.createLinearGradient(0, YOFF - 26, 0, YOFF + 14);
+    seam.addColorStop(0, 'rgba(232,238,236,0)');
+    seam.addColorStop(0.6, 'rgba(232,238,236,0.55)');
+    seam.addColorStop(1, 'rgba(232,238,236,0)');
+    ctx.fillStyle = seam;
+    ctx.fillRect(0, YOFF - 26, VW, 40);
     ctx.save();
     ctx.translate(0, YOFF);
     const sky = ctx.createLinearGradient(0, 0, 0, ROAD_TOP);

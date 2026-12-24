@@ -1276,7 +1276,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   // src/main.ts
   var VW = 360;
   var VH = 270;
-  var YOFF = 80;
+  var YOFF = 100;
   var VH_VIEW = VH + YOFF;
   var BUSX = 288;
   var BUS_W = 106;
@@ -2503,6 +2503,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     ctx2.fillStyle = up;
     ctx2.fillRect(0, 0, VW, ROAD_TOP + YOFF);
     drawSkyline(ctx2);
+    const seam = ctx2.createLinearGradient(0, YOFF - 26, 0, YOFF + 14);
+    seam.addColorStop(0, "rgba(232,238,236,0)");
+    seam.addColorStop(0.6, "rgba(232,238,236,0.55)");
+    seam.addColorStop(1, "rgba(232,238,236,0)");
+    ctx2.fillStyle = seam;
+    ctx2.fillRect(0, YOFF - 26, VW, 40);
     ctx2.save();
     ctx2.translate(0, YOFF);
     const sky = ctx2.createLinearGradient(0, 0, 0, ROAD_TOP);
