@@ -683,11 +683,17 @@ function drawStreet(ctx: CanvasRenderingContext2D, d: number) {
     // مش بخط، فالصورة مش بتبان مقصوصة.
     const skyImg = IMG.sky;
     if (ready('sky')) {
-        const gapH = stripTop + YOFF;
-        const cover = Math.max(VW / skyImg.naturalWidth, gapH / skyImg.naturalHeight);
-        const dw = skyImg.naturalWidth * cover;
-        const dh = skyImg.naturalHeight * cover;
-        ctx.drawImage(skyImg, (VW - dw) / 2, stripTop - dh, dw, dh);
+        // بعرض الشاشة بالظبط وبنسبتها الطبيعية: من غير أي قص من الجناب ولا شد.
+        const sw = skyImg.naturalWidth, sh = skyImg.naturalHeight;
+        const dh = (VW * sh) / sw;
+        const skyTop = stripTop - dh;
+        // الشريط اللي فوق الصورة (لو الصورة أقصر من المنطقة): بنمدّ أول صفين
+        // منها عليه - استمرار للون السما، مش شد للصورة. والشريط ده مستخبي تحت
+        // شريط الحساب على أي تليفون.
+        if (skyTop > -YOFF) {
+            ctx.drawImage(skyImg, 0, 0, sw, 2, 0, -YOFF, VW, skyTop + YOFF);
+        }
+        ctx.drawImage(skyImg, 0, skyTop, VW, dh);
         const hzUp = ctx.createLinearGradient(0, stripTop - 26, 0, stripTop);
         hzUp.addColorStop(0, 'rgba(243,232,212,0)');
         hzUp.addColorStop(0.55, 'rgba(243,232,212,0.22)');
@@ -2436,7 +2442,7 @@ function deferRepair() {
 /* ---------- كارت النتيجة للمشاركة ---------- */
 
 const CARD_URL = 'https://mostafaelmalkey.github.io/mahalla-microbus/';
-const VERSION = 'mb-v20';
+const VERSION = 'mb-v21';
 (window as unknown as { __qr?: string[] }).__qr = QR_ROWS;
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
