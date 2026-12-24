@@ -90,6 +90,7 @@
     .dmg { flex: 1 1 auto; height: 6px; border-radius: 3px; background: rgba(0,0,0,0.12); overflow: hidden; display: block; }
     .dmg i { display: block; height: 100%; border-radius: 3px; }
     .dmg.crit { animation: dmgpulse 0.8s ease-in-out infinite; }
+    .critlbl { color: #e0533f; font-weight: 800; animation: dmgpulse 0.8s ease-in-out infinite; }
     @keyframes dmgpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(224,83,63,0); } 50% { box-shadow: 0 0 0 2px rgba(224,83,63,0.55); } }
     .hrow2 .mood { font-size: 12px; line-height: 1; margin-inline-start: auto; margin-inline-end: 6px; }
     .coach {
@@ -2094,7 +2095,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (key === hudKey) return;
     hudKey = key;
     hud.className = "hud";
-    hud.innerHTML = '<div class="hrow"><div class="chip"><i>\u0623\u062C\u0631\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i><b>' + game.money + '</b></div><div class="chip"><i>\u0627\u0644\u0631\u0643\u0627\u0628</i><b>' + game.riders.length + "/" + capacityOf(game) + '</b></div><div class="chip' + (game.left < 15 ? " warn" : "") + (game.lastLap ? " lastlap" : "") + '"><i>\u0627\u0644\u0648\u0642\u062A</i><b>' + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + '</b></div></div><div class="hrow2"><span>\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A: <b>' + stopName + "</b></span>" + (wants > 0 ? '<span class="wants">' + wants + " \u0646\u0627\u0632\u0644</span>" : "") + (game.streak >= 2 ? '<span class="streak">\u0633\u0644\u0633\u0644\u0629 \xD7' + game.streak + "</span>" : "") + '<span class="lanetag">' + (game.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" : "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649") + "</span></div>" + (coach ? '<div class="coach">' + coach + "</div>" : '<div class="hrow2 goal' + (goalInfo(game).done ? " done" : "") + '"><span>\u0627\u0644\u0645\u0647\u0645\u0629: <b>' + goalInfo(game).text + '</b></span><span class="lanetag">' + goalInfo(game).progress + "</span></div>") + '<div class="hrow2"><span>\u0633\u0645\u0643\u0631\u0629</span><span class="mood">' + mood + '</span><span class="dmg' + (game.damage >= 65 ? " crit" : "") + '"><i style="width:' + Math.max(2, Math.round(game.damage)) + "%;background:" + (game.damage > 60 ? "#e0533f" : game.damage > 30 ? "#e0a12c" : "#2f9c8a") + '"></i></span></div>';
+    hud.innerHTML = '<div class="hrow"><div class="chip"><i>\u0623\u062C\u0631\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i><b>' + game.money + '</b></div><div class="chip"><i>\u0627\u0644\u0631\u0643\u0627\u0628</i><b>' + game.riders.length + "/" + capacityOf(game) + '</b></div><div class="chip' + (game.left < 15 ? " warn" : "") + (game.lastLap ? " lastlap" : "") + '"><i>\u0627\u0644\u0648\u0642\u062A</i><b>' + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + '</b></div></div><div class="hrow2"><span>\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A: <b>' + stopName + "</b></span>" + (wants > 0 ? '<span class="wants">' + wants + " \u0646\u0627\u0632\u0644</span>" : "") + (game.streak >= 2 ? '<span class="streak">\u0633\u0644\u0633\u0644\u0629 \xD7' + game.streak + "</span>" : "") + '<span class="lanetag">' + (game.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" : "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649") + "</span></div>" + (coach ? '<div class="coach">' + coach + "</div>" : '<div class="hrow2 goal' + (goalInfo(game).done ? " done" : "") + '"><span>\u0627\u0644\u0645\u0647\u0645\u0629: <b>' + goalInfo(game).text + '</b></span><span class="lanetag">' + goalInfo(game).progress + "</span></div>") + '<div class="hrow2"><span class="' + (game.damage >= 85 ? "critlbl" : "") + '">' + (game.damage >= 85 ? "\u0647\u062A\u0633\u064A\u0628\u0643" : game.damage >= 65 ? "\u0633\u0645\u0643\u0631\u0629 " + repairCost(game) + " \u062C\u0646\u064A\u0647" : "\u0633\u0645\u0643\u0631\u0629") + '</span><span class="mood">' + mood + '</span><span class="dmg' + (game.damage >= 65 ? " crit" : "") + '"><i style="width:' + Math.max(2, Math.round(game.damage)) + "%;background:" + (game.damage > 60 ? "#e0533f" : game.damage > 30 ? "#e0a12c" : "#2f9c8a") + '"></i></span></div>';
   }
   var laneKey = -1;
   function renderLane() {
@@ -2410,12 +2411,15 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       sfx.thud();
       buzz(35);
     }
-    for (const th of [65, 85]) {
+    for (const th of [65, 85, 95]) {
       if (game.damage >= th && damageBefore < th && !warnedAt.has(th)) {
         warnedAt.add(th);
-        game.toast = { text: th >= 85 ? "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0641\u0633\u060C \u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + th : "\u0627\u0644\u0633\u0645\u0643\u0631\u0629 \u0648\u0635\u0644\u062A " + th + "\u060C \u062E\u0641\u0651 \u0627\u0644\u062E\u0628\u0637\u0627\u062A", until: game.time + 2.6 };
+        game.toast = {
+          text: th >= 95 ? "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0647\u062A\u0628\u0648\u0638! \u062E\u0644\u0627\u0635\u060C \u0645\u0641\u064A\u0634 \u0633\u0645\u0643\u0631\u0629 \u062A\u0646\u0641\u0639" : th >= 85 ? "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0639\u0644\u0649 \u0622\u062E\u0631 \u0646\u0641\u0633\u060C \u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + th + "\u060C \u0623\u064A \u062E\u0628\u0637\u0629 \u062A\u0648\u062F\u064A\u0647\u0627" : "\u0627\u0644\u0633\u0645\u0643\u0631\u0629 \u0648\u0635\u0644\u062A " + th + "\u060C \u062E\u0641\u0651 \u0627\u0644\u062E\u0628\u0637\u0627\u062A",
+          until: game.time + 2.8
+        };
         sfx.warn();
-        buzz([60, 60, 60]);
+        buzz(th >= 95 ? [80, 60, 80, 60, 80] : [60, 60, 60]);
       }
     }
     if (game.stops > servedBefore && game.money > 0) {

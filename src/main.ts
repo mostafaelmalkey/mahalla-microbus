@@ -1233,7 +1233,7 @@ function renderHud() {
         '<span class="lanetag">' + (game.targetLane === 1 ? 'الحارة التانية' : 'الحارة الأولى') + '</span>' +
         '</div>' +
         (coach ? '<div class="coach">' + coach + '</div>' : '<div class="hrow2 goal' + (goalInfo(game).done ? ' done' : '') + '"><span>المهمة: <b>' + goalInfo(game).text + '</b></span><span class="lanetag">' + goalInfo(game).progress + '</span></div>') +
-        '<div class="hrow2"><span>سمكرة</span><span class="mood">' + mood + '</span><span class="dmg' + (game.damage >= 65 ? ' crit' : '') + '"><i style="width:' + Math.max(2, Math.round(game.damage)) + '%;background:' + (game.damage > 60 ? '#e0533f' : game.damage > 30 ? '#e0a12c' : '#2f9c8a') + '"></i></span></div>';
+        '<div class="hrow2"><span class="' + (game.damage >= 85 ? 'critlbl' : '') + '">' + (game.damage >= 85 ? 'هتسيبك' : game.damage >= 65 ? 'سمكرة ' + repairCost(game) + ' جنيه' : 'سمكرة') + '</span><span class="mood">' + mood + '</span><span class="dmg' + (game.damage >= 65 ? ' crit' : '') + '"><i style="width:' + Math.max(2, Math.round(game.damage)) + '%;background:' + (game.damage > 60 ? '#e0533f' : game.damage > 30 ? '#e0a12c' : '#2f9c8a') + '"></i></span></div>';
 }
 
 let laneKey = -1;
@@ -1642,12 +1642,15 @@ function tick(now: number) {
         buzz(35);
     }
     /* تحذير قبل ما العربية تبوظ */
-    for (const th of [65, 85]) {
+    for (const th of [65, 85, 95]) {
         if (game.damage >= th && damageBefore < th && !warnedAt.has(th)) {
             warnedAt.add(th);
-            game.toast = { text: th >= 85 ? 'العربية على آخر نفس، السمكرة ' + th : 'السمكرة وصلت ' + th + '، خفّ الخبطات', until: game.time + 2.6 };
+            game.toast = {
+                text: th >= 95 ? 'العربية هتبوظ! خلاص، مفيش سمكرة تنفع' : th >= 85 ? 'العربية على آخر نفس، السمكرة ' + th + '، أي خبطة توديها' : 'السمكرة وصلت ' + th + '، خفّ الخبطات',
+                until: game.time + 2.8,
+            };
             sfx.warn();
-            buzz([60, 60, 60]);
+            buzz(th >= 95 ? [80, 60, 80, 60, 80] : [60, 60, 60]);
         }
     }
     if (game.stops > servedBefore && game.money > 0) {
