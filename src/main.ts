@@ -1629,13 +1629,13 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
 
     if (g.shout) {
         ctx.globalAlpha = Math.min(1, (g.shout.until - g.time) * 3);
-        bubble(ctx, BUSX - 40, 140, g.shout.text, 'teal');
+        bubble(ctx, BUSX - 40, 118, g.shout.text, 'teal');
         ctx.globalAlpha = 1;
     }
 
     if (g.story) {
         ctx.globalAlpha = Math.min(1, (g.story.until - g.time) * 3);
-        bubble(ctx, BUSX - 98, 196, g.story.text, 'ink');
+        bubble(ctx, BUSX - 60, 166, g.story.text, 'ink');
         ctx.globalAlpha = 1;
     }
 
@@ -1679,7 +1679,7 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     if (g.toast) {
         ctx.globalAlpha = Math.min(1, (g.toast.until - g.time) * 3);
         const bad = /فات|المنافس|خبطة|فرملة|باظت|قطع/.test(g.toast.text);
-        bubble(ctx, VW / 2, 166, g.toast.text, bad ? 'red' : 'ink');
+        bubble(ctx, VW / 2, 142, g.toast.text, bad ? 'red' : 'ink');
         ctx.globalAlpha = 1;
     }
     // نمدّ سما الصورة نفسها لفوق: بناخد شريط من حد الصورة ونكبّره على الشريط الزيادة
