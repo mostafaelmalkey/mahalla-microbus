@@ -393,7 +393,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         { name: "\u0628\u0644\u0642\u064A\u0646\u0627", short: "\u0628\u0644\u0642\u064A\u0646\u0627" }
       ],
       note: "\u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0628\u0627\u0635 \u0627\u0644\u0645\u0644\u0648\u0646 \u0639\u0644\u0649 \u062E\u0637 \u0627\u0644\u0642\u0631\u0649",
-      unlock: 180
+      unlock: 900
     },
     {
       name: "\u062E\u0637 \u0637\u0646\u0637\u0627",
@@ -406,7 +406,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         { name: "\u062C\u0627\u0645\u0639\u0629 \u0637\u0646\u0637\u0627", short: "\u0627\u0644\u062C\u0627\u0645\u0639\u0629" }
       ],
       note: "\u062E\u0637 \u0637\u0644\u0628\u0629 \u0627\u0644\u062C\u0627\u0645\u0639\u0629 \u0648\u0627\u0644\u0645\u0648\u0638\u0641\u064A\u0646",
-      unlock: 420
+      unlock: 2400
     }
   ];
   var DAY = 300;
@@ -427,13 +427,14 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     "\u0642\u0627\u0639\u062F \u064A\u062D\u0633\u0628 \u0645\u0635\u0627\u0631\u064A\u0641 \u0627\u0644\u0634\u0647\u0631"
   ];
   var BASE_FARE = 5;
-  var UPGRADE_MAX = { engine: 3, brakes: 3, capacity: 2, horn: 1 };
-  var UPGRADE_COST = { engine: 120, brakes: 100, capacity: 220, horn: 80 };
+  var UPGRADE_MAX = { engine: 3, brakes: 3, capacity: 2, horn: 1, door: 2 };
+  var UPGRADE_COST = { engine: 320, brakes: 280, capacity: 700, horn: 220, door: 360 };
   var UPGRADE_LABEL = {
     engine: "\u0645\u0648\u062A\u0648\u0631 \u0623\u0642\u0648\u0649",
     brakes: "\u0641\u0631\u0627\u0645\u0644 \u0623\u062D\u0633\u0646",
     capacity: "\u0645\u064A\u0643\u0631\u0648\u0628\u0627\u0635 \u0623\u0648\u0633\u0639",
-    horn: "\u0643\u0644\u0627\u0643\u0633 \u062C\u062F\u0639"
+    horn: "\u0643\u0644\u0627\u0643\u0633 \u062C\u062F\u0639",
+    door: "\u0628\u0627\u0628 \u0623\u0633\u0631\u0639"
   };
   function lineOf(g) {
     return LINES[g.line];
@@ -461,7 +462,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const hops = (dest - from + n) % n || 1;
     return BASE_FARE + 2 * (hops - 1);
   }
-  function createGame(line = 0, upgrades = { engine: 0, brakes: 0, capacity: 0, horn: 0 }, startDamage = 0) {
+  function createGame(line = 0, upgrades = { engine: 0, brakes: 0, capacity: 0, horn: 0, door: 0 }, startDamage = 0) {
     const n = LINES[line].stops.length;
     return {
       phase: "menu",
@@ -881,7 +882,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
     g.waiting[idx] = freshQueue(idx, n).slice(0, 4);
     if (taken > 0) g.story = { text: RIDER_STORY[Math.floor(Math.random() * RIDER_STORY.length)], until: g.time + 2.8 };
-    g.doorHold = Math.max(1.1, taken * 0.42 + 0.7);
+    g.doorHold = Math.max(1.1, taken * 0.42 + 0.7) * (1 - 0.18 * g.upgrades.door);
     if (g.riders.length + g.boarding.length >= capacityOf(g)) g.full = true;
     g.stopDone = g.nextPos;
     g.stops++;
@@ -968,7 +969,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     road: "#5b5551",
     skin: ["#c98f68", "#a9683f", "#e3b892", "#8a5a3b"]
   };
-  var emptySave = { best: 0, wallet: 0, upgrades: { engine: 0, brakes: 0, capacity: 0, horn: 0 }, muted: false, pending: 0, shifts: 0, condition: 100 };
+  var emptySave = { best: 0, wallet: 0, upgrades: { engine: 0, brakes: 0, capacity: 0, horn: 0, door: 0 }, muted: false, pending: 0, shifts: 0, condition: 100 };
   function loadSave() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
