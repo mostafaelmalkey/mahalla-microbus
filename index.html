@@ -2505,7 +2505,6 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     up.addColorStop(1, "#f8f1e5");
     ctx2.fillStyle = up;
     ctx2.fillRect(0, 0, VW, ROAD_TOP + YOFF);
-    drawSkyline(ctx2);
     const seam = ctx2.createLinearGradient(0, YOFF - 26, 0, YOFF + 14);
     seam.addColorStop(0, "rgba(232,238,236,0)");
     seam.addColorStop(0.6, "rgba(232,238,236,0.55)");
@@ -2520,6 +2519,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     ctx2.fillStyle = sky;
     ctx2.fillRect(0, 0, VW, ROAD_TOP);
     drawStreet(ctx2, g.d);
+    ctx2.save();
+    ctx2.translate(0, -YOFF);
+    drawSkyline(ctx2);
+    ctx2.restore();
     ctx2.fillStyle = "#d9d0c3";
     ctx2.fillRect(0, WALK_Y, VW, ROAD_TOP - WALK_Y);
     ctx2.strokeStyle = "rgba(140,126,112,0.35)";

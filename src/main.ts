@@ -1407,7 +1407,6 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     up.addColorStop(1, '#f8f1e5');
     ctx.fillStyle = up;
     ctx.fillRect(0, 0, VW, ROAD_TOP + YOFF);
-    drawSkyline(ctx);
     // ضباب خفيف عند حد السما عشان مفيش خط فاصل
     const seam = ctx.createLinearGradient(0, YOFF - 26, 0, YOFF + 14);
     seam.addColorStop(0, 'rgba(232,238,236,0)');
@@ -1424,6 +1423,11 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     ctx.fillRect(0, 0, VW, ROAD_TOP);
 
     drawStreet(ctx, g.d);
+    // السما البعيدة بتترسم بعد صورة الشارع، وإلا الصورة تغطيها
+    ctx.save();
+    ctx.translate(0, -YOFF);
+    drawSkyline(ctx);
+    ctx.restore();
 
     ctx.fillStyle = '#d9d0c3';
     ctx.fillRect(0, WALK_Y, VW, ROAD_TOP - WALK_Y);
