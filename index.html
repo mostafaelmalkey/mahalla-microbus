@@ -342,7 +342,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         { name: "\u0628\u0644\u0642\u064A\u0646\u0627", short: "\u0628\u0644\u0642\u064A\u0646\u0627" }
       ],
       note: "\u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0628\u0627\u0635 \u0627\u0644\u0645\u0644\u0648\u0646 \u0639\u0644\u0649 \u062E\u0637 \u0627\u0644\u0642\u0631\u0649",
-      unlock: 300
+      unlock: 180
     },
     {
       name: "\u062E\u0637 \u0637\u0646\u0637\u0627",
@@ -355,7 +355,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         { name: "\u062C\u0627\u0645\u0639\u0629 \u0637\u0646\u0637\u0627", short: "\u0627\u0644\u062C\u0627\u0645\u0639\u0629" }
       ],
       note: "\u062E\u0637 \u0637\u0644\u0628\u0629 \u0627\u0644\u062C\u0627\u0645\u0639\u0629 \u0648\u0627\u0644\u0645\u0648\u0638\u0641\u064A\u0646",
-      unlock: 700
+      unlock: 420
     }
   ];
   var DAY = 100;
@@ -556,11 +556,13 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (g.speed < 0) g.speed = 0;
     if (g.speed > (g.wrecked ? 92 : MAX_SPEED)) g.speed = g.wrecked ? 92 : MAX_SPEED;
     const dropRate = dt > 0 ? (before - g.speed) / dt : 0;
-    if (dropRate > 320 && before > 55 && g.riders.length > 0 && g.hardBrake <= 0) {
-      g.complaints++;
-      g.hardBrake = 2.5;
-      g.toast = { text: "\u0641\u0631\u0645\u0644\u0629 \u0642\u0648\u064A\u0629! \u0627\u0644\u0631\u0643\u0627\u0628 \u0627\u062A\u062E\u0636\u0648\u0627", until: g.time + 1.8 };
+    if (dropRate > 320 && before > 40) {
       if (g.skids.length < 26) g.skids.push(g.d);
+      g.hardBrake = 2.5;
+      if (g.riders.length > 0) {
+        g.complaints++;
+        g.toast = { text: "\u0641\u0631\u0645\u0644\u0629 \u0642\u0648\u064A\u0629! \u0627\u0644\u0631\u0643\u0627\u0628 \u0627\u062A\u062E\u0636\u0648\u0627", until: g.time + 1.8 };
+      }
     }
     if (g.phase === "road") {
       g.laneT += (g.targetLane - g.laneT) * Math.min(1, dt * 20);
