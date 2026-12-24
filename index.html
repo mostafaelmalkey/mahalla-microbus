@@ -1962,7 +1962,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     x.fillText("\u0645\u064A\u0643\u0631\u0648\u0628\u0627\u0635 \u0627\u0644\u0645\u062D\u0644\u0629 \u0627\u0644\u0643\u0628\u0631\u0649 \xB7 \u0634\u064A\u0641\u062A " + (save.shifts || 1), W / 2, 90);
     x.fillStyle = "#f8f1e4";
     x.font = "900 52px Cairo, Tahoma, sans-serif";
-    x.fillText("\u0623\u0633\u0637\u0649 \u0627\u0644\u0645\u062D\u0644\u0629", W / 2, 168);
+    x.fillText(rating(game).title, W / 2, 168);
     x.fillStyle = "#ffd479";
     x.font = "900 150px Cairo, Tahoma, sans-serif";
     x.fillText(String(r.total), W / 2, 340);
@@ -1983,7 +1983,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     ];
     x.font = "700 30px Cairo, Tahoma, sans-serif";
     rows.forEach((row, i) => {
-      const y = 510 + i * 62;
+      const y = 500 + i * 58;
       x.textAlign = "right";
       x.fillStyle = "#9fb0b6";
       x.fillText(row[0], W - 100, y);
@@ -1991,20 +1991,34 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       x.fillStyle = "#f8f1e4";
       x.fillText(row[1], 100, y);
     });
+    const best = bestMoment(r);
+    if (best) {
+      x.textAlign = "center";
+      x.fillStyle = "#67c3b1";
+      x.font = "800 28px Cairo, Tahoma, sans-serif";
+      x.fillText(best, W / 2, 732);
+    }
     x.textAlign = "center";
     x.fillStyle = goalInfo(game).done ? "#67c3b1" : "#e0a12c";
     x.font = "800 30px Cairo, Tahoma, sans-serif";
-    x.fillText("\u0627\u0644\u0645\u0647\u0645\u0629: " + goalInfo(game).text + " \xB7 " + (goalInfo(game).done ? "\u062A\u0645\u062A" : "\u0645\u0627 \u062A\u0645\u062A\u0634"), W / 2, 760);
+    x.fillText("\u0627\u0644\u0645\u0647\u0645\u0629: " + goalInfo(game).text + " \xB7 " + (goalInfo(game).done ? "\u062A\u0645\u062A" : "\u0645\u0627 \u062A\u0645\u062A\u0634"), W / 2, 782);
     x.fillStyle = "#67c3b1";
     x.font = "800 30px Cairo, Tahoma, sans-serif";
-    x.fillText(lineOf(game).name, W / 2, 812);
+    x.fillText(lineOf(game).name, W / 2, 826);
     x.fillStyle = "#e0533f";
     x.font = "700 26px Cairo, Tahoma, sans-serif";
-    x.fillText(biggestLoss(r).loss, W / 2, 862);
+    x.fillText(biggestLoss(r).loss, W / 2, 868);
     x.fillStyle = "#74868f";
     x.font = "600 24px Cairo, Tahoma, sans-serif";
-    x.fillText("mostafaelmalkey.github.io/mahalla-microbus", W / 2, 890);
+    x.fillText("mostafaelmalkey.github.io/mahalla-microbus", W / 2, 902);
     return c.toDataURL("image/png");
+  }
+  function bestMoment(r) {
+    if (r.streak >= 3) return "\u0623\u062D\u0633\u0646 \u062D\u0627\u062C\u0629: \u0633\u0644\u0633\u0644\u0629 \xD7" + r.streak + " \u0648\u0642\u0648\u0641 \u0648\u0631\u0627 \u0628\u0639\u0636 \u0645\u0646 \u063A\u064A\u0631 \u062E\u0628\u0637\u0629";
+    if (r.happyStops >= 3) return "\u0623\u062D\u0633\u0646 \u062D\u0627\u062C\u0629: " + r.happyStops + " \u0648\u0642\u0648\u0641 \u0647\u0627\u062F\u064A\u0629 \u0648\u0627\u0644\u0631\u0643\u0627\u0628 \u0645\u0628\u0633\u0648\u0637\u064A\u0646";
+    if (r.reputation >= 3) return "\u0623\u062D\u0633\u0646 \u062D\u0627\u062C\u0629: \u0633\u0645\u0639\u0629 +" + r.reputation + " \u0639\u0644\u0649 \u0627\u0644\u0637\u0631\u064A\u0642";
+    if (r.served >= 8) return "\u0623\u062D\u0633\u0646 \u062D\u0627\u062C\u0629: \u0648\u0635\u0651\u0644\u062A " + r.served + " \u0631\u0627\u0643\u0628";
+    return "";
   }
   function biggestLoss(r) {
     if (r.crashes >= 3) {
