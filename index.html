@@ -763,7 +763,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       if (Math.random() < 0.16) {
         g.obstacles.push({ pos: g.d + 620 + Math.random() * 260, kind: "pedestrian", speed: 0, w: 30, hit: false, lane: Math.random() < 0.5 ? 0 : 1, cutting: 0 });
       }
-      if (Math.random() < 0.34 - 0.28 * g.calm) {
+      if (Math.random() < 0.34 - 0.18 * g.calm) {
         g.obstacles.push({ pos: g.d + 900 + Math.random() * 500, kind: "oncoming", speed: -150, w: 80, hit: false, lane: 1, cutting: 0 });
         if (Math.random() < 0.3) {
           g.obstacles.push({ pos: g.d + 1250 + Math.random() * 500, kind: "oncoming", speed: -135, w: 80, hit: false, lane: 1, cutting: 0 });
@@ -1622,14 +1622,14 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     return x - Math.floor(x);
   }
   function drawRoadside(ctx2, d) {
-    const farStep = 185;
+    const farStep = 235;
     const i0 = Math.floor((d - 90) / farStep);
     for (let i = i0; i < i0 + 4; i++) {
       const h = hash01(i * 2.3);
       const pos = i * farStep + h * 70;
       const sx = BUSX - (pos - d);
       if (sx < -80 || sx > VW + 80) continue;
-      const bottom = ROAD_TOP + 5;
+      const bottom = ROAD_TOP + 2;
       ctx2.fillStyle = "rgba(37,31,33,0.16)";
       ctx2.beginPath();
       ctx2.ellipse(sx, bottom, 22, 3, 0, 0, Math.PI * 2);
@@ -1661,11 +1661,11 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const j0 = Math.floor((d - 60) / nearStep);
     for (let j = j0; j < j0 + 4; j++) {
       const h = hash01(j * 5.1 + 7);
-      if (h > 0.6) continue;
+      if (h > 0.5) continue;
       const pos = j * nearStep + h * 120;
       const sx = BUSX - (pos - d);
       if (sx < -30 || sx > VW + 30) continue;
-      drawPerson(ctx2, sx, 268, Math.round(h * 10), 21);
+      drawPerson(ctx2, sx, 270, Math.round(h * 10), 19);
     }
   }
   function draw(ctx2, canvas2, g, t) {
