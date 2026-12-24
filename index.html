@@ -50,7 +50,7 @@
     }
     .mark {
         flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
-        font-size: 17px; background: linear-gradient(160deg, var(--gold2), #d9932a);
+        background: linear-gradient(160deg, var(--gold2), #d9932a);
         box-shadow: 0 3px 0 #a86f16;
     }
     .bt { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
@@ -66,7 +66,7 @@
     #mute { position: fixed; top: 12px; left: 60px; z-index: 40; width: 40px; height: 40px; }
     /* ---------- الكانفس ---------- */
     .stage {
-        flex: 0 0 auto; position: relative; border-radius: 18px; overflow: hidden; background: #dbe9ef;
+        flex: 0 0 auto; position: relative; border-radius: 18px; overflow: hidden; background: #0b1a20;
         border: 2px solid rgba(255,255,255,0.10);
         box-shadow: 0 12px 26px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(0,0,0,0.25);
     }
@@ -452,12 +452,12 @@
 </style>
 </head>
 <body>
-<div id="boot" class="boot"><div class="booticon">🚐</div><b>ميكروباص المحلة</b><span>بيحمّل الشارع…</span></div>
+<div id="boot" class="boot"><div class="booticon"><svg viewBox="0 0 32 24" width="23" height="17" aria-hidden="true" focusable="false"><rect x="1.6" y="4" width="28.8" height="13.6" rx="3" fill="#fdfbf7" stroke="#26333a" stroke-width="1.5"/><rect x="4.2" y="6.5" width="5.4" height="4.1" rx="1" fill="#7fb0a8"/><rect x="10.9" y="6.5" width="5.4" height="4.1" rx="1" fill="#7fb0a8"/><rect x="17.6" y="6.5" width="5.4" height="4.1" rx="1" fill="#7fb0a8"/><rect x="24.6" y="6.5" width="3.2" height="4.1" rx="1" fill="#7fb0a8"/><rect x="1.6" y="11.6" width="28.8" height="1.4" fill="#f2b53c"/><rect x="1.6" y="13" width="28.8" height="2.6" fill="#1f8071"/><circle cx="8.4" cy="18" r="2.7" fill="#26333a"/><circle cx="23.6" cy="18" r="2.7" fill="#26333a"/><circle cx="8.4" cy="18" r="1" fill="#cfc8bb"/><circle cx="23.6" cy="18" r="1" fill="#cfc8bb"/></svg></div><b>ميكروباص المحلة</b><span>بيحمّل الشارع…</span></div>
 <div class="app">
     <header class="top">
-        <span class="mark">🚐</span>
+        <span class="mark"><svg viewBox="0 0 32 24" width="23" height="17" aria-hidden="true" focusable="false"><rect x="1.6" y="4" width="28.8" height="13.6" rx="3" fill="#fdfbf7" stroke="#26333a" stroke-width="1.5"/><rect x="4.2" y="6.5" width="5.4" height="4.1" rx="1" fill="#7fb0a8"/><rect x="10.9" y="6.5" width="5.4" height="4.1" rx="1" fill="#7fb0a8"/><rect x="17.6" y="6.5" width="5.4" height="4.1" rx="1" fill="#7fb0a8"/><rect x="24.6" y="6.5" width="3.2" height="4.1" rx="1" fill="#7fb0a8"/><rect x="1.6" y="11.6" width="28.8" height="1.4" fill="#f2b53c"/><rect x="1.6" y="13" width="28.8" height="2.6" fill="#1f8071"/><circle cx="8.4" cy="18" r="2.7" fill="#26333a"/><circle cx="23.6" cy="18" r="2.7" fill="#26333a"/><circle cx="8.4" cy="18" r="1" fill="#cfc8bb"/><circle cx="23.6" cy="18" r="1" fill="#cfc8bb"/></svg></span>
         <span class="bt"><b>ميكروباص المحلة</b><i>سرفيس المحلة الكبرى</i></span>
-        <button id="pauseBtn" class="snd" type="button" aria-label="وقفة">⏸</button>
+        <button id="pauseBtn" class="snd" type="button" aria-label="وقفة"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><rect x="5" y="4" width="3.4" height="12" rx="1.1" fill="currentColor"/><rect x="11.6" y="4" width="3.4" height="12" rx="1.1" fill="currentColor"/></svg></button>
     </header>
     <div class="horns hide" id="horns"></div>
     <div class="stage">
@@ -468,9 +468,9 @@
     <div class="pad hide" id="pad"></div>
     <div class="bottombar">
         <span id="laneChip" class="lanechip">الحارة الأولى</span>
-        <button id="mute" class="snd" type="button" aria-label="الصوت">🔊</button>
+        <button id="mute" class="snd" type="button" aria-label="الصوت"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor"/><path d="M15 8.6a4.6 4.6 0 0 1 0 6.8M17.6 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg></button>
     </div>
-    <div class="foot"><b>بنزين</b> امسك · <b>فرامل</b> تقف · <b>اسحب</b> تغيّر الحارة · <b>⏸</b> وقفة</div>
+    <div class="foot"><b>بنزين</b> امسك · <b>فرامل</b> تقف · <b>اسحب</b> تغيّر الحارة · <b>الإيقاف</b> وقفة</div>
 </div>
 <div id="veil" class="veil show"></div>
 <div id="pausebox" class="pausebox">
@@ -2169,6 +2169,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     ctx2.arc(sx + 14, bottom - 4, 7, 0, Math.PI * 2);
     ctx2.fill();
   }
+  var MUTE_ON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor"/><path d="M15 8.6a4.6 4.6 0 0 1 0 6.8M17.6 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>';
+  var MUTE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor"/><path d="M15.4 9.6l4.8 4.8M20.2 9.6l-4.8 4.8" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>';
   var busPitch = 0;
   var lastJolt = 0;
   var CANVAS_BUS = true;
@@ -2916,7 +2918,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     save.muted = muted;
     writeSave(save);
     setMuted(muted);
-    muteBtn.textContent = muted ? "\u{1F507}" : "\u{1F50A}";
+    muteBtn.innerHTML = muted ? MUTE_OFF : MUTE_ON;
     muteBtn.title = muted ? "\u0627\u0644\u0635\u0648\u062A \u0645\u0643\u062A\u0648\u0645" : "\u0627\u0644\u0635\u0648\u062A \u0634\u063A\u0651\u0627\u0644";
     muteBtn.setAttribute("aria-label", muted ? "\u0627\u0644\u0635\u0648\u062A \u0645\u0643\u062A\u0648\u0645" : "\u0627\u0644\u0635\u0648\u062A \u0634\u063A\u0651\u0627\u0644");
     muteBtn.setAttribute("aria-pressed", muted ? "true" : "false");
@@ -3752,7 +3754,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     startAmbience();
   }, { once: true });
   muteBtn.addEventListener("click", toggleMute);
-  muteBtn.textContent = muted ? "\u{1F507}" : "\u{1F50A}";
+  muteBtn.innerHTML = muted ? MUTE_OFF : MUTE_ON;
   muteBtn.title = muted ? "\u0627\u0644\u0635\u0648\u062A \u0645\u0643\u062A\u0648\u0645" : "\u0627\u0644\u0635\u0648\u062A \u0634\u063A\u0651\u0627\u0644";
   muteBtn.setAttribute("aria-label", muted ? "\u0627\u0644\u0635\u0648\u062A \u0645\u0643\u062A\u0648\u0645" : "\u0627\u0644\u0635\u0648\u062A \u0634\u063A\u0651\u0627\u0644");
   muteBtn.setAttribute("aria-pressed", muted ? "true" : "false");

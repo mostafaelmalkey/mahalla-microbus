@@ -958,6 +958,8 @@ function drawObstacleAt(ctx: CanvasRenderingContext2D, sx: number, o: Obstacle, 
     ctx.fill();
 }
 
+const MUTE_ON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor"/><path d="M15 8.6a4.6 4.6 0 0 1 0 6.8M17.6 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>';
+const MUTE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor"/><path d="M15.4 9.6l4.8 4.8M20.2 9.6l-4.8 4.8" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>';
 let busPitch = 0;
 let lastJolt = 0;
 
@@ -1848,7 +1850,7 @@ function toggleMute() {
     save.muted = muted;
     writeSave(save);
     setMuted(muted);
-    muteBtn.textContent = muted ? '🔇' : '🔊';
+    muteBtn.innerHTML = muted ? MUTE_OFF : MUTE_ON;
     muteBtn.title = muted ? 'الصوت مكتوم' : 'الصوت شغّال';
     muteBtn.setAttribute('aria-label', muted ? 'الصوت مكتوم' : 'الصوت شغّال');
     muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
@@ -2856,7 +2858,7 @@ window.addEventListener('pointerdown', () => {
 }, { once: true });
 
 muteBtn.addEventListener('click', toggleMute);
-muteBtn.textContent = muted ? '🔇' : '🔊';
+muteBtn.innerHTML = muted ? MUTE_OFF : MUTE_ON;
 muteBtn.title = muted ? 'الصوت مكتوم' : 'الصوت شغّال';
     muteBtn.setAttribute('aria-label', muted ? 'الصوت مكتوم' : 'الصوت شغّال');
     muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
