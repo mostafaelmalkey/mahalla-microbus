@@ -659,6 +659,24 @@ function drawShopSigns(ctx: CanvasRenderingContext2D, base: number, oy: number, 
     ctx.restore();
 }
 
+// قد إيه من أول الكانفس مستخبي تحت شريط الحساب (بالبكسل، وبعدها بالوحدات).
+// ده اللي بيحدد الشريط الظاهر من السما.
+let hiddenTop = -1;
+function hiddenTopUnits(): number {
+    if (hiddenTop >= 0) return hiddenTop;
+    try {
+        const cv = document.getElementById('c') as HTMLCanvasElement;
+        const hd = document.getElementById('hud') as HTMLElement;
+        const cr = cv.getBoundingClientRect();
+        const hr = hd.getBoundingClientRect();
+        const px = Math.max(0, hr.bottom - cr.top);
+        hiddenTop = cr.height > 0 ? px * (VW / cr.width) : 0;
+    } catch {
+        hiddenTop = 0;
+    }
+    return hiddenTop;
+}
+
 function drawStreet(ctx: CanvasRenderingContext2D, d: number) {
     const img = IMG.street;
     if (!ready('street')) return;
@@ -668,9 +686,10 @@ function drawStreet(ctx: CanvasRenderingContext2D, d: number) {
     const srcH = img.naturalHeight;
     const srcW = img.naturalWidth;
     const splitY = Math.round(srcH * 0.60);
-    // سما الصورة نفسها بتتقص من فوق (أول 110 صف): الصورة مبتوصلش لسما حقيقية،
-    // فبنبدأ من عند خط السطوح والسما المرسومة هي اللي بتقعد فوقه.
-    const srcTop = 110;
+    // الصورة بقت كاملة من فوق (من غير قص): السما بقت صورة حقيقية فوقها،
+    // فمش محتاجين نقص صفوف منها. كده شريط السما بيطلع أقصر والشارع بياخد
+    // مساحته.
+    const srcTop = 0;
     const scale = BG_W / srcW;
     const stripH = (srcH - srcTop) * scale;
     const stripTop = ROAD_TOP - stripH;
@@ -683,29 +702,34 @@ function drawStreet(ctx: CanvasRenderingContext2D, d: number) {
     // مش بخط، فالصورة مش بتبان مقصوصة.
     const skyImg = IMG.sky;
     if (ready('sky')) {
-        // بعرض الشاشة بالظبط وبنسبتها الطبيعية: من غير أي قص من الجناب ولا شد.
+        // شريط السما: بناخد من الصورة الجزء اللي فيه المآذن والسطوح البعيدة
+        // (من تحت، مش من فوق - الأزرق الفاضي اللي فوق هو اللي بنخسره)، وبنحطه
+        // بعرض الشاشة وبنسبته الطبيعية: قص، مش شد.
+        const bandH = stripTop + YOFF;
+        const visTop = hiddenTopUnits();
+        const visH = Math.max(46, bandH - visTop);
         const sw = skyImg.naturalWidth, sh = skyImg.naturalHeight;
-        const dh = (VW * sh) / sw;
-        const skyTop = stripTop - dh;
-        // الشريط اللي فوق الصورة (لو الصورة أقصر من المنطقة): بنمدّ أول صفين
-        // منها عليه - استمرار للون السما، مش شد للصورة. والشريط ده مستخبي تحت
-        // شريط الحساب على أي تليفون.
-        if (skyTop > -YOFF) {
-            ctx.drawImage(skyImg, 0, 0, sw, 2, 0, -YOFF, VW, skyTop + YOFF);
+        const srcH = Math.min(sh, Math.round((sw * visH) / VW));
+        const srcY = Math.max(0, Math.min(sh - srcH, 200));
+        ctx.drawImage(skyImg, 0, srcY, sw, srcH, 0, stripTop - visH, VW, visH);
+        // اللي فوق الشريط (مستخبي تحت شريط الحساب): امتداد لون السما من أول
+        // صفين، مش شد لصورة.
+        if (stripTop - visH > -YOFF) {
+            ctx.drawImage(skyImg, 0, srcY, sw, 2, 0, -YOFF, VW, stripTop - visH + YOFF);
         }
-        ctx.drawImage(skyImg, 0, skyTop, VW, dh);
-        const hzUp = ctx.createLinearGradient(0, stripTop - 26, 0, stripTop);
-        hzUp.addColorStop(0, 'rgba(243,232,212,0)');
-        hzUp.addColorStop(0.55, 'rgba(243,232,212,0.22)');
-        hzUp.addColorStop(1, 'rgba(243,232,212,0.62)');
+        const hzUp = ctx.createLinearGradient(0, stripTop - 18, 0, stripTop);
+        hzUp.addColorStop(0, 'rgba(244,233,214,0)');
+        hzUp.addColorStop(0.6, 'rgba(244,233,214,0.30)');
+        hzUp.addColorStop(1, 'rgba(244,233,214,0.78)');
         ctx.fillStyle = hzUp;
-        ctx.fillRect(0, stripTop - 26, VW, 26);
-        const hzDown = ctx.createLinearGradient(0, stripTop, 0, stripTop + 30);
-        hzDown.addColorStop(0, 'rgba(243,232,212,0.62)');
-        hzDown.addColorStop(0.35, 'rgba(243,232,212,0.40)');
-        hzDown.addColorStop(1, 'rgba(243,232,212,0)');
+        ctx.fillRect(0, stripTop - 18, VW, 18);
+        const hzDown = ctx.createLinearGradient(0, stripTop, 0, stripTop + 34);
+        hzDown.addColorStop(0, 'rgba(244,233,214,0.78)');
+        hzDown.addColorStop(0.30, 'rgba(244,233,214,0.52)');
+        hzDown.addColorStop(0.65, 'rgba(244,233,214,0.24)');
+        hzDown.addColorStop(1, 'rgba(244,233,214,0)');
         ctx.fillStyle = hzDown;
-        ctx.fillRect(0, stripTop, VW, 30);
+        ctx.fillRect(0, stripTop, VW, 34);
     }
     // التكرار بيغطي الشاشة كلها: وشوش العمار بتتعكس بالتبادل، والمحلات بتفضل مقروءة
     const k1 = Math.ceil((VW + off) / BG_W) + 1;
@@ -2442,7 +2466,7 @@ function deferRepair() {
 /* ---------- كارت النتيجة للمشاركة ---------- */
 
 const CARD_URL = 'https://mostafaelmalkey.github.io/mahalla-microbus/';
-const VERSION = 'mb-v21';
+const VERSION = 'mb-v22';
 (window as unknown as { __qr?: string[] }).__qr = QR_ROWS;
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
