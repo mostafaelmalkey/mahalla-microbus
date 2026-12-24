@@ -386,6 +386,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       nextSpawn: 520,
       nextHazard: 340,
       hardBrake: 0,
+      started: false,
       jolt: 0,
       hint: true,
       progress: 0,
@@ -429,9 +430,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   function step(g, dt, input2) {
     if (g.phase !== "stand" && g.phase !== "road") return;
     g.time += dt;
-    g.left = Math.max(0, g.left - dt);
+    if (g.phase === "road" && (input2.gas || g.speed > 3)) g.started = true;
+    if (g.started) g.left = Math.max(0, g.left - dt);
     g.progress = 1 - g.left / DAY;
-    if (g.left <= 0) {
+    if (g.started && g.left <= 0) {
       finish(g, "\u062E\u0644\u0635 \u0627\u0644\u0634\u064A\u0641\u062A");
       return;
     }
@@ -489,7 +491,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (!input2.gas && !input2.brake) g.speed -= 75 * dt;
     if (g.speed < 0) g.speed = 0;
     if (g.speed > MAX_SPEED) g.speed = MAX_SPEED;
-    if (g.speed - before < -430 && g.riders.length > 0 && g.hardBrake <= 0) {
+    const dropRate = dt > 0 ? (before - g.speed) / dt : 0;
+    if (dropRate > 320 && before > 55 && g.riders.length > 0 && g.hardBrake <= 0) {
       g.complaints++;
       g.hardBrake = 2.5;
       g.toast = { text: "\u0641\u0631\u0645\u0644\u0629 \u0642\u0648\u064A\u0629! \u0627\u0644\u0631\u0643\u0627\u0628 \u0627\u062A\u062E\u0636\u0648\u0627", until: g.time + 1.8 };
@@ -985,9 +988,14 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       tone(300, 0.18, "square", 0.018);
       setTimeout(() => tone(360, 0.14, "square", 0.015), 150);
     },
-    horn: () => {
-      tone(392, 0.3, "square", 0.1);
-      tone(494, 0.3, "square", 0.08);
+    horn: (level = 0) => {
+      tone(392, 0.3 + level * 0.06, "square", 0.1);
+      tone(494, 0.3 + level * 0.06, "square", 0.08);
+      if (level > 0) tone(587, 0.24 + level * 0.05, "square", 0.05 + level * 0.015);
+    },
+    thud: () => {
+      noiseSweep(0.16, 260, 90, 0.11);
+      tone(72, 0.16, "sawtooth", 0.07, 44);
     },
     crash: () => {
       noiseSweep(0.24, 700, 120, 0.16);
@@ -1432,7 +1440,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       pad.innerHTML = '<button id="klaxon" class="klaxon" type="button">\u0643\u0644\u0627\u0643\u0633</button><button id="lane" class="klaxon lane" type="button">\u063A\u064A\u0651\u0631 \u062D\u0627\u0631\u0629</button><button id="brake" class="pedal brake" type="button">\u0641\u0631\u0627\u0645\u0644<small>\u0633\u064A\u0628 \u0627\u0644\u0628\u0646\u0632\u064A\u0646</small></button><button id="gas" class="pedal gas" type="button">\u0628\u0646\u0632\u064A\u0646<small>\u062F\u0648\u0633 \u062A\u0645\u0634\u064A</small></button>';
       bindHold("gas", "gas");
       bindHold("brake", "brake");
-      document.getElementById("klaxon").addEventListener("click", sfx.horn);
+      document.getElementById("klaxon").addEventListener("click", () => sfx.horn(game.upgrades.horn));
       document.getElementById("lane").addEventListener("click", () => changeLane(game));
     } else if (phase === "stand") {
       pad.className = "pad";
@@ -1580,6 +1588,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     last = now;
     const t = now / 1e3;
     const crashesBefore = game.crashes;
+    const damageBefore = game.damage;
     const servedBefore = game.stops;
     const doorBefore = game.doorHold;
     step(game, dt, input);
@@ -1594,6 +1603,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       sayPool("stopCall", "manadi", 0.5);
       if (Math.random() < 0.7) sayPool("board", "rider", 1.8);
     }
+    if (game.damage > damageBefore && game.crashes === crashesBefore) sfx.thud();
     if (game.stops > servedBefore && game.money > 0) {
       sfx.coin();
       game.toast = { text: "\u0627\u0644\u0648\u0642\u0641 \u062E\u0644\u0635\u060C \u0627\u0644\u0623\u062C\u0631\u0629 \u0641\u064A \u0627\u0644\u062C\u064A\u0628", until: game.time + 1.6 };
@@ -1635,8 +1645,11 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     } else if (e.code === "ArrowDown" || e.code === "KeyS") {
       e.preventDefault();
       input.brake = true;
+    } else if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "ArrowRight" || e.code === "KeyD") {
+      e.preventDefault();
+      changeLane(game);
     } else if (e.code === "KeyH") {
-      sfx.horn();
+      sfx.horn(game.upgrades.horn);
     } else if (e.code === "KeyM") {
       toggleMute();
     }
