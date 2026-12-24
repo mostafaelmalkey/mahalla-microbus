@@ -1824,14 +1824,21 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     BG_W = Math.round(BG_H * img.naturalWidth / img.naturalHeight);
     const pair = BG_W * 2;
     const off = (d * 0.22 % pair + pair) % pair;
+    const srcH = img.naturalHeight;
+    const srcW = img.naturalWidth;
+    const splitY = Math.round(srcH * 0.6);
+    const upH = BG_H * splitY / srcH;
+    const lowH = BG_H - upH;
     for (let k = -1; k < 3; k++) {
       const base = k * pair - off;
       ctx2.drawImage(img, base, ROAD_TOP - BG_H, BG_W, BG_H);
+      const mx = base + pair;
       ctx2.save();
-      ctx2.translate(base + pair, ROAD_TOP - BG_H);
+      ctx2.translate(mx, ROAD_TOP - BG_H);
       ctx2.scale(-1, 1);
-      ctx2.drawImage(img, 0, 0, BG_W, BG_H);
+      ctx2.drawImage(img, 0, 0, srcW, splitY, 0, 0, BG_W, upH);
       ctx2.restore();
+      ctx2.drawImage(img, 0, splitY, srcW, srcH - splitY, mx, ROAD_TOP - BG_H + upH, BG_W, lowH);
     }
     const dust = ctx2.createLinearGradient(0, ROAD_TOP - 60, 0, ROAD_TOP);
     dust.addColorStop(0, "rgba(226,208,180,0)");

@@ -591,14 +591,22 @@ function drawStreet(ctx: CanvasRenderingContext2D, d: number) {
     BG_W = Math.round((BG_H * img.naturalWidth) / img.naturalHeight);
     const pair = BG_W * 2;
     const off = (((d * 0.22) % pair) + pair) % pair;
+    // الجزء العلوي (وشوش العمار والبلكونات) بيتعكس، وأماكن اللافتات بتفضل مقروءة
+    const srcH = img.naturalHeight;
+    const srcW = img.naturalWidth;
+    const splitY = Math.round(srcH * 0.60);
+    const upH = (BG_H * splitY) / srcH;
+    const lowH = BG_H - upH;
     for (let k = -1; k < 3; k++) {
         const base = k * pair - off;
         ctx.drawImage(img, base, ROAD_TOP - BG_H, BG_W, BG_H);
+        const mx = base + pair;
         ctx.save();
-        ctx.translate(base + pair, ROAD_TOP - BG_H);
+        ctx.translate(mx, ROAD_TOP - BG_H);
         ctx.scale(-1, 1);
-        ctx.drawImage(img, 0, 0, BG_W, BG_H);
+        ctx.drawImage(img, 0, 0, srcW, splitY, 0, 0, BG_W, upH);
         ctx.restore();
+        ctx.drawImage(img, 0, splitY, srcW, srcH - splitY, mx, ROAD_TOP - BG_H + upH, BG_W, lowH);
     }
     const dust = ctx.createLinearGradient(0, ROAD_TOP - 60, 0, ROAD_TOP);
     dust.addColorStop(0, 'rgba(226,208,180,0)');
