@@ -2,7 +2,7 @@
 // ركاب بيركبوا واحد واحد، باب بيتفتح، عربيات بتقطع الطريق، شيفت بيعدّي من الصبح للمغرب، وأبجريد.
 
 export type Stop = { name: string; short: string };
-export type Line = { name: string; short: string; stops: Stop[]; note: string; unlock: number };
+export type Line = { name: string; short: string; stops: Stop[]; note: string; unlock: number; fareBase: number; fareHop: number; gap: number; queueMin: number; queueMax: number; density: number; econ: string };
 
 export const LINES: Line[] = [
     {
@@ -18,6 +18,8 @@ export const LINES: Line[] = [
         ],
         note: 'الشون ← البحر ← القوتلي ← رضا حافظ ← أبو راضي ← المشحمة',
         unlock: 0,
+        fareBase: 5, fareHop: 2, gap: 700, queueMin: 1, queueMax: 3, density: 1,
+        econ: 'أجرة 5–13 · وقف قريب · ركاب 1–3',
     },
     {
         name: 'خط الميناء البري',
@@ -32,6 +34,8 @@ export const LINES: Line[] = [
         ],
         note: 'الميناء ← عياش ← شبرا ← الهياتم ← صفط ← بلقينا',
         unlock: 900,
+        fareBase: 9, fareHop: 3, gap: 900, queueMin: 2, queueMax: 4, density: 1.25,
+        econ: 'أجرة 9–21 · ركاب 2–4 · زحمة أخف',
     },
     {
         name: 'خط طنطا',
@@ -45,6 +49,8 @@ export const LINES: Line[] = [
         ],
         note: 'الشون ← البحر ← سكة طنطا ← المدخل ← الجامعة',
         unlock: 2400,
+        fareBase: 15, fareHop: 4, gap: 820, queueMin: 2, queueMax: 4, density: 0.82,
+        econ: 'أجرة 15–27 · ركاب 2–4 · زحمة أشد',
     },
 ];
 
@@ -71,10 +77,10 @@ export const BASE_FARE = 5;
 
 export function upgradeEffect(key: keyof Upgrades, level: number): string {
     const next = Math.min(level + 1, UPGRADE_MAX[key]);
-    if (key === 'engine') return 'تسريع ' + (230 + level * 30) + ' ← ' + (230 + next * 30);
-    if (key === 'brakes') return 'فرملة ' + (540 + level * 70) + ' ← ' + (540 + next * 70);
+    if (key === 'engine') return 'قوة السحب ' + (230 + level * 30) + ' من 300 ← ' + (230 + next * 30) + ' من 300';
+    if (key === 'brakes') return 'قوة الفرملة ' + (540 + level * 70) + ' من 750 ← ' + (540 + next * 70) + ' من 750';
     if (key === 'capacity') return (12 + level * 2) + ' راكب ← ' + (12 + next * 2) + ' راكب';
-    if (key === 'door') return 'وقفة الركاب ' + Math.round((1 - 0.18 * level) * 100) + '% ← ' + Math.round((1 - 0.18 * next) * 100) + '%';
+    if (key === 'door') return 'وقت الركوب ' + Math.round((1 - 0.18 * level) * 100) + '% ← ' + Math.round((1 - 0.18 * next) * 100) + '% من الوقت';
     return level === 0 ? 'بيلمّ راكب واحد ← اتنين، ويفتح الطريق أبعد' : 'لمّ اتنين من الموقف وطريق أوسع';
 }
 
@@ -112,6 +118,8 @@ export type Game = {
     time: number;
     left: number;
     money: number;
+    fares: number;
+    fines: number;
     tips: number;
     served: number;
     missed: number;
@@ -193,16 +201,22 @@ function pickDest(from: number, n: number): number {
     return (from + ahead) % n;
 }
 
-function freshQueue(at: number, n: number): number[] {
-    const count = 1 + Math.floor(Math.random() * 3);
+function freshQueue(line: number, at: number, n: number): number[] {
+    const L = LINES[line] || LINES[0];
+    const count = L.queueMin + Math.floor(Math.random() * (L.queueMax - L.queueMin + 1));
     const queue: number[] = [];
     for (let i = 0; i < count; i++) queue.push(pickDest(at, n));
     return queue;
 }
 
-export function fareFor(from: number, dest: number, n: number): number {
+export function fareFor(line: number, from: number, dest: number, n: number): number {
     const hops = ((dest - from + n) % n) || 1;
-    return BASE_FARE + 2 * (hops - 1);
+    const L = LINES[line] || LINES[0];
+    return L.fareBase + L.fareHop * (hops - 1);
+}
+
+export function gapOf(g: Game): number {
+    return lineOf(g).gap;
 }
 
 export function createGame(line = 0, upgrades: Upgrades = { engine: 0, brakes: 0, capacity: 0, horn: 0, door: 0 }, startDamage = 0, calm = 0): Game {
@@ -213,6 +227,8 @@ export function createGame(line = 0, upgrades: Upgrades = { engine: 0, brakes: 0
         time: 0,
         left: DAY,
         money: 0,
+        fares: 0,
+        fines: 0,
         tips: 0,
         served: 0,
         missed: 0,
@@ -223,7 +239,7 @@ export function createGame(line = 0, upgrades: Upgrades = { engine: 0, brakes: 0
         cuts: 0,
         full: false,
         riders: [],
-        waiting: LINES[line].stops.map((_, i) => freshQueue(i, n)),
+        waiting: LINES[line].stops.map((_, i) => freshQueue(line, i, n)),
         boarding: [],
         lastBoard: null,
         leaving: [],
@@ -246,9 +262,9 @@ export function createGame(line = 0, upgrades: Upgrades = { engine: 0, brakes: 0
         obstacles: [],
         hazards: [],
         skids: [],
-        nextSpawn: 520 + calm * 900,
+        nextSpawn: (520 + calm * 900) * LINES[line].density,
         nextHazard: 340,
-        nextOncoming: 700 + calm * 700,
+        nextOncoming: (700 + calm * 700) * LINES[line].density,
         calm,
         hardBrake: 0,
         started: false,
@@ -282,8 +298,8 @@ export function startShift(g: Game, line: number, upgrades: Upgrades, startDamag
     const d1 = pickDest(0, n);
     const d2 = pickDest(0, n);
     g.riders = [
-        { dest: d1, from: 0, fare: fareFor(0, d1, n), missed: false },
-        { dest: d2, from: 0, fare: fareFor(0, d2, n), missed: false },
+        { dest: d1, from: 0, fare: fareFor(line, 0, d1, n), missed: false },
+        { dest: d2, from: 0, fare: fareFor(line, 0, d2, n), missed: false },
     ];
     g.standWait = 0.5;
     g.standPool = 5 + Math.floor(Math.random() * 3);
@@ -298,7 +314,7 @@ export function depart(g: Game) {
     if (g.phase !== 'stand') return;
     g.phase = 'road';
     g.nextIdx = 1 % lineOf(g).stops.length;
-    g.nextPos = GAP;
+    g.nextPos = gapOf(g);
     g.stopDone = 0;
     g.speed = 0;
     g.targetLane = 0;
@@ -327,12 +343,12 @@ export function honk(g: Game) {
             for (let k = 0; k < pulls; k++) {
                 g.standPool--;
                 const dest = pickDest(0, n);
-                g.riders.push({ dest, from: 0, fare: fareFor(0, dest, n), missed: false, trait: rollTrait(), grumpy: false, hasty: false });
+                g.riders.push({ dest, from: 0, fare: fareFor(g.line, 0, dest, n), missed: false, trait: rollTrait(), grumpy: false, hasty: false });
             }
             g.doorHold = 0.6 + 0.25 * (pulls - 1);
             g.honksCleared += pulls;
             g.reputation += pulls;
-            g.floats.push({ text: 'الكلاكس لمّه +' + pulls + ' سمعة', born: g.time, tone: 'good' });
+            g.floats.push({ text: 'الكلاكس لمّ +' + pulls + ' سمعة', born: g.time, tone: 'good' });
             g.toast = { text: pulls > 1 ? 'الكلاكس لمّ ' + pulls + ' ركاب' : 'الكلاكس لمّ راكب زيادة', until: g.time + 1.6 };
             return pulls;
         }
@@ -391,18 +407,23 @@ export function honk(g: Game) {
     return moved;
 }
 
+function pCrashCount(n: number): string {
+    return n === 1 ? 'خبطة واحدة' : n === 2 ? 'خبطتين' : n <= 10 ? n + ' خبطات' : n + ' خبطة';
+}
+
 export function goalInfo(g: Game): { text: string; done: boolean; bonus: number; progress: string } {
     const n = lineOf(g).stops.length;
+    const bonus = Math.round(40 * (lineOf(g).fareBase / 5));
     if (g.goal === 'clean') {
         const done = g.crashes === 0 && g.damage < 40;
-        return { text: 'من غير خبطة', done, bonus: 40, progress: g.crashes + ' خبطة' };
+        return { text: 'من غير خبطة ولا حفرة', done, bonus, progress: g.crashes === 0 ? 'مفيش خبطات' : pCrashCount(g.crashes) };
     }
     if (g.goal === 'stops') {
-        const done = g.stops >= n - 1;
-        return { text: 'كل الوقوف', done, bonus: 40, progress: Math.min(g.stops, n) + '/' + n };
+        const done = g.stops >= n;
+        return { text: 'كل الوقفات', done, bonus, progress: Math.min(g.stops, n) + ' من ' + n };
     }
     const done = g.served >= 16;
-    return { text: 'وصّل 16 راكب', done, bonus: 40, progress: g.served + ' راكب' };
+    return { text: 'وصّل 16 راكب', done, bonus, progress: g.served + ' من 16' };
 }
 
 export function step(g: Game, dt: number, input: Input) {
@@ -417,11 +438,11 @@ export function step(g: Game, dt: number, input: Input) {
         g.stage = stage;
         if (stage === 2) g.toast = { text: 'ذروة! الشارع اتقل والركاب كتير', until: g.time + 3 };
         if (stage === 3) g.toast = { text: 'الزحمة خفت شوية، خد نفسك', until: g.time + 2.4 };
-        if (stage === 4) g.toast = { text: 'آخر زحمة في الشيفت، لمّ اللي في الطريق', until: g.time + 2.6 };
+        if (stage === 4) g.toast = { text: 'الزحمة رجعت تاني، الشارع اتقل', until: g.time + 2.6 };
     }
     if (g.started && !g.lastLap && g.left <= 60) {
         g.lastLap = true;
-        g.toast = { text: 'آخر لفة! لمّ اللي في الطريق', until: g.time + 3 };
+        g.toast = { text: 'آخر لفة! الأجرة بقت ونص', until: g.time + 3 };
         for (let i = 0; i < g.waiting.length; i++) {
             if (g.waiting[i].length < 3) g.waiting[i].push(g.waiting[i][0] ?? 1);
         }
@@ -488,7 +509,7 @@ function stepStand(g: Game, dt: number) {
     if (g.riders.length < capacityOf(g) && g.standPool > 0) {
         g.standPool--;
         const dest = pickDest(0, n);
-        g.riders.push({ dest, from: 0, fare: fareFor(0, dest, n), missed: false, trait: rollTrait(), grumpy: false, hasty: false });
+        g.riders.push({ dest, from: 0, fare: fareFor(g.line, 0, dest, n), missed: false, trait: rollTrait(), grumpy: false, hasty: false });
         const short = lineOf(g).stops[dest].short;
         g.shout = { text: `${short}... ${short} يا راكب`, until: g.time + 1.1 };
         g.floats.push({ text: '+1 راكب', born: g.time, tone: 'good' });
@@ -527,7 +548,7 @@ function stepRoad(g: Game, dt: number, input: Input) {
     // زحمة الصبح والعصر أكتر
     const rush = g.stage === 0 ? 1.3 : g.stage === 1 ? 1.0 : g.stage === 2 ? 0.7 : g.stage === 3 ? 1.05 : 0.75;
     while (g.d + 900 > g.nextSpawn) {
-        g.nextSpawn += (480 + Math.random() * 520) * rush * (1 + 0.55 * g.calm);
+        g.nextSpawn += (480 + Math.random() * 520) * rush * lineOf(g).density * (1 + 0.55 * g.calm);
         const roll = Math.random();
         const kind: Obstacle['kind'] = roll < 0.45 ? 'toktok' : roll < 0.8 ? 'cart' : 'car';
         const speed = kind === 'cart' ? 40 + Math.random() * 25 : kind === 'toktok' ? 65 + Math.random() * 35 : 95 + Math.random() * 40;
@@ -549,7 +570,7 @@ function stepRoad(g: Game, dt: number, input: Input) {
     }
     // عربيات جاية في الاتجاه التاني، على طول الشارع
     while (g.d + 1300 > g.nextOncoming) {
-        g.nextOncoming += (560 + Math.random() * 380) * (1 + 0.8 * g.calm);
+        g.nextOncoming += (560 + Math.random() * 380) * lineOf(g).density * (1 + 0.8 * g.calm);
         g.obstacles.push({ pos: g.d + 1250 + Math.random() * 300, kind: 'oncoming', speed: -150, w: 80, hit: false, lane: 1, cutting: 0 });
         if (Math.random() < 0.25) {
             g.obstacles.push({ pos: g.d + 1750 + Math.random() * 300, kind: 'oncoming', speed: -135, w: 80, hit: false, lane: 1, cutting: 0 });
@@ -585,8 +606,12 @@ function stepRoad(g: Game, dt: number, input: Input) {
             g.complaints++;
             g.speed = Math.min(g.speed, o.speed * 0.4);
             g.jolt = 1;
-            g.floats.push({ text: 'خبطة!', born: g.time, tone: 'bad' });
-            g.toast = { text: 'خبطة! العربية اتخربشت', until: g.time + 2 };
+            const comp = Math.min(22, Math.round(6 + g.speed * 0.07));
+            g.money = Math.max(0, g.money - comp);
+            g.fines += comp;
+            if (g.started) g.left = Math.max(0, g.left - 4);
+            g.floats.push({ text: 'تعويض -' + comp, born: g.time, tone: 'bad' });
+            g.toast = { text: 'خبطة! تعويض ' + comp + ' جنيه و4 ثواني ضايعين', until: g.time + 2.4 };
             if (g.damage >= 100 && !g.wrecked) {
                 g.wrecked = true;
                 g.toast = { text: 'العربية باظت! بتمشي بالعافية لحد آخر الشيفت', until: g.time + 3 };
@@ -614,6 +639,7 @@ function stepRoad(g: Game, dt: number, input: Input) {
             if (h.kind === 'checkpoint') {
                 if (g.speed > 55) {
                     g.money = Math.max(0, g.money - 15);
+                    g.fines += 15;
                     g.complaints++;
                     g.toast = { text: 'لجنة! غرامة 15 جنيه على السرعة', until: g.time + 2 };
                     g.floats.push({ text: '-15', born: g.time, tone: 'bad' });
@@ -681,6 +707,7 @@ function serveStop(g: Game) {
                 const lapBonus = g.left <= 60 ? Math.round(r.fare * 0.5) : 0;
                 earned += r.fare + lapBonus;
                 g.money += r.fare + lapBonus;
+                g.fares += r.fare + lapBonus;
                 g.served++;
                 if (r.grumpy) {
                     grumpy++;
@@ -713,10 +740,10 @@ function serveStop(g: Game) {
     let taken = 0;
     while (queue.length > 0 && taken < room) {
         const dest = queue.shift() as number;
-        g.boarding.push({ dest, fare: fareFor(idx, dest, n), trait: rollTrait() });
+        g.boarding.push({ dest, fare: fareFor(g.line, idx, dest, n), trait: rollTrait() });
         taken++;
     }
-    g.waiting[idx] = freshQueue(idx, n).slice(0, 4);
+    g.waiting[idx] = freshQueue(g.line, idx, n).slice(0, 4);
     if (taken > 0) {
         const first = g.boarding[0];
         const traitLine = first ? TRAIT_STORY[first.trait] : '';
@@ -766,18 +793,22 @@ function passStop(g: Game) {
             g.toast = { text: 'المنافس خد الركاب', until: g.time + 2 };
         }
     }
-    g.waiting[idx] = freshQueue(idx, n);
+    g.waiting[idx] = freshQueue(g.line, idx, n);
     advance(g);
 }
 
 function advance(g: Game) {
-    g.nextPos += GAP;
+    g.nextPos += gapOf(g);
     g.nextIdx = (g.nextIdx + 1) % lineOf(g).stops.length;
     g.arriveSpeed = 0;
 }
 
 export function repairCost(g: Game): number {
-    return Math.round(g.damage * 0.6);
+    const d = Math.max(0, Math.min(100, g.damage));
+    if (d <= 30) return Math.round(d * 0.8);
+    if (d <= 65) return Math.round(24 + (d - 30) * 1.7);
+    if (d <= 85) return Math.round(83 + (d - 65) * 2.9);
+    return Math.round(141 + (d - 85) * 5.2);
 }
 
 export function result(g: Game) {
@@ -788,13 +819,14 @@ export function result(g: Game) {
     let bestIdx = 0;
     for (let i = 1; i < g.stopEarn.length; i++) if (g.stopEarn[i] > g.stopEarn[bestIdx]) bestIdx = i;
     const bestStop = g.stopEarn[bestIdx] > 0 ? lineOf(g).stops[bestIdx].short + ' · ' + g.stopEarn[bestIdx] + ' جنيه' : '';
-    return { money: g.money, tips: g.tips, repairs, total, goalBonus, goal: gi.text, reputation: g.reputation, repMoney: g.reputation * 2, happyStops: g.happyStops, streak: g.maxStreak, served: g.served, missed: g.missed, complaints: g.complaints, damage: g.damage, crashes: g.crashes, cuts: g.cuts, bestStop };
+    return { money: g.money, fares: g.fares, fines: g.fines, tips: g.tips, repairs, total, goalBonus, goal: gi.text, reputation: g.reputation, repMoney: g.reputation * 2, happyStops: g.happyStops, streak: g.maxStreak, served: g.served, missed: g.missed, complaints: g.complaints, damage: g.damage, crashes: g.crashes, cuts: g.cuts, bestStop };
 }
 
 export function rating(g: Game): { title: string; note: string } {
     const t = result(g).total;
-    if (t >= 260) return { title: 'أسطى المحلة', note: 'شيفت نضيف، والخط بيقول عليك كلام حلو.' };
-    if (t >= 170) return { title: 'سواق شاطر', note: 'عرفت تلم وتنزّل من غير خبطات.' };
-    if (t >= 80) return { title: 'لسه بتتعلم', note: 'قلل الخبطات ووقّف عند كل وقف.' };
+    const m = lineOf(g).fareBase / 5;
+    if (t >= 260 * m) return { title: 'أسطى المحلة', note: 'شيفت نضيف، والخط بيقول عليك كلام حلو.' };
+    if (t >= 170 * m) return { title: 'سواق شاطر', note: 'عرفت تلم وتنزّل من غير خبطات.' };
+    if (t >= 80 * m) return { title: 'لسه بتتعلم', note: 'قلل الخبطات ووقّف عند كل وقف.' };
     return { title: 'بلاش سرفيس', note: 'الشيفت عدّي خسارة، جرّب تاني.' };
 }

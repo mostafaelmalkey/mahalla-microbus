@@ -26,8 +26,8 @@ const C = {
 
 /* ---------- حفظ التقدم ---------- */
 
-type Save = { best: number; wallet: number; upgrades: Upgrades; muted: boolean; pending: number; shifts: number; condition: number };
-const emptySave: Save = { best: 0, wallet: 0, upgrades: { engine: 0, brakes: 0, capacity: 0, horn: 0, door: 0 }, muted: false, pending: 0, shifts: 0, condition: 100 };
+type Save = { best: number; wallet: number; peak: number; upgrades: Upgrades; muted: boolean; pending: number; shifts: number; condition: number };
+const emptySave: Save = { best: 0, wallet: 0, peak: 0, upgrades: { engine: 0, brakes: 0, capacity: 0, horn: 0, door: 0 }, muted: false, pending: 0, shifts: 0, condition: 100 };
 
 function loadSave(): Save {
     try {
@@ -37,6 +37,7 @@ function loadSave(): Save {
         return {
             best: Number(parsed.best) || 0,
             wallet: Number(parsed.wallet) || 0,
+            peak: Math.max(Number(parsed.peak) || 0, Number(parsed.wallet) || 0),
             upgrades: { ...emptySave.upgrades, ...(parsed.upgrades || {}) },
             muted: parsed.muted === true,
             pending: Number(parsed.pending) || 0,
@@ -57,9 +58,16 @@ function writeSave(s: Save) {
 }
 
 let save = loadSave();
+function bumpPeak() {
+    if (save.wallet > (save.peak || 0)) save.peak = save.wallet;
+}
+function heldMoney(): number {
+    return Math.max(save.wallet, save.peak || 0);
+}
 if (save.pending > 0) {
     save.wallet = Math.max(0, save.wallet + save.pending);
     save.pending = 0;
+    bumpPeak();
     writeSave(save);
 }
 
@@ -134,7 +142,7 @@ function initAudio() {
     try {
         void ctx.resume();
         const master = ctx.createGain();
-        master.gain.value = 0.42;
+        master.gain.value = save.muted === true ? 0 : 0.42;
         const comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -18;
         comp.knee.value = 14;
@@ -172,7 +180,8 @@ function initAudio() {
         engine.connect(master);
         osc.start();
 
-        kit = { ctx, master, engine, osc, buffers: {}, echo, muted: false };
+        kit = { ctx, master, engine, osc, buffers: {}, echo, muted: save.muted === true };
+        setMuted(save.muted === true);
         let readyCount = 0;
         for (const key of Object.keys(VOICES)) {
             const buf = base64ToBuffer(VOICES[key]);
@@ -408,8 +417,30 @@ function noiseSweep(dur: number, from: number, to: number, vol: number) {
 const sfx = {
     door: () => noiseSweep(0.32, 900, 260, 0.09),
     coin: () => {
-        tone(1320, 0.09, 'triangle', 0.07);
-        setTimeout(() => tone(1760, 0.12, 'triangle', 0.06), 70);
+        tone(1320, 0.1, 'triangle', 0.17);
+        setTimeout(() => tone(1760, 0.14, 'triangle', 0.15), 70);
+    },
+    buy: () => {
+        tone(520, 0.1, 'triangle', 0.14);
+        setTimeout(() => tone(660, 0.1, 'triangle', 0.14), 90);
+        setTimeout(() => tone(880, 0.18, 'triangle', 0.15), 180);
+    },
+    unlock: () => {
+        tone(392, 0.16, 'sine', 0.16);
+        setTimeout(() => tone(523, 0.16, 'sine', 0.16), 140);
+        setTimeout(() => tone(784, 0.28, 'sine', 0.17), 290);
+    },
+    newbest: () => {
+        tone(659, 0.12, 'triangle', 0.16);
+        setTimeout(() => tone(784, 0.12, 'triangle', 0.16), 120);
+        setTimeout(() => tone(988, 0.14, 'triangle', 0.17), 240);
+        setTimeout(() => tone(1319, 0.3, 'triangle', 0.17), 370);
+    },
+    endcard: () => {
+        tone(523, 0.18, 'sine', 0.14);
+        setTimeout(() => tone(440, 0.2, 'sine', 0.13), 160);
+        setTimeout(() => tone(349, 0.26, 'sine', 0.13), 330);
+        setTimeout(() => tone(523, 0.34, 'sine', 0.12), 520);
     },
     brake: () => tone(1150, 0.3, 'sawtooth', 0.035, 620),
     murmur: () => noiseSweep(0.22, 400, 240, 0.05),
@@ -427,9 +458,9 @@ const sfx = {
         setTimeout(() => tone(590, 0.18, 'square', 0.05), 140);
     },
     streak: () => {
-        tone(880, 0.09, 'triangle', 0.06);
-        setTimeout(() => tone(1180, 0.1, 'triangle', 0.06), 80);
-        setTimeout(() => tone(1480, 0.14, 'triangle', 0.055), 175);
+        tone(880, 0.09, 'triangle', 0.13);
+        setTimeout(() => tone(1180, 0.1, 'triangle', 0.13), 80);
+        setTimeout(() => tone(1480, 0.16, 'triangle', 0.14), 175);
     },
     thud: () => {
         noiseSweep(0.16, 260, 90, 0.11);
@@ -540,17 +571,13 @@ function drawObstacle(ctx: CanvasRenderingContext2D, sx: number, o: Obstacle, t:
         drawPerson(ctx, sx - 40, bottom, 1, 30);
         drawPerson(ctx, sx - 18, bottom - 2, 3, 30);
         drawPerson(ctx, sx + 2, bottom, 2, 30);
-        ctx.fillStyle = '#e0533f';
-        ctx.font = '700 9px "Cairo", Tahoma, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.direction = 'rtl';
-        ctx.fillText('زفة', sx, bottom - 34);
+        streetLabel(ctx, 'زفة', sx, bottom - 40, '#ff8f7a');
         return;
     }
     if (o.kind === 'pedestrian') {
         drawPerson(ctx, sx, bottom, 2, 32);
-        ctx.fillStyle = 'rgba(37,31,33,0.55)';
-        ctx.font = '700 8px "Cairo", Tahoma, sans-serif';
+        ctx.fillStyle = 'rgba(37,31,33,0.75)';
+        ctx.font = '700 11px "Cairo", Tahoma, sans-serif';
         ctx.textAlign = 'center';
         ctx.direction = 'rtl';
         ctx.fillText('ست في نص الشارع', sx, bottom - 36);
@@ -891,11 +918,7 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
             ctx.strokeStyle = 'rgba(37,31,33,0.35)';
             ctx.lineWidth = 1;
             ctx.strokeRect(sx - 26, y - 8, 52, 16);
-            ctx.fillStyle = '#251f21';
-            ctx.font = '800 9px "Cairo", Tahoma, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.direction = 'rtl';
-            ctx.fillText('لجنة', sx, y - 12);
+            streetLabel(ctx, 'لجنة', sx, y - 16, '#251f21');
             continue;
         }
         if (h.kind === 'hole') {
@@ -962,11 +985,7 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         ctx.globalAlpha = 0.55;
         sprite(ctx, 'bus', BUSX - 132, BUS_BOTTOM - 6, 44);
         ctx.globalAlpha = 1;
-        ctx.fillStyle = 'rgba(37,31,33,0.6)';
-        ctx.font = '700 8px "Cairo", Tahoma, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.direction = 'rtl';
-        ctx.fillText('منافس', BUSX - 132, BUS_BOTTOM + 8);
+        streetLabel(ctx, 'منافس', BUSX - 132, BUS_BOTTOM + 6, '#f8f1e4');
     }
     if (g.phase === 'stand') {
         ctx.strokeStyle = '#8a8078';
@@ -1072,25 +1091,29 @@ const game = createGame(0, save.upgrades, 100 - save.condition);
 let swipeFrom = 0;
 let swipeX = 0;
 let swipeDone = false;
-canvas.addEventListener('pointerdown', (e) => {
-    swipeFrom = e.clientY;
-    swipeX = e.clientX;
-    swipeDone = false;
-});
-canvas.addEventListener('pointermove', (e) => {
-    if (swipeDone) return;
-    if (Math.abs(e.clientY - swipeFrom) > 12) {
-        swipeDone = true;
-        changeLane(game);
-    }
-});
-canvas.addEventListener('pointerup', (e) => {
-    if (swipeDone) return;
-    if (Math.abs(e.clientY - swipeFrom) > 10) {
-        swipeDone = true;
-        changeLane(game);
-    }
-});
+function bindSwipe(el: HTMLElement) {
+    el.addEventListener('pointerdown', (e) => {
+        swipeFrom = e.clientY;
+        swipeX = e.clientX;
+        swipeDone = false;
+    });
+    el.addEventListener('pointermove', (e) => {
+        if (swipeDone) return;
+        if (Math.abs(e.clientY - swipeFrom) > 14) {
+            swipeDone = true;
+            changeLane(game);
+        }
+    });
+    el.addEventListener('pointerup', (e) => {
+        if (swipeDone) return;
+        if (Math.abs(e.clientY - swipeFrom) > 12) {
+            swipeDone = true;
+            changeLane(game);
+        }
+    });
+}
+bindSwipe(canvas);
+bindSwipe(pad);
 const input = { gas: false, brake: false };
 let phase: Game['phase'] = 'menu';
 let lastCrash = 0;
@@ -1117,7 +1140,7 @@ function renderPad() {
             '<button id="klaxon" class="klaxon" type="button">كلاكس</button>' +
             '<button id="lane" class="klaxon lane" type="button">غيّر حارة</button>' +
             '<button id="brake" class="pedal brake" type="button">فرامل<small>سيب البنزين</small></button>' +
-            '<button id="gas" class="pedal gas" type="button">بنزين<small>دوس تمشي</small></button>';
+            '<button id="gas" class="pedal gas" type="button">بنزين<small>' + (save.shifts ? 'دوس تمشي' : 'امسك مش دوسة') + '</small></button>';
         bindHold('gas', 'gas');
         bindHold('brake', 'brake');
         (document.getElementById('klaxon') as HTMLButtonElement).addEventListener('click', () => { sfx.horn(game.upgrades.horn); honk(game); });
@@ -1149,6 +1172,9 @@ function toggleMute() {
     writeSave(save);
     setMuted(muted);
     muteBtn.textContent = muted ? '🔇' : '🔊';
+    muteBtn.title = muted ? 'الصوت مكتوم' : 'الصوت شغّال';
+    muteBtn.setAttribute('aria-label', muted ? 'الصوت مكتوم' : 'الصوت شغّال');
+    muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
     muteBtn.classList.toggle('off', muted);
 }
 
@@ -1185,21 +1211,35 @@ function calmForShift(shifts: number): number {
 }
 
 function coachLine(): string {
-    if (save.shifts) return '';
     if (game.phase === 'stand') {
+        if (save.shifts) return '';
         return game.riders.length >= 3 ? 'دوس «اتحرك» وابدأ الشيفت' : 'استنى الركاب يركبوا، وبعدين دوس «اتحرك»';
     }
     if (game.phase !== 'road') return '';
     const dist = game.nextPos - game.d;
     const stop = lineOf(game).stops[game.nextIdx].short;
-    if (game.served > 0) return '';
-    if (dist <= 70) return 'فرامل! الراكب نازل هنا';
+    const wants = game.riders.some((r) => r.dest === game.nextIdx && !r.missed);
+    if (wants && dist <= 70) return 'فرامل! الراكب نازل هنا';
     const danger = game.obstacles.some((o) => !o.hit && (o.lane < 0 || Math.abs(o.lane - game.laneT) < 0.5) && o.pos - game.d > 20 && o.pos - game.d < 190);
     if (danger && game.speed > 30) return 'قدامك حاجة في حارتك — دوس «غيّر حارة»';
     if (game.missed > 0 && dist > 430) return 'فات الوقف! افرمل قبل العلامة الخضرا على الطريق';
-    if (dist > 430) return 'الوقف الجاي ' + stop + ' — العلامة الخضرا على الطريق';
-    if (dist > 70) return 'قربت من ' + stop + ': سيب البنزين واضغط فرامل';
+    if (!save.shifts && dist > 430) return 'الوقف الجاي ' + stop + ' — العلامة الخضرا على الطريق';
+    if (wants && dist > 70 && dist < 320) return 'قربت من ' + stop + ': سيب البنزين واضغط فرامل';
     return '';
+}
+
+function streetLabel(ctx: CanvasRenderingContext2D, text: string, cx: number, cy: number, color: string) {
+    ctx.save();
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.font = '800 11px "Cairo", Tahoma, sans-serif';
+    const w = ctx.measureText(text).width + 14;
+    ctx.fillStyle = 'rgba(16,31,39,0.82)';
+    roundPath(ctx, cx - w / 2, cy - 12, w, 17, 6);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.fillText(text, cx, cy + 1);
+    ctx.restore();
 }
 
 function renderHud() {
@@ -1216,13 +1256,13 @@ function renderHud() {
     const stopName = game.phase === 'stand' ? 'الموقف' : lineOf(game).stops[game.nextIdx].short;
     const mood = game.complaints > game.happyStops + 1 ? '😠' : game.complaints > game.happyStops ? '😐' : '🙂';
     const coach = coachLine();
-    const key = [game.money, game.riders.length, capacityOf(game), secs, stopName, wants, Math.round(game.damage), game.targetLane, goalInfo(game).progress, goalInfo(game).done, mood, game.streak, coach].join('|');
+    const key = [game.fares, game.money, game.riders.length, capacityOf(game), secs, stopName, wants, Math.round(game.damage), game.targetLane, goalInfo(game).progress, goalInfo(game).done, mood, game.streak, coach].join('|');
     if (key === hudKey) return;
     hudKey = key;
     hud.className = 'hud';
     hud.innerHTML =
         '<div class="hrow">' +
-        '<div class="chip"><i>أجرة الشيفت</i><b>' + game.money + '</b></div>' +
+        '<div class="chip"><i>أجرة الشيفت</i><b>' + game.fares + '</b></div>' +
         '<div class="chip"><i>الركاب</i><b>' + game.riders.length + '/' + capacityOf(game) + '</b></div>' +
         '<div class="chip' + (game.left < 15 ? ' warn' : '') + (game.lastLap ? ' lastlap' : '') + '"><i>الوقت</i><b>' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + '</b></div>' +
         '</div>' +
@@ -1233,7 +1273,7 @@ function renderHud() {
         '<span class="lanetag">' + (game.targetLane === 1 ? 'الحارة التانية' : 'الحارة الأولى') + '</span>' +
         '</div>' +
         (coach ? '<div class="coach">' + coach + '</div>' : '<div class="hrow2 goal' + (goalInfo(game).done ? ' done' : '') + '"><span>المهمة: <b>' + goalInfo(game).text + '</b></span><span class="lanetag">' + goalInfo(game).progress + '</span></div>') +
-        '<div class="hrow2"><span class="' + (game.damage >= 85 ? 'critlbl' : '') + '">' + (game.damage >= 85 ? 'هتسيبك' : game.damage >= 65 ? 'سمكرة ' + repairCost(game) + ' جنيه' : 'سمكرة') + '</span><span class="mood">' + mood + '</span><span class="dmg' + (game.damage >= 65 ? ' crit' : '') + '"><i style="width:' + Math.max(2, Math.round(game.damage)) + '%;background:' + (game.damage > 60 ? '#e0533f' : game.damage > 30 ? '#e0a12c' : '#2f9c8a') + '"></i></span></div>';
+        '<div class="hrow2"><span class="' + (game.damage >= 65 ? 'critlbl' : '') + '">' + (game.damage >= 85 ? 'هتسيبك · ' : '') + 'سمكرة ' + repairCost(game) + ' جنيه</span><span class="mood">' + mood + '</span><span class="dmg' + (game.damage >= 65 ? ' crit' : '') + '"><i style="width:' + Math.max(2, Math.round(game.damage)) + '%;background:' + (game.damage > 60 ? '#e0533f' : game.damage > 30 ? '#e0a12c' : '#2f9c8a') + '"></i></span></div>';
 }
 
 let laneKey = -1;
@@ -1261,9 +1301,13 @@ function renderStrip() {
     stripKey = key;
     const line = lineOf(game);
     strip.className = 'strip';
-    strip.innerHTML = line.stops
-        .map((st, i) => '<span class="stop' + (i < game.nextIdx ? ' done' : i === game.nextIdx ? ' now' : '') + '">' + st.short + '</span>')
-        .join('');
+    const shown: string[] = [];
+    for (let k = 0; k < 3; k++) {
+        const i = (game.nextIdx + k) % line.stops.length;
+        shown.push('<span class="stop' + (k === 0 ? ' now' : '') + '">' + line.stops[i].short + '</span>');
+    }
+    const rest = line.stops.length - 3;
+    strip.innerHTML = shown.join('') + (rest > 0 ? '<span class="stop more">و ' + rest + ' كمان</span>' : '');
     const now = strip.querySelector('.now') as HTMLElement | null;
     if (now) strip.scrollLeft = now.offsetLeft - strip.clientWidth / 2 + now.clientWidth / 2;
 }
@@ -1278,12 +1322,16 @@ function settle() {
     settled = true;
     const r = result(game);
     save.wallet = Math.max(0, save.wallet + r.total);
+    bumpPeak();
     save.pending = 0;
-    if (r.total > save.best) save.best = r.total;
+    const isBest = r.total > save.best;
+    if (isBest) save.best = r.total;
     save.shifts = (save.shifts || 0) + 1;
     save.condition = 100;
     writeSave(save);
     sayPool('bye', 'manadi', 0.5);
+    sfx.endcard();
+    if (isBest) setTimeout(() => sfx.newbest(), 700);
 }
 
 /* أجّل الصيانة: الفلوس ترجع في جيبك، لكن العربية تفضل مخبوطة */
@@ -1293,6 +1341,7 @@ function deferRepair() {
     if (r.repairs <= 0) return;
     repairDeferred = true;
     save.wallet = Math.max(0, save.wallet + r.repairs);
+    bumpPeak();
     save.condition = Math.max(5, 100 - Math.round(game.damage));
     writeSave(save);
     renderVeil();
@@ -1301,132 +1350,280 @@ function deferRepair() {
 
 /* ---------- كارت النتيجة للمشاركة ---------- */
 
-function shareCardData(): string {
-    const W = 720;
-    const H = 1120;
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const x = c.getContext('2d');
-    if (!x) return '';
+const CARD_URL = 'https://mostafaelmalkey.github.io/mahalla-microbus/';
+const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+function arPlural(n: number, one: string, two: string, few: string, many: string): string {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return n + ' ' + few;
+    return n + ' ' + many;
+}
+const pCrash = (n: number) => arPlural(n, 'خبطة واحدة', 'خبطتين', 'خبطات', 'خبطة');
+const pRider = (n: number) => arPlural(n, 'راكب واحد', 'راكبين', 'ركاب', 'راكب');
+const pStop = (n: number) => arPlural(n, 'وقفة واحدة', 'وقفتين', 'وقفات', 'وقفة');
+const pMissed = (n: number) => (n === 1 ? 'راكب واحد فات وقفه' : arPlural(n, '', 'راكبين فاتوا وقفهم', 'ركاب فاتوا وقفهم', 'راكب فاتوا وقفهم'));
+
+function cardDate(): string {
+    const d = new Date();
+    return d.getDate() + ' ' + MONTHS_AR[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function shareText(): string {
     const r = result(game);
-    const grd = x.createLinearGradient(0, 0, 0, H);
-    grd.addColorStop(0, '#24414e');
-    grd.addColorStop(0.55, '#12222a');
-    grd.addColorStop(1, '#0b171d');
-    x.fillStyle = grd;
-    x.fillRect(0, 0, W, H);
-    x.fillStyle = '#ffd479';
-    x.fillRect(0, 0, W, 10);
-    x.direction = 'rtl';
-    x.textAlign = 'center';
-    x.fillStyle = '#9fb0b6';
-    x.font = '700 26px Cairo, Tahoma, sans-serif';
-    x.fillText('ميكروباص المحلة الكبرى · شيفت ' + (save.shifts || 1), W / 2, 90);
-    x.fillStyle = '#f8f1e4';
-    x.font = '900 52px Cairo, Tahoma, sans-serif';
-    x.fillText(rating(game).title, W / 2, 168);
-    x.fillStyle = '#ffd479';
-    x.font = '900 150px Cairo, Tahoma, sans-serif';
-    x.fillText(String(r.total), W / 2, 336);
-    x.fillStyle = '#9fb0b6';
-    x.font = '700 36px Cairo, Tahoma, sans-serif';
-    x.fillText('جنيه في الشيفت', W / 2, 392);
-    x.fillStyle = '#f8f1e4';
-    x.font = '900 44px Cairo, Tahoma, sans-serif';
-    x.fillText(r.served + ' راكب وصّلتهم', W / 2, 452);
-    x.strokeStyle = 'rgba(255,255,255,0.16)';
-    x.lineWidth = 2;
+    return rating(game).title + ' — ' + r.total + ' جنيه في شيفت واحد على خط ' + lineOf(game).short + '. العب: ' + CARD_URL;
+}
+
+const busImg = (() => {
+    const im = new Image();
+    if (ART.bus) im.src = ART.bus;
+    return im;
+})();
+
+function busReady(): Promise<HTMLImageElement | null> {
+    if (!ART.bus) return Promise.resolve(null);
+    if (busImg.complete && busImg.naturalWidth > 0) return Promise.resolve(busImg);
+    return new Promise((res) => {
+        let done = false;
+        const fin = () => {
+            if (done) return;
+            done = true;
+            res(busImg.complete && busImg.naturalWidth > 0 ? busImg : null);
+        };
+        busImg.addEventListener('load', fin);
+        busImg.addEventListener('error', fin);
+        setTimeout(fin, 900);
+    });
+}
+
+function roundPath(x: CanvasRenderingContext2D, l: number, t: number, w: number, h: number, rad: number) {
+    const rr = Math.min(rad, h / 2, w / 2);
     x.beginPath();
-    x.moveTo(80, 492);
-    x.lineTo(W - 80, 492);
+    x.moveTo(l + rr, t);
+    x.lineTo(l + w - rr, t);
+    x.quadraticCurveTo(l + w, t, l + w, t + rr);
+    x.lineTo(l + w, t + h - rr);
+    x.quadraticCurveTo(l + w, t + h, l + w - rr, t + h);
+    x.lineTo(l + rr, t + h);
+    x.quadraticCurveTo(l, t + h, l, t + h - rr);
+    x.lineTo(l, t + rr);
+    x.quadraticCurveTo(l, t, l + rr, t);
+    x.closePath();
+}
+
+/* بيرسم محتوى الكارت على أي عرض، وبيرجّع الطول اللي اترسم */
+function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement | null): number {
+    const r = result(game);
+    const rate = rating(game);
+    const gi = goalInfo(game);
+    const S = W / 720;
+    const px = (n: number) => Math.round(n * S);
+    const font = (w: number, size: number) => w + ' ' + px(size) + 'px Cairo, Tahoma, sans-serif';
+    x.direction = 'rtl';
+    x.textBaseline = 'alphabetic';
+
+    x.fillStyle = '#ffd479';
+    x.fillRect(0, 0, W, px(10));
+
+    if (bus && bus.naturalWidth > 0) {
+        const bh = px(104);
+        const bw = Math.min(px(210), bh * (bus.naturalWidth / Math.max(1, bus.naturalHeight)));
+        x.drawImage(bus, px(44), px(30), bw, bh);
+    }
+    x.textAlign = 'right';
+    x.fillStyle = '#ffd479';
+    x.font = font(900, 36);
+    x.fillText('لعبة ميكروباص المحلة', W - px(44), px(74));
+    x.fillStyle = '#9fb0b6';
+    x.font = font(700, 26);
+    x.fillText('شيفت ' + Math.max(1, save.shifts || 1) + ' · ' + cardDate() + ' · الأسطى مصطفى', W - px(44), px(112));
+
+    let y = px(186);
+    const badge = 'دي لعبة على الموبايل، مش شغل حقيقي';
+    x.font = font(800, 26);
+    const badgeW = x.measureText(badge).width + px(40);
+    x.fillStyle = 'rgba(255,212,121,0.13)';
+    roundPath(x, (W - badgeW) / 2, y - px(30), badgeW, px(46), px(23));
+    x.fill();
+    x.fillStyle = '#ffd479';
+    x.textAlign = 'center';
+    x.fillText(badge, W / 2, y);
+
+    y += px(76);
+    x.fillStyle = '#f8f1e4';
+    x.font = font(900, 48);
+    x.fillText(rate.title, W / 2, y);
+
+    y += px(132);
+    x.fillStyle = '#ffd479';
+    x.font = font(900, 132);
+    x.fillText(String(r.total), W / 2, y);
+
+    y += px(44);
+    x.fillStyle = '#9fb0b6';
+    x.font = font(700, 32);
+    x.fillText('نتيجة الشيفت', W / 2, y);
+
+    y += px(38);
+    x.fillStyle = '#8ba0a8';
+    x.font = font(700, 23);
+    x.fillText('أجرة ' + r.fares + ' + بقشيش ' + r.tips + ' + مهمة ' + r.goalBonus + ' + سمعة ' + r.repMoney + ' − غرامات ' + r.fines + ' − سمكرة ' + r.repairs, W / 2, y);
+
+    y += px(60);
+    x.fillStyle = '#f8f1e4';
+    x.font = font(900, 42);
+    x.fillText(pRider(r.served) + ' وصّلتهم', W / 2, y);
+
+    y += px(34);
+    x.strokeStyle = 'rgba(255,255,255,0.16)';
+    x.lineWidth = Math.max(1, px(2));
+    x.beginPath();
+    x.moveTo(px(70), y);
+    x.lineTo(W - px(70), y);
     x.stroke();
+
     const rows: [string, string][] = [
-        ['ركاب نزّلوا', String(r.served)],
-        ['خبطات', String(r.crashes)],
-        ['وقوف فاتت', String(r.missed)],
-        ['بقشيش', String(r.tips) + ' جنيه'],
+        ['خبطات', pCrash(r.crashes)],
+        ['وقوف فاتت', pStop(r.missed)],
+        ['بقشيش', r.tips + ' جنيه'],
+        ['أطول سلسلة', '×' + r.streak],
     ];
-    x.font = '700 32px Cairo, Tahoma, sans-serif';
-    rows.forEach((row, i) => {
-        const y = 552 + i * 60;
+    y += px(54);
+    x.font = font(700, 30);
+    for (const row of rows) {
         x.textAlign = 'right';
         x.fillStyle = '#9fb0b6';
-        x.fillText(row[0], W - 100, y);
+        x.fillText(row[0], W - px(86), y);
         x.textAlign = 'left';
-        x.fillStyle = '#f8f1e4';
-        x.fillText(row[1], 100, y);
-    });
-    const wrap = (text: string, max: number): string[] => {
+        x.fillStyle = row[0] === 'خبطات' && r.crashes > 0 ? '#e0533f' : '#f8f1e4';
+        x.fillText(row[1], px(86), y);
+        y += px(52);
+    }
+
+    const wrap = (text: string, max: number, lines = 2): string[] => {
         const words = text.split(' ');
-        const lines: string[] = [];
+        const out: string[] = [];
         let cur = '';
         for (const w of words) {
             const t = cur ? cur + ' ' + w : w;
             if (x.measureText(t).width > max && cur) {
-                lines.push(cur);
+                out.push(cur);
                 cur = w;
             } else cur = t;
         }
-        if (cur) lines.push(cur);
-        return lines.slice(0, 2);
+        if (cur) out.push(cur);
+        return out.slice(0, lines);
     };
+
+    y += px(14);
     const best = bestMoment(r);
-    x.textAlign = 'center';
-    let y = 792;
     if (best) {
+        x.textAlign = 'center';
         x.fillStyle = '#67c3b1';
-        x.font = '800 30px Cairo, Tahoma, sans-serif';
-        x.fillText(best, W / 2, y);
-        y += 46;
+        x.font = font(800, 29);
+        for (const line of wrap(best, W - px(150))) {
+            x.fillText(line, W / 2, y);
+            y += px(40);
+        }
+        y += px(6);
     }
-    x.fillStyle = goalInfo(game).done ? '#67c3b1' : '#e0a12c';
-    x.font = '900 34px Cairo, Tahoma, sans-serif';
-    x.fillText('المهمة: ' + goalInfo(game).text + ' · ' + (goalInfo(game).done ? 'تمت' : 'ما تمتش'), W / 2, y);
-    y += 44;
+
+    x.textAlign = 'center';
+    x.fillStyle = gi.done ? '#67c3b1' : '#e0a12c';
+    x.font = font(900, 32);
+    for (const line of wrap('المهمة: ' + gi.text + ' · ' + (gi.done ? 'تمت +' + gi.bonus : 'ما تمتش'), W - px(140))) {
+        x.fillText(line, W / 2, y);
+        y += px(42);
+    }
+
     x.fillStyle = '#9fb0b6';
-    x.font = '700 28px Cairo, Tahoma, sans-serif';
+    x.font = font(700, 27);
     x.fillText(lineOf(game).name, W / 2, y);
-    y += 30;
-    x.font = '800 32px Cairo, Tahoma, sans-serif';
-    const lossLines = wrap(biggestLoss(r).loss, W - 150);
-    x.font = '800 28px Cairo, Tahoma, sans-serif';
-    const nextLines = wrap('المرة الجاية: ' + biggestLoss(r).next, W - 150);
-    const boxH = 34 + lossLines.length * 40 + nextLines.length * 36;
+    y += px(30);
+
+    const loss = biggestLoss(r);
+    x.font = font(800, 30);
+    const lossLines = wrap(loss.loss, W - px(150));
+    x.font = font(800, 27);
+    const nextLines = wrap('المرة الجاية: ' + loss.next, W - px(150));
+    const boxH = px(30) + lossLines.length * px(38) + nextLines.length * px(34);
     x.fillStyle = 'rgba(224,83,63,0.12)';
-    x.fillRect(56, y, W - 112, boxH);
+    roundPath(x, px(48), y, W - px(96), boxH, px(16));
+    x.fill();
     x.fillStyle = '#e0533f';
-    x.font = '800 32px Cairo, Tahoma, sans-serif';
-    lossLines.forEach((line, i) => x.fillText(line, W / 2, y + 44 + i * 40));
+    x.font = font(800, 30);
+    lossLines.forEach((line, i) => x.fillText(line, W / 2, y + px(40) + i * px(38)));
     x.fillStyle = '#ffd479';
-    x.font = '800 28px Cairo, Tahoma, sans-serif';
-    nextLines.forEach((line, i) => x.fillText(line, W / 2, y + 44 + lossLines.length * 40 + i * 36));
-    x.fillStyle = '#74868f';
-    x.font = '600 24px Cairo, Tahoma, sans-serif';
-    x.fillText('mostafaelmalkey.github.io/mahalla-microbus', W / 2, Math.min(H - 26, y + boxH + 44));
-    return c.toDataURL('image/png');
+    x.font = font(800, 27);
+    nextLines.forEach((line, i) => x.fillText(line, W / 2, y + px(40) + lossLines.length * px(38) + i * px(34)));
+    y += boxH + px(38);
+
+    if (save.best > 0) {
+        x.fillStyle = '#f8f1e4';
+        x.font = font(800, 30);
+        x.fillText('أعلى نتيجة عندي: ' + save.best + ' جنيه · تكسبني؟', W / 2, y);
+        y += px(40);
+    }
+
+    x.fillStyle = '#ffd479';
+    x.font = font(800, 34);
+    x.fillText('العب: mostafaelmalkey.github.io/mahalla-microbus', W / 2, y);
+    y += px(26);
+    return y;
+}
+
+function cardCanvas(square: boolean): HTMLCanvasElement {
+    const designW = square ? 1080 : 720;
+    const tmp = document.createElement('canvas');
+    tmp.width = designW;
+    tmp.height = 2400;
+    const tx = tmp.getContext('2d');
+    if (!tx) return tmp;
+    const bus = busImg.complete && busImg.naturalWidth > 0 ? busImg : null;
+    const usedH = paintCard(tx, designW, bus);
+    const out = document.createElement('canvas');
+    out.width = square ? 1080 : 720;
+    out.height = square ? 1080 : 1120;
+    const x = out.getContext('2d');
+    if (!x) return out;
+    const grd = x.createLinearGradient(0, 0, 0, out.height);
+    grd.addColorStop(0, '#24414e');
+    grd.addColorStop(0.55, '#12222a');
+    grd.addColorStop(1, '#0b171d');
+    x.fillStyle = grd;
+    x.fillRect(0, 0, out.width, out.height);
+    const scale = Math.min(1, (out.height - 12) / usedH);
+    const drawW = designW * scale;
+    const drawH = usedH * scale;
+    x.drawImage(tmp, 0, 0, designW, usedH, (out.width - drawW) / 2, Math.max(0, (out.height - drawH) / 2), drawW, drawH);
+    return out;
+}
+
+async function shareCardData(square = false): Promise<string> {
+    await busReady();
+    return cardCanvas(square).toDataURL('image/png');
 }
 
 function bestMoment(r: ReturnType<typeof result>): string {
-    if (r.streak >= 3) return 'أحسن حاجة: سلسلة ×' + r.streak + ' وقوف ورا بعض من غير خبطة';
-    if (r.happyStops >= 3) return 'أحسن حاجة: ' + r.happyStops + ' وقوف هادية والركاب مبسوطين';
+    if (r.streak >= 3) return 'أحسن حاجة: ' + pStop(r.streak) + ' ورا بعض من غير خبطة';
+    if (r.happyStops >= 3) return 'أحسن حاجة: ' + pStop(r.happyStops) + ' هادية والركاب مبسوطين';
     if (r.reputation >= 3) return 'أحسن حاجة: سمعة +' + r.reputation + ' على الطريق';
-    if (r.served >= 8) return 'أحسن حاجة: وصّلت ' + r.served + ' راكب';
+    if (r.served >= 8) return 'أحسن حاجة: وصّلت ' + pRider(r.served);
     return '';
 }
 
 function biggestLoss(r: ReturnType<typeof result>): { loss: string; next: string } {
     if (r.crashes >= 3) {
-        return { loss: 'أكبر خسارة: ' + r.crashes + ' خبطة وسمكرة ' + r.repairs + ' جنيه', next: 'خلي مسافة ورا التوك توك واستخدم الكلاكس قبل ما تعدي' };
+        return { loss: 'أكبر خسارة: ' + pCrash(r.crashes) + ' وسمكرة ' + r.repairs + ' جنيه', next: 'خلي مسافة ورا التوك توك واستخدم الكلاكس قبل ما تعدي' };
     }
     if (r.missed >= 3) {
-        return { loss: 'أكبر خسارة: ' + r.missed + ' راكب فاتوا وقفهم', next: 'اهدي قبل الوقف بـ 200 متر واقف في النص' };
+        return { loss: 'أكبر خسارة: ' + pMissed(r.missed), next: 'اهدي قبل الوقف واقف في نص الشارع' };
     }
     if (r.repairs >= 20 && r.repairs >= r.missed * 5) {
         return { loss: 'أكبر خسارة: سمكرة ' + r.repairs + ' جنيه', next: 'جرّب من غير خبطة، العربية بتاكل فلوس' };
     }
     if (r.missed > 0) {
-        return { loss: 'أكبر خسارة: ' + r.missed + ' راكب فاتوا وقفهم', next: 'خد بالك من الوقف الجاي ووقّف قبله بشوية' };
+        return { loss: 'أكبر خسارة: ' + pMissed(r.missed), next: 'خد بالك من الوقف الجاي ووقّف قبله بشوية' };
     }
     if (r.tips < 6) {
         return { loss: 'أكبر خسارة: بقشيش قليل (' + r.tips + ' جنيه)', next: 'اهدي قبل الوقف عشان الركاب يدفعوا بقشيش' };
@@ -1438,11 +1635,13 @@ function renderVeil() {
     if (phase === 'menu') {
         veil.className = 'veil show';
         const routes = LINES.map((l, i) => {
-            const locked = save.wallet < l.unlock;
+            const held = heldMoney();
+            const locked = held < l.unlock;
             return (
                 '<button class="route' + (locked ? ' locked' : '') + '" type="button" data-line="' + i + '"' + (locked ? ' disabled' : '') + '>' +
                 '<span class="badge" style="--c:' + (LINE_COLOR[i] || '#2f9c8a') + '">' + (AR_NUM[i] || i + 1) + '</span>' +
-                '<span class="rb"><b>' + l.name + '</b><i>' + (locked ? 'مقفول · ناقص ' + (l.unlock - save.wallet) + ' جنيه في الجيب' : l.note) + '</i></span>' +
+                '<span class="rb"><b>' + l.name + '</b><i>' + (locked ? 'محتاج ' + (l.unlock - held) + ' جنيه كمان' : l.note) + '</i>' +
+                '<em class="econ">' + (locked ? 'لما توصل ' + l.unlock + ' جنيه، الخط بيفضل مفتوح على طول' : l.econ) + '</em></span>' +
                 '<span class="chev">' + (locked ? '🔒' : '←') + '</span></button>'
             );
         }).join('');
@@ -1450,7 +1649,7 @@ function renderVeil() {
             '<div class="sheet">' +
             '<div class="hero">' +
             (ART.bus ? '<img class="art" src="' + ART.bus + '" alt="">' : '') +
-            '<div><p class="kick">سرفيس المحلة الكبرى</p><h1 class="t">ميكروباص المحلة</h1>' +
+            '<div><p class="kick">المحلة الكبرى · لعبة</p><h1 class="t">ميكروباص المحلة</h1>' +
             '<p class="tag">لمّ الركاب من الموقف، وقّف في وقفهم، وخد الأجرة والبقشيش. الشيفت 5 دقايق.</p></div>' +
             '</div>' +
             '<div class="stats">' +
@@ -1470,11 +1669,15 @@ function renderVeil() {
             '<div><b>2</b><span>وقّف عند الوقف اللي راكبه نازل فيه، ونزّله وخد الأجرة.</span></div>' +
             '<div><b>3</b><span>خلي بالك من التكاتك والحفر، والوقفة الهادية بتاخد بقشيش.</span></div>' +
             '<div><b>4</b><span>الحارة الأولى فيها فرش وتكاتك واقفة، والتانية أسرع بس فيها عربيات جاية في وشك.</span></div>' +
+            '<div><b>5</b><span>المنافس واقف معاك في الموقف — لو سبقك بياخد الراكب.</span></div>' +
+            '<div><b>6</b><span>اللجنة بتغرّمك 15 جنيه لو عدّيت عليها بسرعة، والزفة واخدة نص الشارع.</span></div>' +
+            '<div><b>7</b><span>الراكب الزعلان (من خبطة أو كلاكس في وشه) مش بيديك بقشيش، والوقفة الهادية بتجيب بقشيش وسلسلة.</span></div>' +
+            '<div><b>8</b><span>آخر دقيقة في الشيفت الأجرة بتبقى ونص.</span></div>' +
             '</div>' +
             '</details>' +
             '<details class="more">' +
             '<summary>عن الخط والأرقام</summary>' +
-            '<p class="fine">خط البحر متأكد من جوجل ماب: ميدان الشون ← شارع البحر (1.4 كم) ← شارع شكري القوتلي ← شارع الفريق رضا حافظ (الجلاء سابقاً) ← شارع السيد أبو راضي ← المشحمة، 2.6 كم. خط الميناء البري على القرى (عياش، شبرا ملكان، الهياتم، صفط تراب، بلقينا) وخط طنطا من مصادر محلية، وترتيب وقوفهم تقريبي. الأجرة والأرقام تقديرية، ومفيش فلوس حقيقية.</p>' +
+            '<p class="fine">خط البحر مأخوذ من جوجل ماب: ميدان الشون ← شارع البحر (1.4 كم) ← شارع شكري القوتلي ← شارع الفريق رضا حافظ (اللي كان اسمه الجلاء) ← شارع السيد أبو راضي ← المشحمة، 2.6 كم. خط الميناء البري على القرى (عياش، شبرا ملكان، الهياتم، صفط تراب، بلقينا) وخط طنطا من مصادر محلية، وترتيب وقوفهم تقريبي. الأجرة والأرقام تقديرية، ومفيش فلوس حقيقية.</p>' +
             '</details>' +
             '</div>';
         for (const b of Array.from(veil.querySelectorAll('.route'))) {
@@ -1504,42 +1707,44 @@ function renderVeil() {
             return '<button class="up' + (can ? '' : ' off') + '" type="button" data-up="' + k + '"' + (can ? '' : ' disabled') + '>' +
                 '<b>' + UPGRADE_LABEL[k] + '</b><span class="lvl">' + dots + '</span>' +
                 '<span class="eff">' + (level >= max ? 'وصل لآخره' : upgradeEffect(k, level)) + '</span>' +
-                '<em>' + (level >= max ? 'خلص' : cost + ' جنيه') + '</em></button>';
+                '<em>' + (level >= max ? 'مكتمل' : cost + ' جنيه') + '</em></button>';
         }).join('');
         veil.innerHTML =
             '<div class="sheet">' +
             '<p class="kick">الشيفت #' + Math.max(1, save.shifts) + ' · ' + lineOf(game).name + '</p>' +
             '<h1 class="t">' + rate.title + '</h1>' +
-            '<div class="purse"><b>' + r.total + '</b><i>جنيه</i></div>' +
-            '<p class="fine">هدف الشيفت كان: ' + r.goal + '</p>' +
+            '<div class="purse"><b>' + r.total + '</b><i>نتيجة الشيفت</i></div>' +
+            '<p class="fine">أجرة ' + r.fares + ' + بقشيش ' + r.tips + ' + مهمة ' + r.goalBonus + ' + سمعة ' + r.repMoney + ' − غرامات ' + r.fines + ' − سمكرة ' + r.repairs + '</p>' +
             '<div class="bd">' +
             '<div><i>أجرة</i><b class="pos">' + r.money + '</b></div>' +
             '<div><i>بقشيش</i><b class="pos">' + r.tips + '</b></div>' +
+            '<div><i>غرامات وتعويضات</i><b class="' + (r.fines > 0 ? 'neg' : '') + '">' + (r.fines > 0 ? '-' : '') + r.fines + '</b></div>' +
             '<div><i>سمكرة وحفر</i><b class="' + (r.repairs > 0 ? 'neg' : '') + '">' + (r.repairs > 0 ? '-' : '') + r.repairs + '</b></div>' +
             '<div><i>ركاب نزّلوا</i><b>' + r.served + '</b></div>' +
-            '<div><i>وقوف فاتت</i><b class="' + (r.missed > 0 ? 'neg' : '') + '">' + r.missed + '</b></div>' +
+            '<div><i>وقفات فاتت</i><b class="' + (r.missed > 0 ? 'neg' : '') + '">' + pMissed(r.missed) + '</b></div>' +
             '<div><i>سمعة</i><b class="pos">+' + r.reputation + '</b></div>' +
             '<div><i>فلوس السمعة</i><b class="pos">+' + r.repMoney + '</b></div>' +
+            '<p class="fine">كل نقطة سمعة = 2 جنيه في آخر الشيفت.</p>' +
             '<div><i>وقوف هادية</i><b>' + r.happyStops + '</b></div>' +
             '<div><i>أطول سلسلة</i><b class="pos">×' + r.streak + '</b></div>' +
-            '<div><i>أحسن وقف</i><b class="pos">' + (r.bestStop || '—') + '</b></div>' +
-            '<div><i>هدف الشيفت</i><b class="' + (r.goalBonus > 0 ? 'pos' : 'neg') + '">' + (r.goalBonus > 0 ? 'اتحقق +' + r.goalBonus : 'ما اتحققش') + '</b></div>' +
-            '<div><i>خبطات</i><b class="' + (r.crashes > 0 ? 'neg' : '') + '">' + r.crashes + '</b></div>' +
+            '<div><i>أحسن وقف</i><b class="pos">' + (r.bestStop || 'مفيش') + '</b></div>' +
+            '<div><i>المهمة</i><b class="' + (r.goalBonus > 0 ? 'pos' : 'neg') + '">' + (r.goalBonus > 0 ? '✓ ' : '✗ ') + r.goal + '</b></div>' +
+            '<div><i>خبطات</i><b class="' + (r.crashes > 0 ? 'neg' : '') + '">' + pCrash(r.crashes) + '</b></div>' +
             '</div>' +
             '<div class="fixbox">' +
-            '<p class="label">العربية مخبوطة ' + Math.round(game.damage) + '% · حالة العربية في الجراج ' + Math.round(save.condition) + '%</p>' +
+            '<p class="label">العربية مخبوطة ' + Math.round(game.damage) + '% · السمكرة ' + r.repairs + ' جنيه</p>' +
             (r.repairs > 0
                 ? repairDeferred
                     ? '<p class="fine">أجّلت الصيانة وخدت ' + r.repairs + ' جنيه في جيبك. الشيفت الجاي هتبدأ والسمكرة ' + Math.round(game.damage) + '% والعربية أضعف.</p>'
-                    : '<button id="defer" class="cta ghost" type="button">أجّل الصيانة وخد ' + r.repairs + ' جنيه</button><p class="fine">لو أجّلت، الصيانة مش هتتخصم من الشيفت، بس العربية هتفضل مخبوطة وتجري أبطأ في الشيفت الجاي.</p>'
+                    : '<button id="defer" class="cta ghost" type="button">أجّل الصيانة وخد ' + r.repairs + ' جنيه</button><p class="fine">لو أجّلت، الـ' + r.repairs + ' جنيه هتفضل في جيبك، بس العربية هتفضل مخبوطة وهتجري أبطأ في الشيفت الجاي.</p>'
                 : '<p class="fine">العربية سليمة، مفيش صيانة.</p>') +
             '</div>' +
+            '<button id="share" class="cta" type="button">شارك النتيجة</button>' +
+            '<div id="cardbox" class="cardbox"></div>' +
             '<p class="label">طوّر العربية · في جيبك ' + save.wallet + ' جنيه</p>' +
             '<div class="shop">' + shop + '</div>' +
-            '<p class="fine">كل جنيه في الترقية مش في الصيانة. الرمادي محتاج فلوس أكتر في الجيب.</p>' +
+            '<p class="fine">كل جنيه في الترقية مش في الصيانة. الزرار الرمادي معناه إن معاكش فلوس كفاية.</p>' +
             '<p class="fine">' + biggestLoss(r).loss + ' · المرة الجاية: ' + biggestLoss(r).next + '</p>' +
-            '<button id="share" class="cta ghost" type="button">شارك النتيجة</button>' +
-            '<div id="cardbox" class="cardbox"></div>' +
             '<button id="again" class="cta" type="button">شيفت تاني</button>' +
             '<p class="fine">أعلى نتيجة: ' + save.best + ' جنيه. التقدم محفوظ على الجهاز.</p>' +
             '</div>';
@@ -1549,8 +1754,14 @@ function renderVeil() {
                 const level = save.upgrades[k];
                 const cost = UPGRADE_COST[k] * (level + 1);
                 if (level >= UPGRADE_MAX[k] || save.wallet < cost) return;
+                const before = heldMoney();
+                const openedBefore = LINES.filter((l) => l.unlock > 0 && before >= l.unlock).length;
                 save.wallet -= cost;
                 save.upgrades[k] = level + 1;
+                bumpPeak();
+                const openedAfter = LINES.filter((l) => l.unlock > 0 && heldMoney() >= l.unlock).length;
+                if (openedAfter > openedBefore) sfx.unlock();
+                else sfx.buy();
                 writeSave(save);
                 game.upgrades = save.upgrades;
                 renderVeil();
@@ -1564,28 +1775,106 @@ function renderVeil() {
             game.phase = 'menu';
         });
         (document.getElementById('share') as HTMLButtonElement).addEventListener('click', () => {
-            const data = shareCardData();
-            if (!data) return;
-            const box = document.getElementById('cardbox') as HTMLDivElement;
-            box.innerHTML = '<img class="cardimg" src="' + data + '" alt="كارت النتيجة"><p class="fine">اضغط مطول على الكارت وحفظه أو ابعته واتساب.</p>';
-            box.classList.add('show');
-            try {
-                const bin = atob(data.split(',')[1]);
-                const bytes = new Uint8Array(bin.length);
-                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-                const file = new File([bytes], 'mahalla-microbus.png', { type: 'image/png' });
-                const nav = navigator as unknown as { canShare?: (d: unknown) => boolean; share?: (d: unknown) => Promise<void> };
-                if (nav.share && nav.canShare && nav.canShare({ files: [file] })) {
-                    void nav.share({ files: [file], text: 'أسطى المحلة' });
-                }
-            } catch {
-                /* المتصفح مش بيدعم المشاركة */
-            }
+            void doShare();
         });
     } else {
         veil.className = 'veil';
         veil.innerHTML = '';
     }
+}
+
+async function doShare() {
+    const box = document.getElementById('cardbox') as HTMLDivElement | null;
+    if (!box) return;
+    const data = await shareCardData(false);
+    if (!data) return;
+    const txt = shareText();
+    box.innerHTML =
+        '<img class="cardimg" src="' + data + '" alt="كارت النتيجة">' +
+        '<div class="sharerow">' +
+        '<button id="copyshare" class="cta ghost" type="button">انسخ الكلام</button>' +
+        '<a class="cta ghost" id="washare" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(txt) + '">ابعتها واتساب</a>' +
+        '<a class="cta ghost" id="dlshare" download="mahalla-microbus.png" href="' + data + '">نزّل الصورة</a>' +
+        '<button id="sqshare" class="cta ghost" type="button">نسخة مربعة 1080</button>' +
+        '</div>' +
+        '<p class="fine">' + txt + '</p>';
+    box.classList.add('show');
+
+    const copyBtn = document.getElementById('copyshare') as HTMLButtonElement | null;
+    if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+            const done = () => {
+                copyBtn.textContent = 'اتنسخ ✓';
+            };
+            const fallback = () => {
+                const ta = document.createElement('textarea');
+                ta.value = txt;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    done();
+                } catch {
+                    /* مفيش نسخ */
+                }
+                ta.remove();
+            };
+            const nav = navigator as unknown as { clipboard?: { writeText?: (t: string) => Promise<void> } };
+            if (nav.clipboard && nav.clipboard.writeText) {
+                nav.clipboard.writeText(txt).then(done).catch(fallback);
+            } else fallback();
+        });
+    }
+    const sqBtn = document.getElementById('sqshare') as HTMLButtonElement | null;
+    if (sqBtn) {
+        sqBtn.addEventListener('click', () => {
+            void (async () => {
+                const sq = await shareCardData(true);
+                if (!sq) return;
+                sqBtn.textContent = 'النسخة المربعة ✓';
+                box.insertAdjacentHTML('beforeend', '<p class="fine">نسخة 1080×1080 للفيد:</p><img class="cardimg" src="' + sq + '" alt="نسخة مربعة">');
+            })();
+        });
+    }
+    try {
+        const bin = atob(data.split(',')[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const file = new File([bytes], 'mahalla-microbus.png', { type: 'image/png' });
+        const nav = navigator as unknown as { canShare?: (d: unknown) => boolean; share?: (d: unknown) => Promise<void> };
+        if (nav.share && nav.canShare && nav.canShare({ files: [file] })) {
+            void nav.share({ files: [file], text: txt });
+        }
+    } catch {
+        /* المتصفح مش بيدعم المشاركة */
+    }
+}
+
+let paused = false;
+const pauseBtn = document.getElementById('pauseBtn') as HTMLButtonElement | null;
+const pauseBox = document.getElementById('pausebox') as HTMLDivElement | null;
+const pauseGo = document.getElementById('pausego') as HTMLButtonElement | null;
+const pauseExit = document.getElementById('pauseexit') as HTMLButtonElement | null;
+function openPause() {
+    if (!pauseBox) return;
+    paused = true;
+    pauseBox.classList.add('show');
+}
+function closePause() {
+    if (!pauseBox) return;
+    paused = false;
+    pauseBox.classList.remove('show');
+}
+if (pauseBtn) pauseBtn.addEventListener('click', openPause);
+if (pauseGo) pauseGo.addEventListener('click', closePause);
+if (pauseExit) {
+    pauseExit.addEventListener('click', () => {
+        closePause();
+        game.started = true;
+        game.left = 0.001;
+    });
 }
 
 let last = performance.now();
@@ -1601,7 +1890,7 @@ function frame(now: number) {
         console.error('frame error', e);
         (window as any).__fe = msg + ' | ' + (e instanceof Error ? (e.stack || '').split('\n').slice(0, 3).join(' ~ ') : '');
         if (frameErrors <= 2) {
-            game.toast = { text: 'خطأ في اللعبة: ' + msg, until: game.time + 6 };
+            game.toast = { text: 'حصل خطأ في اللعبة، اعمل تحديث للصفحة وكمّل', until: game.time + 6 };
         }
     }
     requestAnimationFrame(frame);
@@ -1610,6 +1899,7 @@ function frame(now: number) {
 function tick(now: number) {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
+    if (paused) return;
     const t = now / 1000;
     const crashesBefore = game.crashes;
     const damageBefore = game.damage;
@@ -1623,7 +1913,7 @@ function tick(now: number) {
     }
     if (!warnedDamage && game.damage >= 30 && game.phase === 'road' && game.started) {
         warnedDamage = true;
-        game.toast = { text: 'العربية مخبوطة ' + Math.round(game.damage) + '% من الشيفت اللي فات، هتكون أبطأ', until: game.time + 3 };
+        game.toast = { text: 'العربية مخبوطة ' + Math.round(game.damage) + '% من الشيفت اللي فات، هتبقى أبطأ', until: game.time + 3 };
     }
     if (game.crashes > crashesBefore && now - lastCrash > 300) {
         lastCrash = now;
@@ -1667,8 +1957,8 @@ function tick(now: number) {
         spoken.add(game.shout.until);
         if (game.phase === 'road' && game.shout.text.indexOf('على اليمين') >= 0) sayPool('getOff', 'rider', 0.8);
     }
-    if (t > farHornAt) {
-        farHornAt = t + 9 + Math.random() * 10;
+    if ((game.phase === 'road' || game.phase === 'stand') && t > farHornAt) {
+        farHornAt = t + 26 + Math.random() * 26;
         sfx.farHorn();
     }
     if (game.phase !== phase) {
@@ -1718,7 +2008,10 @@ window.addEventListener('pointerdown', () => {
 
 muteBtn.addEventListener('click', toggleMute);
 muteBtn.textContent = muted ? '🔇' : '🔊';
-muteBtn.classList.toggle('off', muted);
+muteBtn.title = muted ? 'الصوت مكتوم' : 'الصوت شغّال';
+    muteBtn.setAttribute('aria-label', muted ? 'الصوت مكتوم' : 'الصوت شغّال');
+    muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    muteBtn.classList.toggle('off', muted);
 renderVeil();
 renderPad();
 requestAnimationFrame(frame);
