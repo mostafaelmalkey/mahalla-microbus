@@ -2312,7 +2312,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   var lastT = 0;
   var fxFreeze = null;
   function drawCrashFx(ctx2, g, t) {
-    const since = t - crashAt;
+    const since = fxFreeze !== null ? fxFreeze : t - crashAt;
     if (since < 0.12) {
       ctx2.fillStyle = "rgba(255,248,232," + (0.55 * (1 - since / 0.12)).toFixed(3) + ")";
       ctx2.fillRect(0, -YOFF, VW, VH + YOFF);

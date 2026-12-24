@@ -1118,7 +1118,7 @@ let fxFreeze: number | null = null;
 
 
 function drawCrashFx(ctx: CanvasRenderingContext2D, g: Game, t: number) {
-    const since = t - crashAt;
+    const since = fxFreeze !== null ? fxFreeze : t - crashAt;
     if (since < 0.12) {
         ctx.fillStyle = 'rgba(255,248,232,' + (0.55 * (1 - since / 0.12)).toFixed(3) + ')';
         ctx.fillRect(0, -YOFF, VW, VH + YOFF);
