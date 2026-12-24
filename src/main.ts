@@ -1373,6 +1373,7 @@ function deferRepair() {
 
 const CARD_URL = 'https://mostafaelmalkey.github.io/mahalla-microbus/';
 const VERSION = 'mb-v14';
+(window as unknown as { __qr?: string[] }).__qr = QR_ROWS;
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
 function arPlural(n: number, one: string, two: string, few: string, many: string): string {
