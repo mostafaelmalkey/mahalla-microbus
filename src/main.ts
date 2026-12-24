@@ -577,7 +577,7 @@ function setMuted(muted: boolean) {
 
 /* ---------- الرسم ---------- */
 
-const BG_H = 240;
+const BG_H = 190;
 let BG_W = 500;
 
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -605,10 +605,8 @@ const SHOP_SIGNS: ShopSign[] = [
     { x0: 1102, x1: 1305, y0: 379, y1: 436, name: 'صيدلية الشفاء', desc: 'أدوية ومستلزمات',   bg: '#b8ada1', bg2: '#9a8f84', fg: '#22386b', fg2: '#3b342c' },
 ];
 
-function drawShopSigns(ctx: CanvasRenderingContext2D, base: number, upH: number, lowH: number) {
+function drawShopSigns(ctx: CanvasRenderingContext2D, base: number, oy: number, sy: number) {
     const sx = BG_W / SIGN_ART_W;
-    const sy = lowH / SIGN_ART_H;
-    const oy = ROAD_TOP - BG_H + upH;
     ctx.save();
     for (const s of SHOP_SIGNS) {
         const X = base + s.x0 * sx;
@@ -670,20 +668,26 @@ function drawStreet(ctx: CanvasRenderingContext2D, d: number) {
     const srcH = img.naturalHeight;
     const srcW = img.naturalWidth;
     const splitY = Math.round(srcH * 0.60);
-    const upH = (BG_H * splitY) / srcH;
-    const lowH = BG_H - upH;
+    // سما الصورة نفسها بتتقص من فوق (أول 110 صف): الصورة مبتوصلش لسما حقيقية،
+    // فبنبدأ من عند خط السطوح والسما المرسومة هي اللي بتقعد فوقه.
+    const srcTop = 110;
+    const scale = BG_W / srcW;
+    const stripH = (srcH - srcTop) * scale;
+    const stripTop = ROAD_TOP - stripH;
+    const upH = (splitY - srcTop) * scale;
+    const lowH = (srcH - splitY) * scale;
     // التكرار بيغطي الشاشة كلها: وشوش العمار بتتعكس بالتبادل، والمحلات بتفضل مقروءة
     const k1 = Math.ceil((VW + off) / BG_W) + 1;
     for (let k = -1; k < k1; k++) {
         const base = k * BG_W - off;
         const mirror = ((k % 2) + 2) % 2 === 1;
         ctx.save();
-        ctx.translate(mirror ? base + BG_W : base, ROAD_TOP - BG_H);
+        ctx.translate(mirror ? base + BG_W : base, stripTop);
         if (mirror) ctx.scale(-1, 1);
-        ctx.drawImage(img, 0, 0, srcW, splitY, 0, 0, BG_W, upH);
+        ctx.drawImage(img, 0, srcTop, srcW, splitY - srcTop, 0, 0, BG_W, upH);
         ctx.restore();
-        ctx.drawImage(img, 0, splitY, srcW, srcH - splitY, base, ROAD_TOP - BG_H + upH, BG_W, lowH);
-        drawShopSigns(ctx, base, upH, lowH);
+        ctx.drawImage(img, 0, splitY, srcW, srcH - splitY, base, stripTop + upH, BG_W, lowH);
+        drawShopSigns(ctx, base, stripTop + upH, scale);
     }
     const dust = ctx.createLinearGradient(0, ROAD_TOP - 60, 0, ROAD_TOP);
     dust.addColorStop(0, 'rgba(226,208,180,0)');
@@ -2443,7 +2447,7 @@ function deferRepair() {
 /* ---------- كارت النتيجة للمشاركة ---------- */
 
 const CARD_URL = 'https://mostafaelmalkey.github.io/mahalla-microbus/';
-const VERSION = 'mb-v17';
+const VERSION = 'mb-v18';
 (window as unknown as { __qr?: string[] }).__qr = QR_ROWS;
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
