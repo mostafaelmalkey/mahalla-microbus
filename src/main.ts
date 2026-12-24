@@ -850,6 +850,11 @@ function drawObstacle(ctx: CanvasRenderingContext2D, sx: number, o: Obstacle, t:
     ctx.scale(0.86, 0.86);
     ctx.translate(-sx, -bottom);
     drawObstacleAt(ctx, sx, o, t);
+    // السما البعيدة آخر حاجة، فوق صورة الشارع
+    ctx.save();
+    ctx.translate(0, -YOFF);
+    drawSkyline(ctx);
+    ctx.restore();
     ctx.restore();
 }
 
@@ -1423,11 +1428,6 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     ctx.fillRect(0, 0, VW, ROAD_TOP);
 
     drawStreet(ctx, g.d);
-    // السما البعيدة بتترسم بعد صورة الشارع، وإلا الصورة تغطيها
-    ctx.save();
-    ctx.translate(0, -YOFF);
-    drawSkyline(ctx);
-    ctx.restore();
 
     ctx.fillStyle = '#d9d0c3';
     ctx.fillRect(0, WALK_Y, VW, ROAD_TOP - WALK_Y);

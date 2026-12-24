@@ -2043,6 +2043,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     ctx2.scale(0.86, 0.86);
     ctx2.translate(-sx, -bottom);
     drawObstacleAt(ctx2, sx, o, t);
+    ctx2.save();
+    ctx2.translate(0, -YOFF);
+    drawSkyline(ctx2);
+    ctx2.restore();
     ctx2.restore();
   }
   function drawObstacleAt(ctx2, sx, o, t) {
@@ -2519,10 +2523,6 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     ctx2.fillStyle = sky;
     ctx2.fillRect(0, 0, VW, ROAD_TOP);
     drawStreet(ctx2, g.d);
-    ctx2.save();
-    ctx2.translate(0, -YOFF);
-    drawSkyline(ctx2);
-    ctx2.restore();
     ctx2.fillStyle = "#d9d0c3";
     ctx2.fillRect(0, WALK_Y, VW, ROAD_TOP - WALK_Y);
     ctx2.strokeStyle = "rgba(140,126,112,0.35)";
