@@ -1598,7 +1598,7 @@ function paintCard(x: CanvasRenderingContext2D, W: number, bus: HTMLImageElement
     /* كود QR في الركن، واللينك جنبه */
     const qn = QR_ROWS.length;
     const qs = px(146);
-    const pad = px(9);
+    const pad = Math.ceil((qs / qn) * 4.2);
     const qx = px(44);
     const qy = y - px(30);
     x.fillStyle = '#ffffff';

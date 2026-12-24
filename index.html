@@ -2625,7 +2625,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
     const qn = QR_ROWS.length;
     const qs = px(146);
-    const pad2 = px(9);
+    const pad2 = Math.ceil(qs / qn * 4.2);
     const qx = px(44);
     const qy = y - px(30);
     x.fillStyle = "#ffffff";
