@@ -573,7 +573,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       return;
     }
     g.targetLane = g.targetLane === 0 ? 1 : 0;
-    g.toast = { text: g.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" : "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649", until: g.time + 1 };
+    g.toast = { text: g.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0645\u0642\u0627\u0628\u0644\u0629\u060C \u062E\u062F \u0628\u0627\u0644\u0643 \u0645\u0646 \u0627\u0644\u062C\u0627\u064A" : "\u0631\u062C\u0639\u062A \u0644\u062D\u0627\u0631\u062A\u0643", until: g.time + 1.2 };
   }
   function honk(g) {
     if (g.phase === "stand") {
@@ -752,7 +752,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       const kind = roll < 0.45 ? "toktok" : roll < 0.8 ? "cart" : "car";
       const speed = kind === "cart" ? 40 + Math.random() * 25 : kind === "toktok" ? 65 + Math.random() * 35 : 95 + Math.random() * 40;
       const laneBias = Math.random();
-      const lane = kind === "cart" || kind === "pedestrian" ? laneBias < 0.72 ? 0 : 1 : laneBias < 0.62 ? 1 : 0;
+      const lane = kind === "cart" || kind === "pedestrian" ? laneBias < 0.85 ? 0 : 1 : laneBias < 0.75 ? 0 : 1;
       g.obstacles.push({ pos: g.d + 560 + Math.random() * 260, kind, speed, w: kind === "car" ? 76 : kind === "cart" ? 60 : 46, hit: false, lane, cutting: 0 });
       if (Math.random() < 0.22) {
         g.obstacles.push({ pos: g.d + 760 + Math.random() * 320, kind: "lorry", speed: 0, w: 104, hit: false, lane: Math.random() < 0.7 ? 1 : 0, cutting: 0 });
@@ -763,8 +763,11 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       if (Math.random() < 0.16) {
         g.obstacles.push({ pos: g.d + 620 + Math.random() * 260, kind: "pedestrian", speed: 0, w: 30, hit: false, lane: Math.random() < 0.5 ? 0 : 1, cutting: 0 });
       }
-      if (Math.random() < 0.18 - 0.15 * g.calm) {
-        g.obstacles.push({ pos: g.d + 1100 + Math.random() * 400, kind: "oncoming", speed: -150, w: 80, hit: false, lane: 1, cutting: 0 });
+      if (Math.random() < 0.34 - 0.28 * g.calm) {
+        g.obstacles.push({ pos: g.d + 900 + Math.random() * 500, kind: "oncoming", speed: -150, w: 80, hit: false, lane: 1, cutting: 0 });
+        if (Math.random() < 0.3) {
+          g.obstacles.push({ pos: g.d + 1250 + Math.random() * 500, kind: "oncoming", speed: -135, w: 80, hit: false, lane: 1, cutting: 0 });
+        }
       }
     }
     while (g.d + 900 > g.nextHazard) {
@@ -1614,6 +1617,57 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (p < 0.84) return { color: "255,170,110", alpha: (p - 0.62) * 0.75, night: 0 };
     return { color: "32,40,80", alpha: 0.2 + (p - 0.84) * 1.4, night: Math.min(1, (p - 0.8) * 4) };
   }
+  function hash01(n) {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+  function drawRoadside(ctx2, d) {
+    const farStep = 185;
+    const i0 = Math.floor((d - 90) / farStep);
+    for (let i = i0; i < i0 + 4; i++) {
+      const h = hash01(i * 2.3);
+      const pos = i * farStep + h * 70;
+      const sx = BUSX - (pos - d);
+      if (sx < -80 || sx > VW + 80) continue;
+      const bottom = ROAD_TOP + 5;
+      ctx2.fillStyle = "rgba(37,31,33,0.16)";
+      ctx2.beginPath();
+      ctx2.ellipse(sx, bottom, 22, 3, 0, 0, Math.PI * 2);
+      ctx2.fill();
+      if (h < 0.4) {
+        if (ready("car")) sprite(ctx2, "car", sx, bottom, 34, true);
+      } else if (h < 0.62) {
+        if (ready("tuktuk")) sprite(ctx2, "tuktuk", sx, bottom, 27, true);
+      } else if (h < 0.74) {
+        ctx2.fillStyle = "#a9855c";
+        rr(ctx2, sx - 16, bottom - 15, 32, 13, 3);
+        ctx2.fill();
+        ctx2.fillStyle = "#d8a13c";
+        ctx2.beginPath();
+        ctx2.arc(sx - 6, bottom - 16, 5, 0, Math.PI * 2);
+        ctx2.arc(sx + 5, bottom - 17, 4.5, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.fillStyle = "#6f8f4e";
+        ctx2.beginPath();
+        ctx2.arc(sx + 11, bottom - 15, 3.6, 0, Math.PI * 2);
+        ctx2.fill();
+      }
+    }
+    ctx2.fillStyle = "#cfc4b4";
+    ctx2.fillRect(0, 258, VW, VH - 258);
+    ctx2.fillStyle = "#a99d8d";
+    ctx2.fillRect(0, 258, VW, 2);
+    const nearStep = 145;
+    const j0 = Math.floor((d - 60) / nearStep);
+    for (let j = j0; j < j0 + 4; j++) {
+      const h = hash01(j * 5.1 + 7);
+      if (h > 0.6) continue;
+      const pos = j * nearStep + h * 120;
+      const sx = BUSX - (pos - d);
+      if (sx < -30 || sx > VW + 30) continue;
+      drawPerson(ctx2, sx, 268, Math.round(h * 10), 21);
+    }
+  }
   function draw(ctx2, canvas2, g, t) {
     const cssW = canvas2.clientWidth || 320;
     const cssH = cssW * VH / VW;
@@ -1639,9 +1693,15 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     ctx2.fillRect(0, ROAD_TOP - 2, VW, 2);
     ctx2.fillStyle = C.road;
     ctx2.fillRect(0, ROAD_TOP, VW, VH - ROAD_TOP);
-    const dashOff = g.d % 60;
-    ctx2.fillStyle = C.line;
-    for (let x = -60 + dashOff; x < VW + 60; x += 60) ctx2.fillRect(x, 210, 26, 3);
+    ctx2.fillStyle = "rgba(243,234,216,0.9)";
+    ctx2.fillRect(0, 211, VW, 2.5);
+    ctx2.fillStyle = "rgba(243,234,216,0.4)";
+    ctx2.fillRect(0, 216, VW, 1.5);
+    const patchOff = g.d % 240;
+    ctx2.fillStyle = "rgba(38,33,31,0.12)";
+    for (let x = -240 + patchOff; x < VW + 240; x += 240) ctx2.fillRect(x, 226, 54, 9);
+    for (let x = -240 + patchOff + 120; x < VW + 240; x += 240) ctx2.fillRect(x, 204, 40, 7);
+    drawRoadside(ctx2, g.d);
     for (const sk of g.skids) {
       const sx = BUSX - (sk - g.d);
       if (sx < -30 || sx > VW + 30) continue;
