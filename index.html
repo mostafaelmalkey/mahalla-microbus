@@ -1760,7 +1760,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
     if (g.story) {
       ctx2.globalAlpha = Math.min(1, (g.story.until - g.time) * 3);
-      bubble(ctx2, BUSX - 70, 124, g.story.text, "ink");
+      bubble(ctx2, BUSX - 70, 208, g.story.text, "ink");
       ctx2.globalAlpha = 1;
     }
     const tint = dayTint(g);
@@ -1783,7 +1783,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (g.toast) {
       ctx2.globalAlpha = Math.min(1, (g.toast.until - g.time) * 3);
       const bad = /فات|المنافس|خبطة|فرملة|باظت|قطع/.test(g.toast.text);
-      bubble(ctx2, VW / 2, 92, g.toast.text, bad ? "red" : "ink");
+      bubble(ctx2, VW / 2, 182, g.toast.text, bad ? "red" : "ink");
       ctx2.globalAlpha = 1;
     }
   }
@@ -1852,7 +1852,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
           game.runners.push({ born: game.time, side: 1 });
         }
         depart(game);
-        game.toast = { text: "\u0627\u0633\u062D\u0628 \u0644\u0641\u0648\u0642 \u0623\u0648 \u062A\u062D\u062A \u062A\u063A\u064A\u0651\u0631 \u0627\u0644\u062D\u0627\u0631\u0629", until: game.time + 3.2 };
+        if (!save.shifts) game.toast = { text: "\u0627\u0633\u062D\u0628 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u062A\u063A\u064A\u0651\u0631 \u0627\u0644\u062D\u0627\u0631\u0629", until: game.time + 3.2 };
       });
     } else {
       pad.className = "pad hide";
