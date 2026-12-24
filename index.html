@@ -1954,7 +1954,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   ];
   function drawLandmark(ctx2, sx, i, t) {
     const lm = LANDMARKS[i % LANDMARKS.length];
-    const base = WALK_Y - 7;
+    const base = lm.kind === "mosque" ? 2 : WALK_Y - 7;
     const ink = "rgba(32,27,24,0.55)";
     ctx2.save();
     ctx2.translate(sx, base);
@@ -2090,6 +2090,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         ctx2.fill();
       }
     } else if (lm.kind === "mosque") {
+      ctx2.scale(1.45, 1.45);
       ctx2.fillStyle = "#8b8271";
       ctx2.fillRect(-26, -14, 52, 14);
       ctx2.fillStyle = "rgba(30,26,23,0.28)";
@@ -2899,6 +2900,15 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     ctx2.fillStyle = sky;
     ctx2.fillRect(0, 0, VW, ROAD_TOP);
     drawStreet(ctx2, g.d);
+    const capH = 80;
+    const cap = ctx2.createLinearGradient(0, -6, 0, capH);
+    cap.addColorStop(0, "#cfe2ec");
+    cap.addColorStop(0.42, "rgba(214,228,235,0.90)");
+    cap.addColorStop(0.7, "rgba(219,231,238,0.58)");
+    cap.addColorStop(0.88, "rgba(226,236,241,0.24)");
+    cap.addColorStop(1, "rgba(230,239,243,0)");
+    ctx2.fillStyle = cap;
+    ctx2.fillRect(0, -6, VW, capH + 6);
     ctx2.fillStyle = "#d9d0c3";
     ctx2.fillRect(0, WALK_Y, VW, ROAD_TOP - WALK_Y);
     ctx2.strokeStyle = "rgba(140,126,112,0.35)";
