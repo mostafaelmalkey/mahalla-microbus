@@ -2553,8 +2553,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     { p: 0.2, c: [255, 226, 182], a: 0.11, n: 0 },
     { p: 0.45, c: [255, 246, 226], a: 0, n: 0 },
     { p: 0.68, c: [255, 198, 134], a: 0.13, n: 0 },
-    { p: 0.84, c: [255, 152, 98], a: 0.26, n: 0.18 },
-    { p: 0.96, c: [34, 42, 82], a: 0.52, n: 0.88 },
+    { p: 0.84, c: [255, 148, 96], a: 0.3, n: 0.24 },
+    { p: 0.96, c: [32, 40, 80], a: 0.6, n: 0.95 },
     { p: 1, c: [26, 34, 70], a: 0.58, n: 1 }
   ];
   function dayTint(g) {
@@ -2583,14 +2583,14 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         const x = base + BG_W * fr[j];
         if (x < -60 || x > VW + 60) continue;
         const g1 = ctx2.createRadialGradient(x, ROAD_TOP - 4, 0, x, ROAD_TOP - 4, 34);
-        g1.addColorStop(0, "rgba(255,214,140," + (0.42 * night).toFixed(3) + ")");
+        g1.addColorStop(0, "rgba(255,214,140," + (0.52 * night).toFixed(3) + ")");
         g1.addColorStop(1, "rgba(255,214,140,0)");
         ctx2.fillStyle = g1;
         ctx2.beginPath();
         ctx2.arc(x, ROAD_TOP - 4, 34, 0, Math.PI * 2);
         ctx2.fill();
         const g2 = ctx2.createRadialGradient(x, ROAD_TOP - 44, 0, x, ROAD_TOP - 44, 22);
-        g2.addColorStop(0, "rgba(255,236,190," + (0.55 * night).toFixed(3) + ")");
+        g2.addColorStop(0, "rgba(255,236,190," + (0.68 * night).toFixed(3) + ")");
         g2.addColorStop(1, "rgba(255,236,190,0)");
         ctx2.fillStyle = g2;
         ctx2.beginPath();
@@ -2599,7 +2599,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       }
     }
     const wet = ctx2.createLinearGradient(0, ROAD_TOP + 4, 0, ROAD_TOP + 40);
-    wet.addColorStop(0, "rgba(255,206,132," + (0.16 * night).toFixed(3) + ")");
+    wet.addColorStop(0, "rgba(255,206,132," + (0.2 * night).toFixed(3) + ")");
     wet.addColorStop(1, "rgba(255,206,132,0)");
     ctx2.fillStyle = wet;
     ctx2.fillRect(0, ROAD_TOP + 4, Math.max(0, BUSX - BUS_W * 0.58), 40);

@@ -1432,8 +1432,8 @@ const LIGHT_STOPS = [
     { p: 0.20, c: [255, 226, 182], a: 0.11, n: 0.00 },
     { p: 0.45, c: [255, 246, 226], a: 0.00, n: 0.00 },
     { p: 0.68, c: [255, 198, 134], a: 0.13, n: 0.00 },
-    { p: 0.84, c: [255, 152, 98], a: 0.26, n: 0.18 },
-    { p: 0.96, c: [34, 42, 82], a: 0.52, n: 0.88 },
+    { p: 0.84, c: [255, 148, 96], a: 0.30, n: 0.24 },
+    { p: 0.96, c: [32, 40, 80], a: 0.60, n: 0.95 },
     { p: 1.00, c: [26, 34, 70], a: 0.58, n: 1.00 },
 ];
 function dayTint(g: Game): { color: string; alpha: number; night: number } {
@@ -1463,7 +1463,7 @@ function drawNightLights(ctx: CanvasRenderingContext2D, d: number) {
             if (x < -60 || x > VW + 60) continue;
             // نور بيطل من المحلات على الرصيف
             const g1 = ctx.createRadialGradient(x, ROAD_TOP - 4, 0, x, ROAD_TOP - 4, 34);
-            g1.addColorStop(0, 'rgba(255,214,140,' + (0.42 * night).toFixed(3) + ')');
+            g1.addColorStop(0, 'rgba(255,214,140,' + (0.52 * night).toFixed(3) + ')');
             g1.addColorStop(1, 'rgba(255,214,140,0)');
             ctx.fillStyle = g1;
             ctx.beginPath();
@@ -1471,7 +1471,7 @@ function drawNightLights(ctx: CanvasRenderingContext2D, d: number) {
             ctx.fill();
             // لمبة اللافتة
             const g2 = ctx.createRadialGradient(x, ROAD_TOP - 44, 0, x, ROAD_TOP - 44, 22);
-            g2.addColorStop(0, 'rgba(255,236,190,' + (0.55 * night).toFixed(3) + ')');
+            g2.addColorStop(0, 'rgba(255,236,190,' + (0.68 * night).toFixed(3) + ')');
             g2.addColorStop(1, 'rgba(255,236,190,0)');
             ctx.fillStyle = g2;
             ctx.beginPath();
@@ -1481,7 +1481,7 @@ function drawNightLights(ctx: CanvasRenderingContext2D, d: number) {
     }
     // انعكاس النور على الأسفلت
     const wet = ctx.createLinearGradient(0, ROAD_TOP + 4, 0, ROAD_TOP + 40);
-    wet.addColorStop(0, 'rgba(255,206,132,' + (0.16 * night).toFixed(3) + ')');
+    wet.addColorStop(0, 'rgba(255,206,132,' + (0.20 * night).toFixed(3) + ')');
     wet.addColorStop(1, 'rgba(255,206,132,0)');
     ctx.fillStyle = wet;
     ctx.fillRect(0, ROAD_TOP + 4, Math.max(0, BUSX - BUS_W * 0.58), 40);
