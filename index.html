@@ -92,6 +92,11 @@
     .dmg.crit { animation: dmgpulse 0.8s ease-in-out infinite; }
     @keyframes dmgpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(224,83,63,0); } 50% { box-shadow: 0 0 0 2px rgba(224,83,63,0.55); } }
     .hrow2 .mood { font-size: 12px; line-height: 1; margin-inline-start: auto; margin-inline-end: 6px; }
+    .coach {
+        background: rgba(31,128,113,0.96); color: #fff; font-size: 10.5px; font-weight: 800;
+        padding: 3px 8px; border-radius: 8px; text-align: center; line-height: 1.35;
+        box-shadow: 0 1px 5px rgba(0,0,0,0.22);
+    }
     .fixbox { margin: 10px 0 4px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
     .fixbox .label { margin: 0 0 6px; }
     .fixbox .cta.ghost { width: 100%; }
@@ -325,6 +330,7 @@
         .chip i { font-size: 7.5px; }
         .chip b { font-size: 11.5px; }
         .hrow2 { font-size: 9px; padding: 1px 6px; border-radius: 6px; }
+        .coach { font-size: 9px; padding: 2px 6px; border-radius: 6px; }
         .hud .hrow2:last-child { display: none; }
         .hud .hrow2.goal { display: flex; }
         .sheet { padding: calc(44px + env(safe-area-inset-top)) 14px 12px; gap: 5px; }
@@ -462,7 +468,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const hops = (dest - from + n) % n || 1;
     return BASE_FARE + 2 * (hops - 1);
   }
-  function createGame(line = 0, upgrades = { engine: 0, brakes: 0, capacity: 0, horn: 0, door: 0 }, startDamage = 0) {
+  function createGame(line = 0, upgrades = { engine: 0, brakes: 0, capacity: 0, horn: 0, door: 0 }, startDamage = 0, calm = 0) {
     const n = LINES[line].stops.length;
     return {
       phase: "menu",
@@ -502,8 +508,9 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       obstacles: [],
       hazards: [],
       skids: [],
-      nextSpawn: 520,
+      nextSpawn: 520 + calm * 900,
       nextHazard: 340,
+      calm,
       hardBrake: 0,
       started: false,
       arriveSpeed: 0,
@@ -526,8 +533,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       upgrades
     };
   }
-  function startShift(g, line, upgrades, startDamage = 0) {
-    const fresh = createGame(line, upgrades, startDamage);
+  function startShift(g, line, upgrades, startDamage = 0, calm = 0) {
+    const fresh = createGame(line, upgrades, startDamage, calm);
     Object.assign(g, fresh);
     g.phase = "stand";
     const n = LINES[line].stops.length;
@@ -714,7 +721,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     g.d += g.speed * dt;
     const rush = g.lastLap ? 0.58 : g.progress < 0.25 || g.progress > 0.72 ? 0.72 : 1;
     while (g.d + 900 > g.nextSpawn) {
-      g.nextSpawn += (480 + Math.random() * 520) * rush;
+      g.nextSpawn += (480 + Math.random() * 520) * rush * (g.calm ? 1.55 : 1);
       const roll = Math.random();
       const kind = roll < 0.45 ? "toktok" : roll < 0.8 ? "cart" : "car";
       const speed = kind === "cart" ? 40 + Math.random() * 25 : kind === "toktok" ? 65 + Math.random() * 35 : 95 + Math.random() * 40;
@@ -730,7 +737,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       if (Math.random() < 0.16) {
         g.obstacles.push({ pos: g.d + 620 + Math.random() * 260, kind: "pedestrian", speed: 0, w: 30, hit: false, lane: Math.random() < 0.5 ? 0 : 1, cutting: 0 });
       }
-      if (Math.random() < 0.18) {
+      if (Math.random() < (g.calm ? 0.03 : 0.18)) {
         g.obstacles.push({ pos: g.d + 1100 + Math.random() * 400, kind: "oncoming", speed: -150, w: 80, hit: false, lane: 1, cutting: 0 });
       }
     }
@@ -1624,6 +1631,16 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       ctx2.setLineDash([6, 6]);
       ctx2.strokeRect(zoneX - 46, ROAD_TOP + 4, 92, 52);
       ctx2.setLineDash([]);
+      if (!save.shifts) {
+        ctx2.fillStyle = "#1f8071";
+        rr(ctx2, zoneX - 21, ROAD_TOP + 9, 42, 15, 5);
+        ctx2.fill();
+        ctx2.fillStyle = "#fff";
+        ctx2.font = '800 9.5px "Cairo", Tahoma, sans-serif';
+        ctx2.textAlign = "center";
+        ctx2.direction = "rtl";
+        ctx2.fillText("\u0648\u0642\u0641", zoneX, ROAD_TOP + 20.5);
+      }
     }
     for (const h of g.hazards) {
       const sx = BUSX - (h.pos - g.d);
@@ -1871,6 +1888,20 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     el.addEventListener("pointerleave", off);
   }
   var hudKey = "";
+  function coachLine() {
+    if (save.shifts) return "";
+    if (game.phase === "stand") {
+      return game.riders.length >= 3 ? "\u062F\u0648\u0633 \xAB\u0627\u062A\u062D\u0631\u0643\xBB \u0648\u0627\u0628\u062F\u0623 \u0627\u0644\u0634\u064A\u0641\u062A" : "\u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0631\u0643\u0627\u0628 \u064A\u0631\u0643\u0628\u0648\u0627\u060C \u0648\u0628\u0639\u062F\u064A\u0646 \u062F\u0648\u0633 \xAB\u0627\u062A\u062D\u0631\u0643\xBB";
+    }
+    if (game.phase !== "road") return "";
+    const dist = game.nextPos - game.d;
+    const stop = lineOf(game).stops[game.nextIdx].short;
+    if (game.served > 0) return "";
+    if (game.missed > 0 && dist > 430) return "\u0641\u0627\u062A \u0627\u0644\u0648\u0642\u0641! \u0627\u0641\u0631\u0645\u0644 \u0642\u0628\u0644 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062E\u0636\u0631\u0627 \u0639\u0644\u0649 \u0627\u0644\u0637\u0631\u064A\u0642";
+    if (dist > 430) return "\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A " + stop + " \u2014 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062E\u0636\u0631\u0627 \u0639\u0644\u0649 \u0627\u0644\u0637\u0631\u064A\u0642";
+    if (dist > 70) return "\u0642\u0631\u0628\u062A \u0645\u0646 " + stop + ": \u0633\u064A\u0628 \u0627\u0644\u0628\u0646\u0632\u064A\u0646 \u0648\u0627\u0636\u063A\u0637 \u0641\u0631\u0627\u0645\u0644";
+    return "\u0641\u0631\u0627\u0645\u0644! \u0627\u0644\u0631\u0627\u0643\u0628 \u0646\u0627\u0632\u0644 \u0647\u0646\u0627";
+  }
   function renderHud() {
     if (game.phase !== "road" && game.phase !== "stand") {
       if (hudKey !== "off") {
@@ -1884,11 +1915,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const wants = game.riders.filter((r) => r.dest === game.nextIdx && !r.missed).length;
     const stopName = game.phase === "stand" ? "\u0627\u0644\u0645\u0648\u0642\u0641" : lineOf(game).stops[game.nextIdx].short;
     const mood = game.complaints > game.happyStops + 1 ? "\u{1F620}" : game.complaints > game.happyStops ? "\u{1F610}" : "\u{1F642}";
-    const key = [game.money, game.riders.length, capacityOf(game), secs, stopName, wants, Math.round(game.damage), game.targetLane, goalInfo(game).progress, goalInfo(game).done, mood, game.streak].join("|");
+    const coach = coachLine();
+    const key = [game.money, game.riders.length, capacityOf(game), secs, stopName, wants, Math.round(game.damage), game.targetLane, goalInfo(game).progress, goalInfo(game).done, mood, game.streak, coach].join("|");
     if (key === hudKey) return;
     hudKey = key;
     hud.className = "hud";
-    hud.innerHTML = '<div class="hrow"><div class="chip"><i>\u0623\u062C\u0631\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i><b>' + game.money + '</b></div><div class="chip"><i>\u0627\u0644\u0631\u0643\u0627\u0628</i><b>' + game.riders.length + "/" + capacityOf(game) + '</b></div><div class="chip' + (game.left < 15 ? " warn" : "") + (game.lastLap ? " lastlap" : "") + '"><i>\u0627\u0644\u0648\u0642\u062A</i><b>' + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + '</b></div></div><div class="hrow2"><span>\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A: <b>' + stopName + "</b></span>" + (wants > 0 ? '<span class="wants">' + wants + " \u0646\u0627\u0632\u0644</span>" : "") + (game.streak >= 2 ? '<span class="streak">\u0633\u0644\u0633\u0644\u0629 \xD7' + game.streak + "</span>" : "") + '<span class="lanetag">' + (game.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" : "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649") + '</span></div><div class="hrow2 goal' + (goalInfo(game).done ? " done" : "") + '"><span>\u0627\u0644\u0645\u0647\u0645\u0629: <b>' + goalInfo(game).text + '</b></span><span class="lanetag">' + goalInfo(game).progress + '</span></div><div class="hrow2"><span>\u0633\u0645\u0643\u0631\u0629</span><span class="mood">' + mood + '</span><span class="dmg' + (game.damage >= 65 ? " crit" : "") + '"><i style="width:' + Math.max(2, Math.round(game.damage)) + "%;background:" + (game.damage > 60 ? "#e0533f" : game.damage > 30 ? "#e0a12c" : "#2f9c8a") + '"></i></span></div>';
+    hud.innerHTML = '<div class="hrow"><div class="chip"><i>\u0623\u062C\u0631\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i><b>' + game.money + '</b></div><div class="chip"><i>\u0627\u0644\u0631\u0643\u0627\u0628</i><b>' + game.riders.length + "/" + capacityOf(game) + '</b></div><div class="chip' + (game.left < 15 ? " warn" : "") + (game.lastLap ? " lastlap" : "") + '"><i>\u0627\u0644\u0648\u0642\u062A</i><b>' + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + '</b></div></div><div class="hrow2"><span>\u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A: <b>' + stopName + "</b></span>" + (wants > 0 ? '<span class="wants">' + wants + " \u0646\u0627\u0632\u0644</span>" : "") + (game.streak >= 2 ? '<span class="streak">\u0633\u0644\u0633\u0644\u0629 \xD7' + game.streak + "</span>" : "") + '<span class="lanetag">' + (game.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" : "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649") + '</span></div><div class="hrow2 goal' + (goalInfo(game).done ? " done" : "") + '"><span>\u0627\u0644\u0645\u0647\u0645\u0629: <b>' + goalInfo(game).text + '</b></span><span class="lanetag">' + goalInfo(game).progress + "</span></div>" + (coach ? '<div class="coach">' + coach + "</div>" : "") + '<div class="hrow2"><span>\u0633\u0645\u0643\u0631\u0629</span><span class="mood">' + mood + '</span><span class="dmg' + (game.damage >= 65 ? " crit" : "") + '"><i style="width:' + Math.max(2, Math.round(game.damage)) + "%;background:" + (game.damage > 60 ? "#e0533f" : game.damage > 30 ? "#e0a12c" : "#2f9c8a") + '"></i></span></div>';
   }
   var laneKey = -1;
   function renderLane() {
@@ -2057,7 +2089,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
           const i = Number(b.dataset.line);
           settled = false;
           repairDeferred = false;
-          startShift(game, i, save.upgrades, 100 - save.condition);
+          startShift(game, i, save.upgrades, 100 - save.condition, save.shifts ? 0 : 1);
           initAudio();
           startAmbience();
           startBed();
