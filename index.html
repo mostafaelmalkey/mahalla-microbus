@@ -2445,51 +2445,6 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
   }
   var dprCap = 0;
   var slowFrames = 0;
-  function drawSkyline(ctx2) {
-    const sky = ctx2.createLinearGradient(0, 0, 0, YOFF + 10);
-    sky.addColorStop(0, "#b6d3e0");
-    sky.addColorStop(1, "#dae7ea");
-    ctx2.fillStyle = sky;
-    ctx2.fillRect(0, 0, VW, YOFF + 8);
-    const blocks = [
-      [0, 34, 96],
-      [38, 26, 70],
-      [70, 46, 118],
-      [120, 22, 62],
-      [148, 38, 84],
-      [190, 28, 74],
-      [224, 48, 126],
-      [276, 24, 66],
-      [306, 40, 90],
-      [350, 30, 64]
-    ];
-    for (let i = 0; i < blocks.length; i++) {
-      const [x, w, h] = blocks[i];
-      const top = YOFF + 8 - h;
-      ctx2.fillStyle = i % 2 ? "#9db2b8" : "#8ea5ad";
-      ctx2.fillRect(x, top, w, h);
-      ctx2.fillStyle = "rgba(240,246,246,0.75)";
-      ctx2.fillRect(x, top, w, 2);
-      ctx2.fillStyle = "rgba(120,140,148,0.45)";
-      for (let wy = top + 8; wy < YOFF - 2; wy += 9) {
-        for (let wx = x + 4; wx < x + w - 6; wx += 8) ctx2.fillRect(wx, wy, 3, 4);
-      }
-    }
-    ctx2.fillStyle = "#8ba2a9";
-    ctx2.fillRect(258, 30, 5, YOFF + 8 - 30);
-    ctx2.fillRect(255, 58, 11, 3);
-    ctx2.beginPath();
-    ctx2.arc(260.5, 30, 4, Math.PI, 0);
-    ctx2.fill();
-    ctx2.fillStyle = "#f2b53c";
-    ctx2.beginPath();
-    ctx2.arc(260.5, 26, 1.8, 0, Math.PI * 2);
-    ctx2.fill();
-    ctx2.fillStyle = "#7d959c";
-    ctx2.fillRect(196, YOFF - 14, 14, 10);
-    ctx2.fillRect(198, YOFF - 4, 3, 6);
-    ctx2.fillRect(205, YOFF - 4, 3, 6);
-  }
   function draw(ctx2, canvas2, g, t) {
     const cssW = canvas2.clientWidth || 320;
     const cssH = cssW * VH_VIEW / VW;
@@ -2620,14 +2575,14 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         for (let i = 0; i < 4; i++) ctx2.fillRect(sx - 16 + i * 10, 222 - (h.lane === 1 ? LANE_UP : 0), 4, 9);
       }
     }
-    for (let k = 0; k < 4; k++) {
-      const pos = g.nextPos + k * 700;
-      const idx = (g.nextIdx + k) % lineOf(g).stops.length;
+    for (let k2 = 0; k2 < 4; k2++) {
+      const pos = g.nextPos + k2 * 700;
+      const idx = (g.nextIdx + k2) % lineOf(g).stops.length;
       const sx = BUSX - (pos - g.d);
       if (sx < -50 || sx > VW + 50) continue;
-      const queue = k === 0 ? g.waiting[idx].length : g.waiting[idx].length > 0 ? 1 : 0;
+      const queue = k2 === 0 ? g.waiting[idx].length : g.waiting[idx].length > 0 ? 1 : 0;
       if (g.line === 0) drawLandmark(ctx2, sx, idx, t);
-      drawStop(ctx2, sx, lineOf(g).stops[idx].short, queue, k === 0);
+      drawStop(ctx2, sx, lineOf(g).stops[idx].short, queue, k2 === 0);
     }
     for (const o of g.obstacles) {
       const sx = BUSX - (o.pos - g.d);
@@ -2790,10 +2745,22 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       bubble(ctx2, VW / 2, 182, g.toast.text, bad ? "red" : "ink");
       ctx2.globalAlpha = 1;
     }
-    ctx2.save();
-    ctx2.translate(0, -YOFF);
-    drawSkyline(ctx2);
-    ctx2.restore();
+    const k = canvas2.width / VW;
+    const bandPx = Math.round(YOFF * k);
+    if (bandPx > 2) {
+      const srcH = Math.max(2, Math.round(3 * k));
+      const sy = bandPx + Math.round(1 * k);
+      ctx2.save();
+      ctx2.setTransform(1, 0, 0, 1, 0, 0);
+      ctx2.imageSmoothingEnabled = true;
+      ctx2.drawImage(canvas2, 0, sy, canvas2.width, srcH, 0, 0, canvas2.width, bandPx);
+      const haze = ctx2.createLinearGradient(0, 0, 0, bandPx);
+      haze.addColorStop(0, "rgba(247,242,232,0.35)");
+      haze.addColorStop(1, "rgba(247,242,232,0)");
+      ctx2.fillStyle = haze;
+      ctx2.fillRect(0, 0, canvas2.width, bandPx);
+      ctx2.restore();
+    }
     ctx2.restore();
   }
   var canvas = document.getElementById("c");

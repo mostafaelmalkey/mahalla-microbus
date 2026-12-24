@@ -1343,48 +1343,6 @@ function drawRoadside(ctx: CanvasRenderingContext2D, d: number) {
 
 let dprCap = 0;
 let slowFrames = 0;
-function drawSkyline(ctx: CanvasRenderingContext2D) {
-    // سما بعيدة ومسطحات أوضح: لون أغمق من السما عشان تبان
-    const sky = ctx.createLinearGradient(0, 0, 0, YOFF + 10);
-    sky.addColorStop(0, '#b6d3e0');
-    sky.addColorStop(1, '#dae7ea');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, VW, YOFF + 8);
-    const blocks: Array<[number, number, number]> = [
-        [0, 34, 96], [38, 26, 70], [70, 46, 118], [120, 22, 62], [148, 38, 84],
-        [190, 28, 74], [224, 48, 126], [276, 24, 66], [306, 40, 90], [350, 30, 64]
-    ];
-    for (let i = 0; i < blocks.length; i++) {
-        const [x, w, h] = blocks[i];
-        const top = YOFF + 8 - h;
-        ctx.fillStyle = i % 2 ? '#9db2b8' : '#8ea5ad';
-        ctx.fillRect(x, top, w, h);
-        ctx.fillStyle = 'rgba(240,246,246,0.75)';
-        ctx.fillRect(x, top, w, 2);
-        // شبابيك بعيدة
-        ctx.fillStyle = 'rgba(120,140,148,0.45)';
-        for (let wy = top + 8; wy < YOFF - 2; wy += 9) {
-            for (let wx = x + 4; wx < x + w - 6; wx += 8) ctx.fillRect(wx, wy, 3, 4);
-        }
-    }
-    // مأذنة
-    ctx.fillStyle = '#8ba2a9';
-    ctx.fillRect(258, 30, 5, YOFF + 8 - 30);
-    ctx.fillRect(255, 58, 11, 3);
-    ctx.beginPath();
-    ctx.arc(260.5, 30, 4, Math.PI, 0);
-    ctx.fill();
-    ctx.fillStyle = '#f2b53c';
-    ctx.beginPath();
-    ctx.arc(260.5, 26, 1.8, 0, Math.PI * 2);
-    ctx.fill();
-    // خزان مياه على السطح
-    ctx.fillStyle = '#7d959c';
-    ctx.fillRect(196, YOFF - 14, 14, 10);
-    ctx.fillRect(198, YOFF - 4, 3, 6);
-    ctx.fillRect(205, YOFF - 4, 3, 6);
-}
-
 function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game, t: number) {
     const cssW = canvas.clientWidth || 320;
     const cssH = (cssW * VH_VIEW) / VW;
@@ -1716,11 +1674,24 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         bubble(ctx, VW / 2, 182, g.toast.text, bad ? 'red' : 'ink');
         ctx.globalAlpha = 1;
     }
-    // السما البعيدة آخر حاجة، فوق صورة الشارع
-    ctx.save();
-    ctx.translate(0, -YOFF);
-    drawSkyline(ctx);
-    ctx.restore();
+    // نمدّ سما الصورة نفسها لفوق: بناخد شريط من حد الصورة ونكبّره على الشريط الزيادة
+    const k = canvas.width / VW;
+    const bandPx = Math.round(YOFF * k);
+    if (bandPx > 2) {
+        const srcH = Math.max(2, Math.round(3 * k));
+        const sy = bandPx + Math.round(1 * k);
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(canvas, 0, sy, canvas.width, srcH, 0, 0, canvas.width, bandPx);
+        // تلطيف: تفتيح بسيط لفوق عشان الضباب
+        const haze = ctx.createLinearGradient(0, 0, 0, bandPx);
+        haze.addColorStop(0, 'rgba(247,242,232,0.35)');
+        haze.addColorStop(1, 'rgba(247,242,232,0)');
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, 0, canvas.width, bandPx);
+        ctx.restore();
+    }
     ctx.restore();
 }
 
