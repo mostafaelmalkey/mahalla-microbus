@@ -832,6 +832,12 @@ function drawStop(ctx: CanvasRenderingContext2D, sx: number, name: string, queue
     ctx.moveTo(sx, WALK_Y + 4);
     ctx.lineTo(sx, 128);
     ctx.stroke();
+    // لافتة الوقفة بتخف لو قربت من حد الشاشة، عشان ما تتقطعش نصها
+    const edge = Math.min(sx, VW - sx);
+    const a = Math.max(0, Math.min(1, edge / 44));
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha *= a;
     const w = 66;
     rr(ctx, sx - w / 2, 110, w, 19, 5);
     ctx.fillStyle = isNext ? C.tealDark : '#fbf8f2';
@@ -845,6 +851,7 @@ function drawStop(ctx: CanvasRenderingContext2D, sx: number, name: string, queue
     ctx.direction = 'rtl';
     ctx.fillText(name, sx, 123);
     for (let i = 0; i < queue; i++) drawPerson(ctx, sx - 14 + i * 11, WALK_Y + 8, i + sx, 27);
+    ctx.restore();
 }
 
 function drawObstacle(ctx: CanvasRenderingContext2D, sx: number, o: Obstacle, t: number) {
@@ -1648,7 +1655,8 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         ctx.textAlign = 'center';
         ctx.direction = 'rtl';
         ctx.fillStyle = f.tone === 'good' ? C.tealDark : C.red;
-        ctx.fillText(f.text, BUSX - 6, y);
+        const fx = Math.max(34, Math.min(VW - 34, BUSX - 6));
+        ctx.fillText(f.text, fx, y);
         ctx.globalAlpha = 1;
     }
 

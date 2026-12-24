@@ -72,13 +72,13 @@
     }
     #c { display: block; width: 100%; height: auto; touch-action: none; }
     .hud {
-        position: absolute; inset: 4px 4px auto 4px; display: flex; flex-direction: column; gap: 2px;
+        position: absolute; inset: 3px 3px auto 3px; display: flex; flex-direction: column; gap: 1px;
         pointer-events: none; font-family: var(--font);
     }
     .hud.hide { display: none; }
     .hrow { display: flex; gap: 4px; }
     .chip {
-        flex: 1 1 0; background: rgba(255,255,255,0.94); border-radius: 8px; padding: 1px 4px;
+        flex: 1 1 0; background: rgba(255,255,255,0.94); border-radius: 8px; padding: 0 4px 1px;
         display: flex; flex-direction: column; align-items: center; line-height: 1.15;
         box-shadow: 0 1px 4px rgba(0,0,0,0.18);
     }
@@ -92,8 +92,8 @@
     .chip.lastlap { background: #fdf0d5; box-shadow: inset 0 0 0 1px rgba(224,161,44,0.55); }
     .chip.lastlap b { color: #8a5a12; }
     .hrow2 {
-        display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.92);
-        border-radius: 8px; padding: 3px 8px; font-size: 12px; color: #33454c; font-weight: 700;
+        display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.92);
+        border-radius: 8px; padding: 2px 7px; font-size: 11.5px; color: #33454c; font-weight: 700;
     }
     .hrow2 b { color: #14232a; font-weight: 900; }
     .hrow2 .wants { color: #d8382f; font-weight: 900; }
@@ -2047,6 +2047,11 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     ctx2.moveTo(sx, WALK_Y + 4);
     ctx2.lineTo(sx, 128);
     ctx2.stroke();
+    const edge = Math.min(sx, VW - sx);
+    const a = Math.max(0, Math.min(1, edge / 44));
+    if (a <= 0.01) return;
+    ctx2.save();
+    ctx2.globalAlpha *= a;
     const w = 66;
     rr(ctx2, sx - w / 2, 110, w, 19, 5);
     ctx2.fillStyle = isNext ? C.tealDark : "#fbf8f2";
@@ -2060,6 +2065,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     ctx2.direction = "rtl";
     ctx2.fillText(name, sx, 123);
     for (let i = 0; i < queue; i++) drawPerson(ctx2, sx - 14 + i * 11, WALK_Y + 8, i + sx, 27);
+    ctx2.restore();
   }
   function drawObstacle(ctx2, sx, o, t) {
     if (o.lane !== 1) {
@@ -2736,7 +2742,8 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       ctx2.textAlign = "center";
       ctx2.direction = "rtl";
       ctx2.fillStyle = f.tone === "good" ? C.tealDark : C.red;
-      ctx2.fillText(f.text, BUSX - 6, y);
+      const fx = Math.max(34, Math.min(VW - 34, BUSX - 6));
+      ctx2.fillText(f.text, fx, y);
       ctx2.globalAlpha = 1;
     }
     if (g.shout) {
