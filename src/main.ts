@@ -1540,6 +1540,59 @@ function drawRoadside(ctx: CanvasRenderingContext2D, d: number) {
     }
 }
 
+
+function drawBridge(ctx: CanvasRenderingContext2D, d: number) {
+    // الكوبري: سور حجر بدرابزين على حافة الرصيف، بيظهر وبيختفي بنعومة على أطراف المقطع
+    const into = (d % 2600) - 2100;
+    const a = Math.min(1, Math.max(0, Math.min(into, 500 - into) / 55));
+    if (a <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    const top = WALK_Y - 14;
+    const bot = WALK_Y + 3;
+    // جسم الحجر
+    ctx.fillStyle = '#b3a692';
+    ctx.fillRect(0, top, VW, bot - top);
+    // ضل تحت الكسوة
+    ctx.fillStyle = 'rgba(40,33,30,0.18)';
+    ctx.fillRect(0, top + 5, VW, 2);
+    // الكسوة
+    ctx.fillStyle = '#d3c6b0';
+    ctx.fillRect(0, top - 3, VW, 3);
+    ctx.fillStyle = 'rgba(255,252,244,0.45)';
+    ctx.fillRect(0, top - 3, VW, 1);
+    // فواصل الحجر
+    ctx.strokeStyle = 'rgba(72,62,52,0.32)';
+    ctx.lineWidth = 1;
+    const step = 34;
+    const off = d % step;
+    for (let x = -step - off; x < VW + step; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, bot);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + step / 2, top + 7);
+        ctx.lineTo(x + step / 2, bot);
+        ctx.stroke();
+    }
+    // درابزين حديد فوق السور
+    ctx.strokeStyle = '#4a564f';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, top - 7);
+    ctx.lineTo(VW, top - 7);
+    ctx.stroke();
+    ctx.lineWidth = 1.4;
+    for (let x = -step - off; x < VW + step; x += step / 2) {
+        ctx.beginPath();
+        ctx.moveTo(x, top - 7);
+        ctx.lineTo(x, top - 3);
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+
 let dprCap = 0;
 let slowFrames = 0;
 function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game, t: number) {
@@ -1620,6 +1673,7 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     for (let x = -240 + patchOff; x < VW + 240; x += 240) ctx.fillRect(x, 226, 54, 9);
     for (let x = -240 + patchOff + 120; x < VW + 240; x += 240) ctx.fillRect(x, 204, 40, 7);
     drawRoadside(ctx, g.d);
+    if (g.bridge > 0) drawBridge(ctx, g.d);
 
     // آثار الفرملة
     for (const sk of g.skids) {

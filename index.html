@@ -2654,6 +2654,51 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       drawPerson(ctx2, sx, 270, Math.round(h * 10), 19);
     }
   }
+  function drawBridge(ctx2, d) {
+    const into = d % 2600 - 2100;
+    const a = Math.min(1, Math.max(0, Math.min(into, 500 - into) / 55));
+    if (a <= 0) return;
+    ctx2.save();
+    ctx2.globalAlpha = a;
+    const top = WALK_Y - 14;
+    const bot = WALK_Y + 3;
+    ctx2.fillStyle = "#b3a692";
+    ctx2.fillRect(0, top, VW, bot - top);
+    ctx2.fillStyle = "rgba(40,33,30,0.18)";
+    ctx2.fillRect(0, top + 5, VW, 2);
+    ctx2.fillStyle = "#d3c6b0";
+    ctx2.fillRect(0, top - 3, VW, 3);
+    ctx2.fillStyle = "rgba(255,252,244,0.45)";
+    ctx2.fillRect(0, top - 3, VW, 1);
+    ctx2.strokeStyle = "rgba(72,62,52,0.32)";
+    ctx2.lineWidth = 1;
+    const step2 = 34;
+    const off = d % step2;
+    for (let x = -step2 - off; x < VW + step2; x += step2) {
+      ctx2.beginPath();
+      ctx2.moveTo(x, top);
+      ctx2.lineTo(x, bot);
+      ctx2.stroke();
+      ctx2.beginPath();
+      ctx2.moveTo(x + step2 / 2, top + 7);
+      ctx2.lineTo(x + step2 / 2, bot);
+      ctx2.stroke();
+    }
+    ctx2.strokeStyle = "#4a564f";
+    ctx2.lineWidth = 2;
+    ctx2.beginPath();
+    ctx2.moveTo(0, top - 7);
+    ctx2.lineTo(VW, top - 7);
+    ctx2.stroke();
+    ctx2.lineWidth = 1.4;
+    for (let x = -step2 - off; x < VW + step2; x += step2 / 2) {
+      ctx2.beginPath();
+      ctx2.moveTo(x, top - 7);
+      ctx2.lineTo(x, top - 3);
+      ctx2.stroke();
+    }
+    ctx2.restore();
+  }
   var dprCap = 0;
   var slowFrames = 0;
   function draw(ctx2, canvas2, g, t) {
@@ -2727,6 +2772,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     for (let x = -240 + patchOff; x < VW + 240; x += 240) ctx2.fillRect(x, 226, 54, 9);
     for (let x = -240 + patchOff + 120; x < VW + 240; x += 240) ctx2.fillRect(x, 204, 40, 7);
     drawRoadside(ctx2, g.d);
+    if (g.bridge > 0) drawBridge(ctx2, g.d);
     for (const sk of g.skids) {
       const sx = BUSX - (sk - g.d);
       if (sx < -30 || sx > VW + 30) continue;
