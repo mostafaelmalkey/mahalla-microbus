@@ -1427,12 +1427,64 @@ function drawHud(ctx: CanvasRenderingContext2D, g: Game) {
     }
 }
 
+const LIGHT_STOPS = [
+    { p: 0.00, c: [255, 206, 150], a: 0.20, n: 0.00 },
+    { p: 0.20, c: [255, 226, 182], a: 0.11, n: 0.00 },
+    { p: 0.45, c: [255, 246, 226], a: 0.00, n: 0.00 },
+    { p: 0.68, c: [255, 198, 134], a: 0.13, n: 0.00 },
+    { p: 0.84, c: [255, 152, 98], a: 0.26, n: 0.18 },
+    { p: 0.96, c: [34, 42, 82], a: 0.52, n: 0.88 },
+    { p: 1.00, c: [26, 34, 70], a: 0.58, n: 1.00 },
+];
 function dayTint(g: Game): { color: string; alpha: number; night: number } {
     const p = Math.max(0, Math.min(1, g.progress));
-    if (p < 0.3) return { color: '255,214,160', alpha: 0.16 - p * 0.2, night: 0 };
-    if (p < 0.62) return { color: '255,240,210', alpha: 0, night: 0 };
-    if (p < 0.84) return { color: '255,170,110', alpha: (p - 0.62) * 0.75, night: 0 };
-    return { color: '32,40,80', alpha: 0.2 + (p - 0.84) * 1.4, night: Math.min(1, (p - 0.8) * 4) };
+    let i = 0;
+    while (i < LIGHT_STOPS.length - 2 && p > LIGHT_STOPS[i + 1].p) i++;
+    const a0 = LIGHT_STOPS[i], a1 = LIGHT_STOPS[i + 1];
+    const k = Math.max(0, Math.min(1, (p - a0.p) / Math.max(0.0001, a1.p - a0.p)));
+    const col = [0, 1, 2].map((j) => Math.round(a0.c[j] + (a1.c[j] - a0.c[j]) * k));
+    return {
+        color: col[0] + ',' + col[1] + ',' + col[2],
+        alpha: a0.a + (a1.a - a0.a) * k,
+        night: a0.n + (a1.n - a0.n) * k,
+    };
+}
+let nightNow = 0;
+function drawNightLights(ctx: CanvasRenderingContext2D, d: number) {
+    const night = nightNow;
+    if (night < 0.04 || BG_W < 40) return;
+    const pair = BG_W * 2;
+    const off = (((d * 0.22) % pair) + pair) % pair;
+    const fr = [0.16, 0.44, 0.74];
+    for (let k = -1; k < 3; k++) {
+        const base = k * pair - off;
+        for (let j = 0; j < fr.length; j++) {
+            const x = base + BG_W * fr[j];
+            if (x < -60 || x > VW + 60) continue;
+            // نور بيطل من المحلات على الرصيف
+            const g1 = ctx.createRadialGradient(x, ROAD_TOP - 4, 0, x, ROAD_TOP - 4, 34);
+            g1.addColorStop(0, 'rgba(255,214,140,' + (0.42 * night).toFixed(3) + ')');
+            g1.addColorStop(1, 'rgba(255,214,140,0)');
+            ctx.fillStyle = g1;
+            ctx.beginPath();
+            ctx.arc(x, ROAD_TOP - 4, 34, 0, Math.PI * 2);
+            ctx.fill();
+            // لمبة اللافتة
+            const g2 = ctx.createRadialGradient(x, ROAD_TOP - 44, 0, x, ROAD_TOP - 44, 22);
+            g2.addColorStop(0, 'rgba(255,236,190,' + (0.55 * night).toFixed(3) + ')');
+            g2.addColorStop(1, 'rgba(255,236,190,0)');
+            ctx.fillStyle = g2;
+            ctx.beginPath();
+            ctx.arc(x, ROAD_TOP - 44, 22, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+    // انعكاس النور على الأسفلت
+    const wet = ctx.createLinearGradient(0, ROAD_TOP + 4, 0, ROAD_TOP + 40);
+    wet.addColorStop(0, 'rgba(255,206,132,' + (0.16 * night).toFixed(3) + ')');
+    wet.addColorStop(1, 'rgba(255,206,132,0)');
+    ctx.fillStyle = wet;
+    ctx.fillRect(0, ROAD_TOP + 4, Math.max(0, BUSX - BUS_W * 0.58), 40);
 }
 
 function hash01(n: number) {
@@ -1780,6 +1832,7 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     }
 
     const tint = dayTint(g);
+    nightNow = tint.night;
     if (tint.alpha > 0.001) {
         ctx.fillStyle = 'rgba(' + tint.color + ',' + tint.alpha.toFixed(3) + ')';
         ctx.fillRect(0, -YOFF, VW, VH + YOFF);
@@ -1822,6 +1875,7 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
         bubble(ctx, VW / 2, 142, g.toast.text, bad ? 'red' : 'ink');
         ctx.globalAlpha = 1;
     }
+    drawNightLights(ctx, g.d);
     drawCrashFx(ctx, g, t);
     // نمدّ سما الصورة نفسها لفوق: بناخد شريط من حد الصورة ونكبّره على الشريط الزيادة
     const k = canvas.width / VW;
