@@ -168,6 +168,7 @@ export type Game = {
     hint: boolean;
     progress: number;
     lastLap: boolean;
+    stage: number;
     upgrades: Upgrades;
 };
 
@@ -268,6 +269,7 @@ export function createGame(line = 0, upgrades: Upgrades = { engine: 0, brakes: 0
         hint: true,
         progress: 0,
         lastLap: false,
+        stage: 0,
         upgrades,
     };
 }
@@ -409,6 +411,14 @@ export function step(g: Game, dt: number, input: Input) {
     if (g.phase === 'road' && (input.gas || g.speed > 3)) g.started = true;
     if (g.started) g.left = Math.max(0, g.left - dt);
     g.progress = 1 - g.left / DAY;
+    // إيقاع الشيفت: بداية هادية، ذروة، هدوء، ذروة أخيرة
+    const stage = g.progress < 0.2 ? 0 : g.progress < 0.45 ? 1 : g.progress < 0.7 ? 2 : g.progress < 0.85 ? 3 : 4;
+    if (g.started && stage !== g.stage) {
+        g.stage = stage;
+        if (stage === 2) g.toast = { text: 'ذروة! الشارع اتقل والركاب كتير', until: g.time + 3 };
+        if (stage === 3) g.toast = { text: 'الزحمة خفت شوية، خد نفسك', until: g.time + 2.4 };
+        if (stage === 4) g.toast = { text: 'آخر زحمة في الشيفت، لمّ اللي في الطريق', until: g.time + 2.6 };
+    }
     if (g.started && !g.lastLap && g.left <= 60) {
         g.lastLap = true;
         g.toast = { text: 'آخر لفة! لمّ اللي في الطريق', until: g.time + 3 };
@@ -515,7 +525,7 @@ function stepRoad(g: Game, dt: number, input: Input) {
     g.d += g.speed * dt;
 
     // زحمة الصبح والعصر أكتر
-    const rush = g.lastLap ? 0.58 : g.progress < 0.25 || g.progress > 0.72 ? 0.72 : 1;
+    const rush = g.stage === 0 ? 1.3 : g.stage === 1 ? 1.0 : g.stage === 2 ? 0.7 : g.stage === 3 ? 1.05 : 0.75;
     while (g.d + 900 > g.nextSpawn) {
         g.nextSpawn += (480 + Math.random() * 520) * rush * (1 + 0.55 * g.calm);
         const roll = Math.random();
@@ -668,8 +678,9 @@ function serveStop(g: Game) {
             if (r.missed) grumpy++;
             else {
                 off++;
-                earned += r.fare;
-                g.money += r.fare;
+                const lapBonus = g.left <= 60 ? Math.round(r.fare * 0.5) : 0;
+                earned += r.fare + lapBonus;
+                g.money += r.fare + lapBonus;
                 g.served++;
                 if (r.grumpy) {
                     grumpy++;
