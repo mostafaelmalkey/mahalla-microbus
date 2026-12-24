@@ -721,7 +721,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     g.d += g.speed * dt;
     const rush = g.lastLap ? 0.58 : g.progress < 0.25 || g.progress > 0.72 ? 0.72 : 1;
     while (g.d + 900 > g.nextSpawn) {
-      g.nextSpawn += (480 + Math.random() * 520) * rush * (g.calm ? 1.55 : 1);
+      g.nextSpawn += (480 + Math.random() * 520) * rush * (1 + 0.55 * g.calm);
       const roll = Math.random();
       const kind = roll < 0.45 ? "toktok" : roll < 0.8 ? "cart" : "car";
       const speed = kind === "cart" ? 40 + Math.random() * 25 : kind === "toktok" ? 65 + Math.random() * 35 : 95 + Math.random() * 40;
@@ -737,7 +737,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       if (Math.random() < 0.16) {
         g.obstacles.push({ pos: g.d + 620 + Math.random() * 260, kind: "pedestrian", speed: 0, w: 30, hit: false, lane: Math.random() < 0.5 ? 0 : 1, cutting: 0 });
       }
-      if (Math.random() < (g.calm ? 0.03 : 0.18)) {
+      if (Math.random() < 0.18 - 0.15 * g.calm) {
         g.obstacles.push({ pos: g.d + 1100 + Math.random() * 400, kind: "oncoming", speed: -150, w: 80, hit: false, lane: 1, cutting: 0 });
       }
     }
@@ -765,7 +765,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         o.hit = true;
         g.crashes++;
         g.streak = 0;
-        g.damage = Math.min(100, g.damage + (g.calm ? 9 : 16));
+        g.damage = Math.min(100, g.damage + Math.round(16 - 7 * g.calm));
         g.complaints++;
         g.speed = Math.min(g.speed, o.speed * 0.4);
         g.jolt = 1;
@@ -1888,6 +1888,11 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     el.addEventListener("pointerleave", off);
   }
   var hudKey = "";
+  function calmForShift(shifts) {
+    if (shifts <= 0) return 1;
+    if (shifts === 1) return 0.5;
+    return 0;
+  }
   function coachLine() {
     if (save.shifts) return "";
     if (game.phase === "stand") {
@@ -2092,7 +2097,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
           const i = Number(b.dataset.line);
           settled = false;
           repairDeferred = false;
-          startShift(game, i, save.upgrades, 100 - save.condition, save.shifts ? 0 : 1);
+          startShift(game, i, save.upgrades, 100 - save.condition, calmForShift(save.shifts || 0));
           initAudio();
           startAmbience();
           startBed();
