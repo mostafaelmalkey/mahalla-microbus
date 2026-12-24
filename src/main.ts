@@ -2130,24 +2130,6 @@ function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, g: Game,
     }
     drawNightLights(ctx, g.d);
     drawCrashFx(ctx, g, t);
-    // نمدّ سما الصورة نفسها لفوق: بناخد شريط من حد الصورة ونكبّره على الشريط الزيادة
-    const k = canvas.width / VW;
-    const bandPx = Math.round(YOFF * k);
-    if (bandPx > 2) {
-        const srcH = Math.max(2, Math.round(3 * k));
-        const sy = bandPx + Math.round(1 * k);
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.imageSmoothingEnabled = true;
-        ctx.drawImage(canvas, 0, sy, canvas.width, srcH, 0, 0, canvas.width, bandPx);
-        // تلطيف: تفتيح بسيط لفوق عشان الضباب
-        const haze = ctx.createLinearGradient(0, 0, 0, bandPx);
-        haze.addColorStop(0, 'rgba(247,242,232,0.35)');
-        haze.addColorStop(1, 'rgba(247,242,232,0)');
-        ctx.fillStyle = haze;
-        ctx.fillRect(0, 0, canvas.width, bandPx);
-        ctx.restore();
-    }
     ctx.restore();
 }
 
@@ -2454,7 +2436,7 @@ function deferRepair() {
 /* ---------- كارت النتيجة للمشاركة ---------- */
 
 const CARD_URL = 'https://mostafaelmalkey.github.io/mahalla-microbus/';
-const VERSION = 'mb-v19';
+const VERSION = 'mb-v20';
 (window as unknown as { __qr?: string[] }).__qr = QR_ROWS;
 const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
