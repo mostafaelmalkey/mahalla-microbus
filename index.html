@@ -251,6 +251,13 @@
         font: 900 17px var(--font); box-shadow: 0 6px 0 #a86f16; cursor: pointer;
     }
     .cta:active { transform: translateY(3px); box-shadow: 0 3px 0 #a86f16; }
+    .cta.ghost {
+        background: rgba(255,255,255,0.08); color: var(--gold2); box-shadow: none;
+        border: 1px solid rgba(242,181,60,0.45); font-size: 15px; min-height: 46px;
+    }
+    .cardbox { display: none; }
+    .cardbox.show { display: block; }
+    .cardimg { width: 100%; border-radius: 14px; display: block; box-shadow: 0 8px 22px rgba(0,0,0,0.45); }
     @media (max-height: 640px) {
         .sheet { gap: 8px; }
         .purse b { font-size: 34px; }
@@ -1704,6 +1711,80 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     writeSave(save);
     sayPool("bye", "manadi", 0.5);
   }
+  function shareCardData() {
+    const W = 720;
+    const H = 960;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const x = c.getContext("2d");
+    if (!x) return "";
+    const r = result(game);
+    const grd = x.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#24414e");
+    grd.addColorStop(0.55, "#12222a");
+    grd.addColorStop(1, "#0b171d");
+    x.fillStyle = grd;
+    x.fillRect(0, 0, W, H);
+    x.fillStyle = "#ffd479";
+    x.fillRect(0, 0, W, 10);
+    x.direction = "rtl";
+    x.textAlign = "center";
+    x.fillStyle = "#9fb0b6";
+    x.font = "700 26px Cairo, Tahoma, sans-serif";
+    x.fillText("\u0645\u064A\u0643\u0631\u0648\u0628\u0627\u0635 \u0627\u0644\u0645\u062D\u0644\u0629 \u0627\u0644\u0643\u0628\u0631\u0649", W / 2, 90);
+    x.fillStyle = "#f8f1e4";
+    x.font = "900 52px Cairo, Tahoma, sans-serif";
+    x.fillText("\u0623\u0633\u0637\u0649 \u0627\u0644\u0645\u062D\u0644\u0629", W / 2, 168);
+    x.fillStyle = "#ffd479";
+    x.font = "900 150px Cairo, Tahoma, sans-serif";
+    x.fillText(String(r.total), W / 2, 340);
+    x.fillStyle = "#9fb0b6";
+    x.font = "700 34px Cairo, Tahoma, sans-serif";
+    x.fillText("\u062C\u0646\u064A\u0647 \u0641\u064A \u0627\u0644\u0634\u064A\u0641\u062A", W / 2, 392);
+    x.strokeStyle = "rgba(255,255,255,0.16)";
+    x.lineWidth = 2;
+    x.beginPath();
+    x.moveTo(80, 440);
+    x.lineTo(W - 80, 440);
+    x.stroke();
+    const rows = [
+      ["\u0631\u0643\u0627\u0628 \u0646\u0632\u0651\u0644\u0648\u0627", String(r.served)],
+      ["\u062E\u0628\u0637\u0627\u062A", String(r.crashes)],
+      ["\u0648\u0642\u0648\u0641 \u0641\u0627\u062A\u062A", String(r.missed)],
+      ["\u0628\u0642\u0634\u064A\u0634", String(r.tips) + " \u062C\u0646\u064A\u0647"]
+    ];
+    x.font = "700 30px Cairo, Tahoma, sans-serif";
+    rows.forEach((row, i) => {
+      const y = 510 + i * 62;
+      x.textAlign = "right";
+      x.fillStyle = "#9fb0b6";
+      x.fillText(row[0], W - 100, y);
+      x.textAlign = "left";
+      x.fillStyle = "#f8f1e4";
+      x.fillText(row[1], 100, y);
+    });
+    x.textAlign = "center";
+    x.fillStyle = "#67c3b1";
+    x.font = "800 32px Cairo, Tahoma, sans-serif";
+    x.fillText(lineOf(game).name, W / 2, 800);
+    x.fillStyle = "#74868f";
+    x.font = "600 24px Cairo, Tahoma, sans-serif";
+    x.fillText("mostafaelmalkey.github.io/mahalla-microbus", W / 2, 890);
+    return c.toDataURL("image/png");
+  }
+  function biggestLoss(r) {
+    if (r.repairs >= 20 && r.repairs >= r.missed * 5) {
+      return { loss: "\u0623\u0643\u0628\u0631 \u062E\u0633\u0627\u0631\u0629: \u0633\u0645\u0643\u0631\u0629 " + r.repairs + " \u062C\u0646\u064A\u0647", next: "\u062C\u0631\u0651\u0628 \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A \u0645\u0646 \u063A\u064A\u0631 \u062E\u0628\u0637\u0629\u060C \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0628\u062A\u0627\u0643\u0644 \u0641\u0644\u0648\u0633" };
+    }
+    if (r.missed > 0) {
+      return { loss: "\u0623\u0643\u0628\u0631 \u062E\u0633\u0627\u0631\u0629: " + r.missed + " \u0631\u0627\u0643\u0628 \u0641\u0627\u062A\u0648\u0627 \u0648\u0642\u0641\u0647\u0645", next: "\u062E\u062F \u0628\u0627\u0644\u0643 \u0645\u0646 \u0627\u0644\u0648\u0642\u0641 \u0627\u0644\u062C\u0627\u064A \u0648\u0648\u0642\u0651\u0641 \u0642\u0628\u0644\u0647 \u0628\u0634\u0648\u064A\u0629" };
+    }
+    if (r.tips < 6) {
+      return { loss: "\u0623\u0643\u0628\u0631 \u062E\u0633\u0627\u0631\u0629: \u0628\u0642\u0634\u064A\u0634 \u0642\u0644\u064A\u0644 (" + r.tips + " \u062C\u0646\u064A\u0647)", next: "\u0627\u0647\u062F\u064A \u0642\u0628\u0644 \u0627\u0644\u0648\u0642\u0641 \u0639\u0634\u0627\u0646 \u0627\u0644\u0631\u0643\u0627\u0628 \u064A\u062F\u0641\u0639\u0648\u0627 \u0628\u0642\u0634\u064A\u0634" };
+    }
+    return { loss: "\u0645\u0641\u064A\u0634 \u062E\u0633\u0627\u0631\u0629 \u0643\u0628\u064A\u0631\u0629", next: "\u062C\u0631\u0651\u0628 \u062E\u0637 \u0623\u0628\u0639\u062F \u0623\u0648 \u0645\u0647\u0645\u0629 \u0623\u0635\u0639\u0628 \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A" };
+  }
   function renderVeil() {
     if (phase === "menu") {
       veil.className = "veil show";
@@ -1734,7 +1815,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         const dots = Array.from({ length: max }, (_, i) => '<span class="dot' + (i < level ? " on" : "") + '"></span>').join("");
         return '<button class="up' + (can ? "" : " off") + '" type="button" data-up="' + k + '"' + (can ? "" : " disabled") + "><b>" + UPGRADE_LABEL[k] + '</b><span class="lvl">' + dots + "</span><em>" + (level >= max ? "\u062E\u0644\u0635" : cost + " \u062C\u0646\u064A\u0647") + "</em></button>";
       }).join("");
-      veil.innerHTML = '<div class="sheet"><p class="kick">\u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A \xB7 ' + lineOf(game).name + '</p><h1 class="t">' + rate.title + '</h1><div class="purse"><b>' + r.total + '</b><i>\u062C\u0646\u064A\u0647</i></div><div class="bd"><div><i>\u0623\u062C\u0631\u0629</i><b class="pos">' + r.money + '</b></div><div><i>\u0628\u0642\u0634\u064A\u0634</i><b class="pos">' + r.tips + '</b></div><div><i>\u0633\u0645\u0643\u0631\u0629 \u0648\u062D\u0641\u0631</i><b class="' + (r.repairs > 0 ? "neg" : "") + '">' + (r.repairs > 0 ? "-" : "") + r.repairs + "</b></div><div><i>\u0631\u0643\u0627\u0628 \u0646\u0632\u0651\u0644\u0648\u0627</i><b>" + r.served + '</b></div><div><i>\u0648\u0642\u0648\u0641 \u0641\u0627\u062A\u062A</i><b class="' + (r.missed > 0 ? "neg" : "") + '">' + r.missed + '</b></div><div><i>\u0645\u0647\u0645\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i><b class="pos">' + (r.goalBonus > 0 ? "+" + r.goalBonus : "0") + '</b></div><div><i>\u062E\u0628\u0637\u0627\u062A</i><b class="' + (r.crashes > 0 ? "neg" : "") + '">' + r.crashes + '</b></div></div><p class="label">\u0637\u0648\u0651\u0631 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \xB7 \u0641\u064A \u062C\u064A\u0628\u0643 ' + save.wallet + ' \u062C\u0646\u064A\u0647</p><div class="shop">' + shop + '</div><p class="fine">\u0627\u0644\u062A\u0631\u0642\u064A\u0627\u062A \u0627\u0644\u0631\u0645\u0627\u062F\u064A\u0629 \u0645\u062D\u062A\u0627\u062C\u0629 \u0641\u0644\u0648\u0633 \u0623\u0643\u062A\u0631 \u0641\u064A \u0627\u0644\u062C\u064A\u0628.</p><button id="again" class="cta" type="button">\u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A</button><p class="fine">\u0623\u0639\u0644\u0649 \u0646\u062A\u064A\u062C\u0629: ' + save.best + " \u062C\u0646\u064A\u0647. \u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632.</p></div>";
+      veil.innerHTML = '<div class="sheet"><p class="kick">\u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A \xB7 ' + lineOf(game).name + '</p><h1 class="t">' + rate.title + '</h1><div class="purse"><b>' + r.total + '</b><i>\u062C\u0646\u064A\u0647</i></div><div class="bd"><div><i>\u0623\u062C\u0631\u0629</i><b class="pos">' + r.money + '</b></div><div><i>\u0628\u0642\u0634\u064A\u0634</i><b class="pos">' + r.tips + '</b></div><div><i>\u0633\u0645\u0643\u0631\u0629 \u0648\u062D\u0641\u0631</i><b class="' + (r.repairs > 0 ? "neg" : "") + '">' + (r.repairs > 0 ? "-" : "") + r.repairs + "</b></div><div><i>\u0631\u0643\u0627\u0628 \u0646\u0632\u0651\u0644\u0648\u0627</i><b>" + r.served + '</b></div><div><i>\u0648\u0642\u0648\u0641 \u0641\u0627\u062A\u062A</i><b class="' + (r.missed > 0 ? "neg" : "") + '">' + r.missed + '</b></div><div><i>\u0645\u0647\u0645\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i><b class="pos">' + (r.goalBonus > 0 ? "+" + r.goalBonus : "0") + '</b></div><div><i>\u062E\u0628\u0637\u0627\u062A</i><b class="' + (r.crashes > 0 ? "neg" : "") + '">' + r.crashes + '</b></div></div><p class="label">\u0637\u0648\u0651\u0631 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \xB7 \u0641\u064A \u062C\u064A\u0628\u0643 ' + save.wallet + ' \u062C\u0646\u064A\u0647</p><div class="shop">' + shop + '</div><p class="fine">\u0627\u0644\u062A\u0631\u0642\u064A\u0627\u062A \u0627\u0644\u0631\u0645\u0627\u062F\u064A\u0629 \u0645\u062D\u062A\u0627\u062C\u0629 \u0641\u0644\u0648\u0633 \u0623\u0643\u062A\u0631 \u0641\u064A \u0627\u0644\u062C\u064A\u0628.</p><p class="fine">' + biggestLoss(r).loss + " \xB7 " + biggestLoss(r).next + '</p><button id="share" class="cta ghost" type="button">\u0634\u0627\u0631\u0643 \u0627\u0644\u0646\u062A\u064A\u062C\u0629</button><div id="cardbox" class="cardbox"></div><button id="again" class="cta" type="button">\u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A</button><p class="fine">\u0623\u0639\u0644\u0649 \u0646\u062A\u064A\u062C\u0629: ' + save.best + " \u062C\u0646\u064A\u0647. \u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632.</p></div>";
       for (const b of Array.from(veil.querySelectorAll(".up"))) {
         b.addEventListener("click", () => {
           const k = b.dataset.up;
@@ -1751,6 +1832,24 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       document.getElementById("again").addEventListener("click", () => {
         settled = false;
         game.phase = "menu";
+      });
+      document.getElementById("share").addEventListener("click", () => {
+        const data = shareCardData();
+        if (!data) return;
+        const box = document.getElementById("cardbox");
+        box.innerHTML = '<img class="cardimg" src="' + data + '" alt="\u0643\u0627\u0631\u062A \u0627\u0644\u0646\u062A\u064A\u062C\u0629"><p class="fine">\u0627\u0636\u063A\u0637 \u0645\u0637\u0648\u0644 \u0639\u0644\u0649 \u0627\u0644\u0643\u0627\u0631\u062A \u0648\u062D\u0641\u0638\u0647 \u0623\u0648 \u0627\u0628\u0639\u062A\u0647 \u0648\u0627\u062A\u0633\u0627\u0628.</p>';
+        box.classList.add("show");
+        try {
+          const bin = atob(data.split(",")[1]);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const file = new File([bytes], "mahalla-microbus.png", { type: "image/png" });
+          const nav = navigator;
+          if (nav.share && nav.canShare && nav.canShare({ files: [file] })) {
+            void nav.share({ files: [file], text: "\u0623\u0633\u0637\u0649 \u0627\u0644\u0645\u062D\u0644\u0629" });
+          }
+        } catch {
+        }
       });
     } else {
       veil.className = "veil";
