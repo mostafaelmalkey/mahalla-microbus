@@ -658,7 +658,7 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
     const want = g.phase === 'road' ? (input.brake && g.speed > 8 ? -0.075 : input.gas ? 0.05 : 0) : 0;
     busPitch += (want - busPitch) * 0.16;
     if (ready('bus')) {
-        const h = 54;
+        const h = 58;
         const w = Math.round((h * IMG.bus.naturalWidth) / IMG.bus.naturalHeight);
         const y = BUS_BOTTOM - h + bob;
         ctx.save();
@@ -670,7 +670,20 @@ function drawBus(ctx: CanvasRenderingContext2D, g: Game, t: number) {
         ctx.beginPath();
         ctx.ellipse(BUSX + 4, BUS_BOTTOM + 1.5, w * 0.47 * stretch, 4.8, 0, 0, Math.PI * 2);
         ctx.fill();
+        // انعكاس خفيف على الأسفلت
+        ctx.save();
+        ctx.globalAlpha = 0.14;
+        ctx.translate(BUSX + shake, BUS_BOTTOM + 2);
+        ctx.scale(1, -0.28);
+        ctx.drawImage(IMG.bus, -w / 2, -h, w, h);
+        ctx.restore();
         ctx.drawImage(IMG.bus, BUSX - w / 2 + shake, y, w, h);
+        // ظل تحت العجل
+        ctx.fillStyle = 'rgba(24,20,20,0.30)';
+        ctx.beginPath();
+        ctx.ellipse(BUSX - w * 0.30 + shake, BUS_BOTTOM - 0.5, 9, 2.4, 0, 0, Math.PI * 2);
+        ctx.ellipse(BUSX + w * 0.27 + shake, BUS_BOTTOM - 0.5, 9, 2.4, 0, 0, Math.PI * 2);
+        ctx.fill();
         // الباب بيتفتح وينزلق
         if (g.door > 0.02) {
             const dx = BUSX + 6;

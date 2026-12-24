@@ -1856,7 +1856,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const want = g.phase === "road" ? input.brake && g.speed > 8 ? -0.075 : input.gas ? 0.05 : 0 : 0;
     busPitch += (want - busPitch) * 0.16;
     if (ready("bus")) {
-      const h = 54;
+      const h = 58;
       const w = Math.round(h * IMG.bus.naturalWidth / IMG.bus.naturalHeight);
       const y2 = BUS_BOTTOM - h + bob;
       ctx2.save();
@@ -1868,7 +1868,18 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       ctx2.beginPath();
       ctx2.ellipse(BUSX + 4, BUS_BOTTOM + 1.5, w * 0.47 * stretch, 4.8, 0, 0, Math.PI * 2);
       ctx2.fill();
+      ctx2.save();
+      ctx2.globalAlpha = 0.14;
+      ctx2.translate(BUSX + shake, BUS_BOTTOM + 2);
+      ctx2.scale(1, -0.28);
+      ctx2.drawImage(IMG.bus, -w / 2, -h, w, h);
+      ctx2.restore();
       ctx2.drawImage(IMG.bus, BUSX - w / 2 + shake, y2, w, h);
+      ctx2.fillStyle = "rgba(24,20,20,0.30)";
+      ctx2.beginPath();
+      ctx2.ellipse(BUSX - w * 0.3 + shake, BUS_BOTTOM - 0.5, 9, 2.4, 0, 0, Math.PI * 2);
+      ctx2.ellipse(BUSX + w * 0.27 + shake, BUS_BOTTOM - 0.5, 9, 2.4, 0, 0, Math.PI * 2);
+      ctx2.fill();
       if (g.door > 0.02) {
         const dx = BUSX + 6;
         ctx2.fillStyle = "rgba(24,20,20,0.92)";
