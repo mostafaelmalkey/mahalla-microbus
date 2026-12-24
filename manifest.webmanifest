@@ -1,0 +1,14 @@
+{
+  "name": "ميكروباص المحلة",
+  "short_name": "ميكروباص المحلة",
+  "description": "لعبة ميكروباص سرفيس في المحلة الكبرى",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101f27",
+  "theme_color": "#101f27",
+  "icons": [
+    { "src": "./icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
