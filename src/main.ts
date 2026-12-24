@@ -643,7 +643,7 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
     ctx.save();
     ctx.translate(sx, base);
     if (lm.kind === 'bridge') {
-        ctx.fillStyle = '#b9ab93';
+        ctx.fillStyle = '#8d8371';
         ctx.beginPath();
         ctx.moveTo(-34, 0);
         ctx.lineTo(-34, -16);
@@ -654,21 +654,21 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         ctx.strokeStyle = 'rgba(37,31,33,0.35)';
         ctx.lineWidth = 1;
         ctx.stroke();
-        ctx.fillStyle = '#9b8d76';
+        ctx.fillStyle = '#6f6759';
         ctx.fillRect(-36, -20, 72, 4);
         ctx.fillStyle = 'rgba(60,52,45,0.35)';
         for (let k = -30; k <= 30; k += 12) ctx.fillRect(k, -19, 3, 5);
     } else if (lm.kind === 'canal') {
-        ctx.fillStyle = '#6f9aa0';
+        ctx.fillStyle = '#4e7f86';
         ctx.fillRect(-40, -12, 80, 12);
         ctx.fillStyle = 'rgba(255,255,255,0.28)';
         for (let k = -34; k < 36; k += 14) ctx.fillRect(k, -10 + Math.sin(t * 1.6 + k) * 1.2, 8, 1.6);
-        ctx.fillStyle = '#a99a82';
+        ctx.fillStyle = '#6f6759';
         ctx.fillRect(-42, -15, 84, 4);
     } else if (lm.kind === 'factory') {
-        ctx.fillStyle = '#a2927b';
+        ctx.fillStyle = '#7d7463';
         ctx.fillRect(-38, -26, 76, 26);
-        ctx.fillStyle = '#8d7d68';
+        ctx.fillStyle = '#635b4e';
         for (let k = 0; k < 3; k++) {
             ctx.beginPath();
             ctx.moveTo(-36 + k * 26, -26);
@@ -677,7 +677,7 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
             ctx.closePath();
             ctx.fill();
         }
-        ctx.fillStyle = '#8d7d68';
+        ctx.fillStyle = '#635b4e';
         ctx.fillRect(-30, -52, 8, 26);
         ctx.fillRect(6, -46, 7, 20);
         for (let k = 0; k < 3; k++) {
@@ -690,16 +690,16 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
             ctx.globalAlpha = 1;
         }
     } else if (lm.kind === 'mosque') {
-        ctx.fillStyle = '#c9bda6';
+        ctx.fillStyle = '#9a9080';
         ctx.fillRect(-30, -20, 60, 20);
         ctx.beginPath();
         ctx.arc(0, -20, 15, Math.PI, 0);
         ctx.fill();
-        ctx.fillStyle = '#8fae9f';
+        ctx.fillStyle = '#5d8d84';
         ctx.beginPath();
         ctx.arc(0, -20, 13, Math.PI, 0);
         ctx.fill();
-        ctx.fillStyle = '#c9bda6';
+        ctx.fillStyle = '#9a9080';
         ctx.fillRect(26, -46, 6, 46);
         ctx.beginPath();
         ctx.arc(29, -46, 5, Math.PI, 0);
@@ -710,9 +710,9 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         ctx.arc(29, -53, 2.4, 0, Math.PI * 2);
         ctx.stroke();
     } else if (lm.kind === 'square') {
-        ctx.fillStyle = '#b6a891';
+        ctx.fillStyle = '#8d8371';
         ctx.fillRect(-26, -8, 52, 8);
-        ctx.fillStyle = '#a2937c';
+        ctx.fillStyle = '#7d7463';
         ctx.fillRect(-6, -40, 12, 34);
         ctx.fillStyle = '#e6dfd0';
         ctx.beginPath();
@@ -722,10 +722,10 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         ctx.lineWidth = 1;
         ctx.stroke();
     } else {
-        ctx.fillStyle = '#c4b49a';
+        ctx.fillStyle = '#8d8371';
         ctx.fillRect(-40, -24, 80, 24);
         for (let k = 0; k < 4; k++) {
-            ctx.fillStyle = k % 2 ? '#d9c9ae' : '#8fb3ab';
+            ctx.fillStyle = k % 2 ? '#b3a58c' : '#4f7f76';
             ctx.beginPath();
             ctx.moveTo(-38 + k * 20, -24);
             ctx.lineTo(-28 + k * 20, -33);
@@ -737,7 +737,7 @@ function drawLandmark(ctx: CanvasRenderingContext2D, sx: number, i: number, t: n
         for (let k = 0; k < 4; k++) ctx.fillRect(-34 + k * 20, -12, 10, 12);
     }
     ctx.restore();
-    streetLabel(ctx, lm.label, sx, base - 46, '#f8f1e4');
+    streetLabel(ctx, lm.label, sx, base - 74, '#f8f1e4');
 }
 
 function drawStop(ctx: CanvasRenderingContext2D, sx: number, name: string, queue: number, isNext: boolean) {
