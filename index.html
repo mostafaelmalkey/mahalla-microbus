@@ -76,7 +76,7 @@ pointer-events: none; font-family: var(--font);
 .hud.hide { display: none; }
 .hrow { display: flex; gap: 4px; }
 .chip {
-flex: 1 1 0; background: rgba(255,255,255,0.94); border-radius: 8px; padding: 0 4px 1px;
+flex: 1 1 0; background: rgba(255,255,255,0.84); border-radius: 8px; padding: 0 4px 1px;
 display: flex; flex-direction: column; align-items: center; line-height: 1.15;
 box-shadow: 0 1px 4px rgba(0,0,0,0.18);
 }
@@ -208,7 +208,7 @@ touch-action: none; user-select: none; -webkit-user-select: none; transition: tr
 }
 .pedal small { font-size: 12px; font-weight: 700; opacity: 1; }
 .pedal.gas { grid-area: gas; background: linear-gradient(180deg, #2f8f7d, #17614f); color: #fff; box-shadow: 0 6px 0 #0d3f36; text-shadow: 0 1px 0 rgba(0,0,0,0.35); }
-.pedal.brake { grid-area: brake; background: linear-gradient(180deg, #f9f3e7, #ddd0b8); color: #3a2f1f; box-shadow: 0 6px 0 #a99a7d; }
+.pedal.brake { grid-area: brake; background: linear-gradient(180deg, #eee5d3, #cfc2a8); color: #3a2f1f; box-shadow: 0 6px 0 #a99a7d; }
 .pad.stand { flex: 0 0 auto; height: 132px; max-height: 140px; grid-template-rows: 1fr; grid-template-areas: "go go"; }
 .pad.stand .pedal.go { min-height: 84px; max-height: 120px; }
 .pedal.go {
@@ -1165,7 +1165,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
         if (gap < 120) o.cutting = 2;
       }
       const sameLane = o.lane < 0 || Math.abs(g.laneT - o.lane) < 0.5;
-      if (sameLane && !o.hit && g.crashGrace <= 0 && gap < 30 + o.w / 2 && gap > -34 - o.w / 2) {
+      if (sameLane && !o.hit && g.crashGrace <= 0 && gap < 40 + o.w / 2 && gap > -45 - o.w / 2) {
         g.crashGrace = 1.6;
         o.hit = true;
         g.crashes++;
@@ -1409,11 +1409,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     const repairs = repairCost(g);
     const gi = goalInfo(g);
     const goalBonus = gi.done ? gi.bonus : 0;
+    const goalStake = gi.done ? goalBonus : gi.bonus;
     const total = g.money + g.tips - repairs + goalBonus + g.reputation * 2;
     let bestIdx = 0;
     for (let i = 1; i < g.stopEarn.length; i++) if (g.stopEarn[i] > g.stopEarn[bestIdx]) bestIdx = i;
-    const bestStop = g.stopEarn[bestIdx] > 0 ? lineOf(g).stops[bestIdx].short + " \xB7 " + g.stopEarn[bestIdx] + " \u062C\u0646\u064A\u0647" : "";
-    return { money: g.money, fares: g.fares, lap: g.lapBonus, fines: g.fines, tips: g.tips, repairs, total, goalBonus, goal: gi.text, reputation: g.reputation, repMoney: g.reputation * 2, happyStops: g.happyStops, streak: g.maxStreak, served: g.served, missed: g.missed, complaints: g.complaints, damage: g.damage, crashes: g.crashes, cuts: g.cuts, bestStop, leftBehind: g.leftBehind, nearMiss: g.nearMiss, crashCost: g.crashCost || 0, nearMoney: g.nearMoney };
+    const bestStop = g.stopEarn[bestIdx] > 0 ? lineOf(g).stops[bestIdx].short + " \xB7 " + egp(g.stopEarn[bestIdx]) + " \u062C\u0646\u064A\u0647" : "";
+    return { money: g.money, fares: g.fares, lap: g.lapBonus, fines: g.fines, tips: g.tips, repairs, total, goalBonus, goalStake, goal: gi.text, reputation: g.reputation, repMoney: g.reputation * 2, happyStops: g.happyStops, streak: g.maxStreak, served: g.served, missed: g.missed, complaints: g.complaints, damage: g.damage, crashes: g.crashes, cuts: g.cuts, bestStop, leftBehind: g.leftBehind, nearMiss: g.nearMiss, crashCost: g.crashCost || 0, nearMoney: g.nearMoney };
   }
   function rating(g) {
     const t = result(g).total;
@@ -1436,8 +1437,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
   var BUS_W = 106;
   var BUS_H = 56;
   var BUS_BOTTOM = 248;
-  var WALK_Y = 178;
-  var ROAD_TOP = 190;
+  var WALK_Y = 150;
+  var ROAD_TOP = 166;
+  var ROAD_S = 1.3;
+  var BASE_Y = BUS_BOTTOM + (ROAD_TOP - BUS_BOTTOM) * ROAD_S;
   var LANE_UP = 16;
   var SAVE_KEY = "mahalla_microbus_v1";
   var SAVE_BAK = "mahalla_microbus_v1_bak";
@@ -1968,7 +1971,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     } catch {
     }
   }
-  var BG_H = 190;
+  var BG_H = 150;
   var BG_W = 500;
   function rr(ctx2, x, y, w, h, r) {
     ctx2.beginPath();
@@ -2059,7 +2062,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     const srcTop = 0;
     const scale = BG_W / srcW;
     const stripH = (srcH - srcTop) * scale;
-    const stripTop = ROAD_TOP - stripH;
+    const stripTop = BASE_Y - stripH;
     const upH = (splitY - srcTop) * scale;
     const lowH = (srcH - splitY) * scale;
     const skyImg = IMG.sky;
@@ -2076,14 +2079,14 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
       }
       const hzUp = ctx2.createLinearGradient(0, stripTop - 18, 0, stripTop);
       hzUp.addColorStop(0, "rgba(244,233,214,0)");
-      hzUp.addColorStop(0.6, "rgba(244,233,214,0.30)");
-      hzUp.addColorStop(1, "rgba(244,233,214,0.78)");
+      hzUp.addColorStop(0.6, "rgba(244,233,214,0.16)");
+      hzUp.addColorStop(1, "rgba(244,233,214,0.42)");
       ctx2.fillStyle = hzUp;
       ctx2.fillRect(0, stripTop - 18, VW, 18);
       const hzDown = ctx2.createLinearGradient(0, stripTop, 0, stripTop + 34);
-      hzDown.addColorStop(0, "rgba(244,233,214,0.78)");
-      hzDown.addColorStop(0.3, "rgba(244,233,214,0.52)");
-      hzDown.addColorStop(0.65, "rgba(244,233,214,0.24)");
+      hzDown.addColorStop(0, "rgba(244,233,214,0.42)");
+      hzDown.addColorStop(0.3, "rgba(244,233,214,0.26)");
+      hzDown.addColorStop(0.65, "rgba(244,233,214,0.12)");
       hzDown.addColorStop(1, "rgba(244,233,214,0)");
       ctx2.fillStyle = hzDown;
       ctx2.fillRect(0, stripTop, VW, 34);
@@ -2100,11 +2103,11 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
       ctx2.drawImage(img, 0, splitY, srcW, srcH - splitY, base, stripTop + upH, BG_W, lowH);
       drawShopSigns(ctx2, base, stripTop + upH, scale);
     }
-    const dust = ctx2.createLinearGradient(0, ROAD_TOP - 60, 0, ROAD_TOP);
+    const dust = ctx2.createLinearGradient(0, BASE_Y - 60, 0, BASE_Y);
     dust.addColorStop(0, "rgba(226,208,180,0)");
     dust.addColorStop(1, "rgba(226,208,180,0.32)");
     ctx2.fillStyle = dust;
-    ctx2.fillRect(0, ROAD_TOP - 60, VW, 60);
+    ctx2.fillRect(0, BASE_Y - 60, VW, 60);
   }
   function drawPerson(ctx2, x, feetY, i, h = 26) {
     const key = "p" + (i % 4 + 1);
@@ -2374,7 +2377,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     ctx2.lineWidth = 2;
     ctx2.beginPath();
     ctx2.moveTo(sx, WALK_Y + 4);
-    ctx2.lineTo(sx, 128);
+    ctx2.lineTo(sx, WALK_Y - 50);
     ctx2.stroke();
     const edge = Math.min(sx, VW - sx);
     const a = Math.max(0, Math.min(1, edge / 44));
@@ -2382,7 +2385,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     ctx2.save();
     ctx2.globalAlpha *= a;
     const w = 66;
-    rr(ctx2, sx - w / 2, 110, w, 19, 5);
+    rr(ctx2, sx - w / 2, WALK_Y - 68, w, 19, 5);
     ctx2.fillStyle = isNext ? C.tealDark : "#fbf8f2";
     ctx2.fill();
     ctx2.strokeStyle = isNext ? C.tealDark : "#b9ada0";
@@ -2392,7 +2395,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     ctx2.font = '600 9px "Segoe UI", Tahoma, Arial, sans-serif';
     ctx2.textAlign = "center";
     ctx2.direction = "rtl";
-    ctx2.fillText(name, sx, 123);
+    ctx2.fillText(name, sx, WALK_Y - 55);
     for (let i = 0; i < queue; i++) drawPerson(ctx2, sx - 14 + i * 11, WALK_Y + 8, i + sx, 27);
     ctx2.restore();
   }
@@ -2911,19 +2914,19 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
       for (let j = 0; j < fr.length; j++) {
         const x = base + BG_W * fr[j];
         if (x < -60 || x > VW + 60) continue;
-        const g1 = ctx2.createRadialGradient(x, ROAD_TOP - 4, 0, x, ROAD_TOP - 4, 34);
+        const g1 = ctx2.createRadialGradient(x, BASE_Y - 4, 0, x, BASE_Y - 4, 34);
         g1.addColorStop(0, "rgba(255,214,140," + (0.52 * night).toFixed(3) + ")");
         g1.addColorStop(1, "rgba(255,214,140,0)");
         ctx2.fillStyle = g1;
         ctx2.beginPath();
-        ctx2.arc(x, ROAD_TOP - 4, 34, 0, Math.PI * 2);
+        ctx2.arc(x, BASE_Y - 4, 34, 0, Math.PI * 2);
         ctx2.fill();
-        const g2 = ctx2.createRadialGradient(x, ROAD_TOP - 44, 0, x, ROAD_TOP - 44, 22);
+        const g2 = ctx2.createRadialGradient(x, BASE_Y - 44, 0, x, BASE_Y - 44, 22);
         g2.addColorStop(0, "rgba(255,236,190," + (0.68 * night).toFixed(3) + ")");
         g2.addColorStop(1, "rgba(255,236,190,0)");
         ctx2.fillStyle = g2;
         ctx2.beginPath();
-        ctx2.arc(x, ROAD_TOP - 44, 22, 0, Math.PI * 2);
+        ctx2.arc(x, BASE_Y - 44, 22, 0, Math.PI * 2);
         ctx2.fill();
       }
     }
@@ -2938,7 +2941,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     return x - Math.floor(x);
   }
   function drawRoadside(ctx2, d) {
-    const farStep = 235;
+    const farStep = 170;
     const i0 = Math.floor((d - 90) / farStep);
     for (let i = i0; i < i0 + 4; i++) {
       const h = hash01(i * 2.3);
@@ -3076,11 +3079,24 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     ctx2.save();
     ctx2.translate(0, YOFF);
     const sky = ctx2.createLinearGradient(0, 0, 0, ROAD_TOP);
-    sky.addColorStop(0, "#dbe9ef");
-    sky.addColorStop(1, "#f8f1e5");
+    sky.addColorStop(0, "#8fb6cd");
+    sky.addColorStop(0.45, "#bcd6e0");
+    sky.addColorStop(0.78, "#e6e6dd");
+    sky.addColorStop(1, "#f7e7cf");
     ctx2.fillStyle = sky;
-    ctx2.fillRect(0, 0, VW, ROAD_TOP);
+    ctx2.fillRect(0, 0, VW, BASE_Y);
+    const sun = ctx2.createRadialGradient(VW * 0.72, ROAD_TOP * 0.42, 2, VW * 0.72, ROAD_TOP * 0.42, ROAD_TOP * 0.75);
+    sun.addColorStop(0, "rgba(255,236,196,0.75)");
+    sun.addColorStop(0.4, "rgba(255,224,170,0.28)");
+    sun.addColorStop(1, "rgba(255,224,170,0)");
+    ctx2.fillStyle = sun;
+    ctx2.fillRect(0, 0, VW, BASE_Y);
     drawStreet(ctx2, g.d);
+    ctx2.save();
+    ctx2.translate(BUSX, BUS_BOTTOM);
+    ctx2.scale(ROAD_S, ROAD_S);
+    ctx2.translate(-BUSX, -BUS_BOTTOM);
+    ctx2.translate(-(BUS_W * (ROAD_S - 1)) / 2, 0);
     ctx2.fillStyle = "#d9d0c3";
     ctx2.fillRect(0, WALK_Y, VW, ROAD_TOP - WALK_Y);
     ctx2.strokeStyle = "rgba(140,126,112,0.35)";
@@ -3100,6 +3116,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     ctx2.fillRect(0, ROAD_TOP - 2, VW, 2);
     ctx2.fillStyle = C.road;
     ctx2.fillRect(0, ROAD_TOP, VW, VH - ROAD_TOP);
+    const farRoad = ctx2.createLinearGradient(0, ROAD_TOP, 0, 214);
+    farRoad.addColorStop(0, "rgba(232,214,188,0.15)");
+    farRoad.addColorStop(0.55, "rgba(226,208,180,0.07)");
+    farRoad.addColorStop(1, "rgba(226,208,180,0)");
+    ctx2.fillStyle = farRoad;
+    ctx2.fillRect(0, ROAD_TOP, VW, 214 - ROAD_TOP);
     ctx2.fillStyle = "rgba(243,234,216,0.9)";
     ctx2.fillRect(0, 211, VW, 2.5);
     ctx2.fillStyle = "rgba(243,234,216,0.4)";
@@ -3120,21 +3142,21 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     const zoneX = BUSX - (g.nextPos - g.d);
     if ((g.phase === "road" || g.phase === "stand") && zoneX > -60 && zoneX < VW + 60) {
       ctx2.fillStyle = "rgba(115,168,154,0.30)";
-      ctx2.fillRect(zoneX - 46, ROAD_TOP + 4, 92, 52);
+      ctx2.fillRect(zoneX - 46, BUS_BOTTOM - 54, 92, 52);
       ctx2.strokeStyle = "rgba(255,255,255,0.85)";
       ctx2.lineWidth = 2;
       ctx2.setLineDash([6, 6]);
-      ctx2.strokeRect(zoneX - 46, ROAD_TOP + 4, 92, 52);
+      ctx2.strokeRect(zoneX - 46, BUS_BOTTOM - 54, 92, 52);
       ctx2.setLineDash([]);
       if (!save.shifts) {
         ctx2.fillStyle = "#1f8071";
-        rr(ctx2, zoneX - 21, ROAD_TOP + 9, 42, 15, 5);
+        rr(ctx2, zoneX - 21, BUS_BOTTOM - 49, 42, 15, 5);
         ctx2.fill();
         ctx2.fillStyle = "#fff";
         ctx2.font = '800 9.5px "Cairo", Tahoma, sans-serif';
         ctx2.textAlign = "center";
         ctx2.direction = "rtl";
-        ctx2.fillText("\u0648\u0642\u0641", zoneX, ROAD_TOP + 20.5);
+        ctx2.fillText("\u0648\u0642\u0641", zoneX, BUS_BOTTOM - 37.5);
       }
     }
     for (const h of g.hazards) {
@@ -3280,6 +3302,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
       }
     }
     lastJolt = g.jolt;
+    ctx2.restore();
     for (const f of g.floats) {
       const age = g.time - f.born;
       const y = 186 - age * 34;
@@ -4012,7 +4035,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
         const dots = Array.from({ length: max }, (_, i) => '<span class="dot' + (i < level ? " on" : "") + '"></span>').join("");
         return '<button class="up' + (can ? "" : " off") + '" type="button" data-up="' + k + '"' + (can ? "" : " disabled") + "><b>" + UPGRADE_LABEL[k] + '</b><span class="lvl">' + dots + '</span><span class="eff">' + (level >= max ? "\u0648\u0635\u0644 \u0644\u0622\u062E\u0631\u0647" : upgradeEffect(k, level)) + "</span><em>" + (level >= max ? "\u0645\u0643\u062A\u0645\u0644" : egp(cost) + " \u062C\u0646\u064A\u0647") + "</em></button>";
       }).join("");
-      veil.innerHTML = '<div class="sheet"><p class="kick">\u0627\u0644\u0634\u064A\u0641\u062A #' + Math.max(1, save.shifts) + " \xB7 " + lineOf(game).name + '</p><h1 class="t">' + rate.title + '</h1><p class="fine">' + rate.note + '</p><div class="purse"><b>' + r.total + '</b><i>\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i></div>' + (shiftLine(game) ? '<p class="fine">' + shiftLine(game) + '</p>' : '') + '<p class="fine">' + r.happyStops + ' \u0648\u0642\u0641\u0629 \u0647\u0627\u062F\u064A\u0629 \u0645\u0646 ' + game.stops + '\u060C \u0648\u0627\u0644\u0628\u0642\u0634\u064A\u0634 \u062C\u0627\u064A \u0645\u0646 \u0627\u0644\u0648\u0642\u0641\u0629 \u0627\u0644\u0647\u0627\u062F\u064A\u0629. \u0627\u0644\u0647\u0627\u062F\u064A\u0629: \u062A\u0648\u0635\u0644 \u062A\u062D\u062A 50 \u0645\u0646 \u063A\u064A\u0631 \u0641\u0631\u0645\u0644\u0629 \u0642\u0648\u064A\u0629.</p>' + '<p class="fine">\u0627\u0644\u0634\u064A\u0641\u062A: +' + egp(r.fares + r.lap + r.tips + r.goalBonus + r.repMoney + r.nearMoney) + " \xB7 \u063A\u0631\u0627\u0645\u0627\u062A: -" + egp(r.fines) + " \xB7 \u0635\u064A\u0627\u0646\u0629: -" + egp(r.repairs) + " \xB7 \u0627\u0644\u0635\u0627\u0641\u064A: " + egp(r.total) + ' \u062C\u0646\u064A\u0647</p><div class="bd"><div><i>\u0623\u062C\u0631\u0629</i><b class="pos">' + egp(r.fares) + "</b></div>" + (r.lap > 0 ? '<div><i>\u0628\u062F\u0644 \u0622\u062E\u0631 \u0644\u0641\u0629</i><b class="pos">+' + egp(r.lap) + "</b></div>" : "") + '<div><i>\u0628\u0642\u0634\u064A\u0634</i><b class="pos">' + r.tips + '</b></div>' + (r.nearMoney > 0 ? '<div><i>\u0642\u0631\u0651\u0628</i><b class="pos">+' + egp(r.nearMoney) + '</b></div>' : '') + '<div><i>\u063A\u0631\u0627\u0645\u0627\u062A \u0648\u062A\u0639\u0648\u064A\u0636\u0627\u062A</i><b class="' + (r.fines > 0 ? "neg" : "") + '"><span dir=ltr>' + (r.fines > 0 ? "-" : "") + r.fines + '</span></b></div><div><i>\u0633\u0645\u0643\u0631\u0629 \u0648\u062D\u0641\u0631</i><b class="' + (r.repairs > 0 ? "neg" : "") + '"><span dir=ltr>' + (r.repairs > 0 ? "-" : "") + r.repairs + "</span></b></div><div><i>\u0631\u0643\u0627\u0628 \u0646\u0632\u0651\u0644\u0648\u0627</i><b>" + r.served + '</b></div><div><i>\u0648\u0642\u0641\u0627\u062A \u0641\u0627\u062A\u062A</i><b class="' + (r.missed > 0 ? "neg" : "") + '">' + pMissed(r.missed) + '</b></div><div><i>\u0633\u0645\u0639\u0629</i><b>' + r.reputation + '</b></div><div><i>\u0641\u0644\u0648\u0633 \u0627\u0644\u0633\u0645\u0639\u0629</i><b class="pos">+' + r.repMoney + '</b></div><p class="fine">\u0643\u0644 \u0646\u0642\u0637\u0629 \u0633\u0645\u0639\u0629 = 2 \u062C\u0646\u064A\u0647 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A.</p><div><i>\u0648\u0642\u0648\u0641 \u0647\u0627\u062F\u064A\u0629</i><b>' + r.happyStops + '</b></div><div><i>\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629</i><b class="pos">\xD7' + r.streak + '</b></div><div><i>\u0623\u062D\u0633\u0646 \u0648\u0642\u0641</i><b class="pos">' + (r.bestStop || "\u0645\u0641\u064A\u0634") + '</b></div><div><i>\u0627\u0644\u0645\u0647\u0645\u0629</i><b class="' + (r.goalBonus > 0 ? "pos" : "neg") + '">' + (r.goalBonus > 0 ? "\u2713 " : "\u2717 ") + r.goal + (r.goalBonus > 0 ? " +" + r.goalBonus : "") + '</b></div><div><i>\u062E\u0628\u0637\u0627\u062A</i><b class="' + (r.crashes > 0 ? "neg" : "") + '">' + pCrash(r.crashes) + '</b></div></div><div class="fixbox"><p class="label">\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0645\u062E\u0628\u0648\u0637\u0629 ' + Math.round(game.damage) + "% \xB7 \u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + egp(r.repairs) + " \u062C\u0646\u064A\u0647</p>" + (r.repairs > 0 ? repairDeferred ? '<p class="fine">\u0623\u062C\u0651\u0644\u062A \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0648\u062E\u062F\u062A ' + egp(r.repairs) + " \u062C\u0646\u064A\u0647 \u0641\u064A \u062C\u064A\u0628\u0643. \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A \u0647\u062A\u0628\u062F\u0623 \u0648\u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + Math.round(game.damage) + "% \u0648\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0623\u0636\u0639\u0641.</p>" : '<button id="defer" class="cta ghost" type="button">\u0623\u062C\u0651\u0644 \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0648\u062E\u062F ' + egp(r.repairs) + ' \u062C\u0646\u064A\u0647</button><p class="fine">\u0644\u0648 \u0623\u062C\u0651\u0644\u062A\u060C \u0627\u0644\u0640' + egp(r.repairs) + " \u062C\u0646\u064A\u0647 \u0647\u062A\u0641\u0636\u0644 \u0641\u064A \u062C\u064A\u0628\u0643\u060C \u0628\u0633 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0647\u062A\u0641\u0636\u0644 \u0645\u062E\u0628\u0648\u0637\u0629 \u0648\u0647\u062A\u062C\u0631\u064A \u0623\u0628\u0637\u0623 \u0641\u064A \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A.</p>" : '<p class="fine">\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0633\u0644\u064A\u0645\u0629\u060C \u0645\u0641\u064A\u0634 \u0635\u064A\u0627\u0646\u0629.</p>') + '</div><p class="label">\u0637\u0648\u0651\u0631 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \xB7 \u0641\u064A \u062C\u064A\u0628\u0643 ' + egp(save.wallet) + ' \u062C\u0646\u064A\u0647</p><div class="shop">' + shop + '</div><p class="fine">\u0643\u0644 \u062C\u0646\u064A\u0647 \u0641\u064A \u0627\u0644\u062A\u0631\u0642\u064A\u0629 \u0645\u0634 \u0641\u064A \u0627\u0644\u0635\u064A\u0627\u0646\u0629. \u0627\u0644\u0632\u0631\u0627\u0631 \u0627\u0644\u0631\u0645\u0627\u062F\u064A \u0645\u0639\u0646\u0627\u0647 \u0625\u0646 \u0645\u0639\u0627\u0643\u0634 \u0641\u0644\u0648\u0633 \u0643\u0641\u0627\u064A\u0629.</p><p class="fine">' + biggestLoss(r).loss + " \xB7 \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u062C\u0627\u064A\u0629: " + biggestLoss(r).next + '</p>' + (game.daily ? '<p class="shareline">' + dailyLine(game) + '<br><b>' + CARD_URL + '</b></p>' : '') + '<div class="stickybar"><button id="share" class="cta ghost" type="button">\u0634\u0627\u0631\u0643 \u0627\u0644\u0646\u062A\u064A\u062C\u0629</button><button id="again" class="cta" type="button">\u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A</button></div><div id="cardbox" class="cardbox"></div><p class="fine">\u0623\u0639\u0644\u0649 \u0646\u062A\u064A\u062C\u0629: ' + egp(save.best) + " \u062C\u0646\u064A\u0647. \u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632. </p></div>";
+      veil.innerHTML = '<div class="sheet"><p class="kick">\u0627\u0644\u0634\u064A\u0641\u062A #' + Math.max(1, save.shifts) + " \xB7 " + lineOf(game).name + '</p><h1 class="t">' + rate.title + '</h1><p class="fine">' + rate.note + '</p><div class="purse"><b><span dir=ltr>' + egp(r.total) + '</span></b><i>\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i></div>' + (shiftLine(game) ? '<p class="fine">' + shiftLine(game) + '</p>' : '') + '<p class="fine">' + r.happyStops + ' \u0648\u0642\u0641\u0629 \u0647\u0627\u062F\u064A\u0629 \u0645\u0646 ' + game.stops + '\u060C \u0648\u0627\u0644\u0628\u0642\u0634\u064A\u0634 \u062C\u0627\u064A \u0645\u0646 \u0627\u0644\u0648\u0642\u0641\u0629 \u0627\u0644\u0647\u0627\u062F\u064A\u0629. \u0627\u0644\u0647\u0627\u062F\u064A\u0629: \u062A\u0648\u0635\u0644 \u062A\u062D\u062A 50 \u0645\u0646 \u063A\u064A\u0631 \u0641\u0631\u0645\u0644\u0629 \u0642\u0648\u064A\u0629.</p>' + '<p class="fine">\u0627\u0644\u0634\u064A\u0641\u062A: +' + egp(r.fares + r.lap + r.tips + r.goalBonus + r.repMoney + r.nearMoney) + " \xB7 \u063A\u0631\u0627\u0645\u0627\u062A: -" + egp(r.fines) + " \xB7 \u0635\u064A\u0627\u0646\u0629: -" + egp(r.repairs) + " \xB7 \u0627\u0644\u0635\u0627\u0641\u064A: " + egp(r.total) + ' \u062C\u0646\u064A\u0647</p><div class="bd"><div><i>\u0623\u062C\u0631\u0629</i><b class="pos">' + egp(r.fares) + "</b></div>" + (r.lap > 0 ? '<div><i>\u0628\u062F\u0644 \u0622\u062E\u0631 \u0644\u0641\u0629</i><b class="pos">+' + egp(r.lap) + "</b></div>" : "") + '<div><i>\u0628\u0642\u0634\u064A\u0634</i><b class="pos">' + egp(r.tips) + '</b></div>' + (r.nearMoney > 0 ? '<div><i>\u0642\u0631\u0651\u0628</i><b class="pos">+' + egp(r.nearMoney) + '</b></div>' : '') + '<div><i>\u063A\u0631\u0627\u0645\u0627\u062A \u0648\u062A\u0639\u0648\u064A\u0636\u0627\u062A</i><b class="' + (r.fines > 0 ? "neg" : "") + '"><span dir=ltr>' + (r.fines > 0 ? "-" : "") + egp(r.fines) + '</span></b></div><div><i>\u0633\u0645\u0643\u0631\u0629 \u0648\u062D\u0641\u0631</i><b class="' + (r.repairs > 0 ? "neg" : "") + '"><span dir=ltr>' + (r.repairs > 0 ? "-" : "") + egp(r.repairs) + "</span></b></div><div><i>\u0631\u0643\u0627\u0628 \u0646\u0632\u0651\u0644\u0648\u0627</i><b>" + r.served + '</b></div><div><i>\u0648\u0642\u0641\u0627\u062A \u0641\u0627\u062A\u062A</i><b class="' + (r.missed > 0 ? "neg" : "") + '">' + pMissed(r.missed) + '</b></div><div><i>\u0633\u0645\u0639\u0629</i><b>' + r.reputation + '</b></div><div><i>\u0641\u0644\u0648\u0633 \u0627\u0644\u0633\u0645\u0639\u0629</i><b class="pos">+' + r.repMoney + '</b></div><p class="fine">\u0643\u0644 \u0646\u0642\u0637\u0629 \u0633\u0645\u0639\u0629 = 2 \u062C\u0646\u064A\u0647 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A.</p><div><i>\u0648\u0642\u0648\u0641 \u0647\u0627\u062F\u064A\u0629</i><b>' + r.happyStops + '</b></div><div><i>\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629</i><b class="pos">\xD7' + r.streak + '</b></div><div><i>\u0623\u062D\u0633\u0646 \u0648\u0642\u0641</i><b class="pos">' + (r.bestStop || "\u0645\u0641\u064A\u0634") + '</b></div><div><i>\u0627\u0644\u0645\u0647\u0645\u0629</i><b class="' + (r.goalBonus > 0 ? "pos" : "neg") + '">' + (r.goalBonus > 0 ? "\u2713 " : "\u2717 ") + r.goal + (r.goalBonus > 0 ? " +" + egp(r.goalBonus) : " -" + egp(r.goalStake)) + '</b></div><div><i>\u062E\u0628\u0637\u0627\u062A</i><b class="' + (r.crashes > 0 ? "neg" : "") + '">' + pCrash(r.crashes) + '</b></div></div><div class="fixbox"><p class="label">\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0645\u062E\u0628\u0648\u0637\u0629 ' + Math.round(game.damage) + "% \xB7 \u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + egp(r.repairs) + " \u062C\u0646\u064A\u0647</p>" + (r.repairs > 0 ? repairDeferred ? '<p class="fine">\u0623\u062C\u0651\u0644\u062A \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0648\u062E\u062F\u062A ' + egp(r.repairs) + " \u062C\u0646\u064A\u0647 \u0641\u064A \u062C\u064A\u0628\u0643. \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A \u0647\u062A\u0628\u062F\u0623 \u0648\u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + Math.round(game.damage) + "% \u0648\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0623\u0636\u0639\u0641.</p>" : '<button id="defer" class="cta ghost" type="button">\u0623\u062C\u0651\u0644 \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0648\u062E\u062F ' + egp(r.repairs) + ' \u062C\u0646\u064A\u0647</button><p class="fine">\u0644\u0648 \u0623\u062C\u0651\u0644\u062A\u060C \u0627\u0644\u0640' + egp(r.repairs) + " \u062C\u0646\u064A\u0647 \u0647\u062A\u0641\u0636\u0644 \u0641\u064A \u062C\u064A\u0628\u0643\u060C \u0628\u0633 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0647\u062A\u0641\u0636\u0644 \u0645\u062E\u0628\u0648\u0637\u0629 \u0648\u0647\u062A\u062C\u0631\u064A \u0623\u0628\u0637\u0623 \u0641\u064A \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A.</p>" : '<p class="fine">\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0633\u0644\u064A\u0645\u0629\u060C \u0645\u0641\u064A\u0634 \u0635\u064A\u0627\u0646\u0629.</p>') + '</div><p class="label">\u0637\u0648\u0651\u0631 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \xB7 \u0641\u064A \u062C\u064A\u0628\u0643 ' + egp(save.wallet) + ' \u062C\u0646\u064A\u0647</p><div class="shop">' + shop + '</div><p class="fine">\u0643\u0644 \u062C\u0646\u064A\u0647 \u0641\u064A \u0627\u0644\u062A\u0631\u0642\u064A\u0629 \u0645\u0634 \u0641\u064A \u0627\u0644\u0635\u064A\u0627\u0646\u0629. \u0627\u0644\u0632\u0631\u0627\u0631 \u0627\u0644\u0631\u0645\u0627\u062F\u064A \u0645\u0639\u0646\u0627\u0647 \u0625\u0646 \u0645\u0639\u0627\u0643\u0634 \u0641\u0644\u0648\u0633 \u0643\u0641\u0627\u064A\u0629.</p><p class="fine">' + biggestLoss(r).loss + " \xB7 \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u062C\u0627\u064A\u0629: " + biggestLoss(r).next + '</p>' + (game.daily ? '<p class="shareline">' + dailyLine(game) + '<br><b>' + CARD_URL + '</b></p>' : '') + '<div class="stickybar"><button id="share" class="cta ghost" type="button">\u0634\u0627\u0631\u0643 \u0627\u0644\u0646\u062A\u064A\u062C\u0629</button><button id="again" class="cta" type="button">\u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A</button></div><div id="cardbox" class="cardbox"></div><p class="fine">\u0623\u0639\u0644\u0649 \u0646\u062A\u064A\u062C\u0629: ' + egp(save.best) + " \u062C\u0646\u064A\u0647. \u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632. </p></div>";
       for (const b of Array.from(veil.querySelectorAll(".up"))) {
         b.addEventListener("click", () => {
           const k = b.dataset.up;
