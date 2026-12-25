@@ -453,10 +453,8 @@
     .cards{flex:0 0 auto;display:flex;align-items:center;gap:6px;direction:rtl;min-height:44px;overflow-x:auto}
     .cards.hide{display:none}
     .cards .card{flex:0 0 auto;min-height:44px;padding:3px 11px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:var(--cream);font:700 12px var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
-    .cards .card b{font-weight:900;font-size:12px}
     .cards .card i{font-style:normal;font-size:10px;color:var(--gold2)}
     .cards .card.on{background:var(--teal);border-color:var(--teal2);color:#08251f}
-    .cards .card.on i{color:#08251f}
     .daily{width:100%;display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:10px 12px;margin:0 0 8px;border-radius:14px;border:1px solid rgba(242,181,60,.5);background:rgba(242,181,60,.12);color:var(--cream);font-family:var(--font);cursor:pointer;text-align:right}
     .daily b{font-weight:900;font-size:14px;color:var(--gold2)}
     .daily i{font-style:normal;font-size:11px;color:var(--muted)}
@@ -1145,11 +1143,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
         g.speed = Math.min(g.speed, o.speed * 0.4);
         g.jolt = 1;
         const comp = Math.min(22, Math.round(6 + g.speed * 0.07));
-        g.money = Math.max(0, g.money - comp);
-        g.fines += comp;
+        const paid = Math.min(comp, g.money);
+        g.money -= paid;
+        g.fines += paid;
         if (g.started) g.left = Math.max(0, g.left - 4);
-        g.floats.push({ text: "\u062A\u0639\u0648\u064A\u0636 -" + comp, born: g.time, tone: "bad" });
-        g.toast = { text: "\u062E\u0628\u0637\u0629! \u062A\u0639\u0648\u064A\u0636 " + comp + " \u062C\u0646\u064A\u0647 \u06484 \u062B\u0648\u0627\u0646\u064A \u0636\u0627\u064A\u0639\u064A\u0646", until: g.time + 2.4 };
+        g.floats.push({ text: "\u062A\u0639\u0648\u064A\u0636 -" + paid, born: g.time, tone: "bad" });
+        g.toast = { text: "\u062E\u0628\u0637\u0629! \u062A\u0639\u0648\u064A\u0636 " + paid + " \u062C\u0646\u064A\u0647 \u06484 \u062B\u0648\u0627\u0646\u064A \u0636\u0627\u064A\u0639\u064A\u0646", until: g.time + 2.4 };
         if (g.damage >= 100 && !g.wrecked) {
           g.wrecked = true;
           g.toast = { text: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0628\u0627\u0638\u062A! \u0628\u062A\u0645\u0634\u064A \u0628\u0627\u0644\u0639\u0627\u0641\u064A\u0629 \u0644\u062D\u062F \u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A", until: g.time + 3 };
@@ -1165,14 +1164,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     for (const o of g.obstacles) {
       if (o.passed || o.hit || o.pos >= g.d) continue;
       o.passed = true;
-      const late = g.time - (g.laneAt || -9) < 0.6;
-      if (o.kind !== "pedestrian" && o.kind !== "zaffa" && late && o.lane !== Math.round(g.targetLane) && g.speed > 105 && g.crashGrace <= 0) {
+      if (o.kind !== "pedestrian" && o.kind !== "zaffa" && g.time - (g.laneAt || -9) < 0.6 && o.lane !== Math.round(g.targetLane) && g.speed > 105 && g.crashGrace <= 0) {
+        const b = 2 + Math.min(4, g.nearStreak++);
         g.nearMiss++;
-        g.nearStreak++;
-        const bonus = 2 + Math.min(4, g.nearStreak - 1);
-        g.money += bonus;
-        g.nearMoney += bonus;
-        g.floats.push({ text: "\u0642\u0631\u0651\u0628! +" + bonus, born: g.time, tone: "good" });
+        g.money += b;
+        g.nearMoney += b;
+        g.floats.push({ text: "\u0642\u0631\u0651\u0628! +" + b, born: g.time, tone: "good" });
         sfx.near();
       }
     }
@@ -1189,11 +1186,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
         h.hit = true;
         if (h.kind === "checkpoint") {
           if (g.speed > 55) {
-            g.money = Math.max(0, g.money - 15);
-            g.fines += 15;
+            const paid15 = Math.min(15, g.money);
+            g.money -= paid15;
+            g.fines += paid15;
             g.complaints++;
-            g.toast = { text: "\u0644\u062C\u0646\u0629! \u063A\u0631\u0627\u0645\u0629 15 \u062C\u0646\u064A\u0647 \u0639\u0644\u0649 \u0627\u0644\u0633\u0631\u0639\u0629", until: g.time + 2 };
-            g.floats.push({ text: "-15", born: g.time, tone: "bad" });
+            g.toast = { text: "\u0644\u062C\u0646\u0629! \u063A\u0631\u0627\u0645\u0629 " + paid15 + " \u062C\u0646\u064A\u0647 \u0639\u0644\u0649 \u0627\u0644\u0633\u0631\u0639\u0629", until: g.time + 2 };
+            g.floats.push({ text: "-" + paid15, born: g.time, tone: "bad" });
           } else {
             g.toast = { text: "\u0639\u062F\u0651\u064A\u062A \u0627\u0644\u0644\u062C\u0646\u0629 \u0628\u0647\u062F\u0648\u0621", until: g.time + 1.4 };
           }
@@ -3352,29 +3350,27 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
   function stopCards(g) {
     if (g.phase !== "road") return null;
     const dist = g.nextPos - g.d;
-    const room = capacityOf(g) - g.riders.length - g.boarding.length;
-    const near = dist <= 430 && dist >= -20;
-    const q = near ? g.waiting[g.nextIdx] || [] : [];
+    const q = dist <= 430 && dist >= -20 ? g.waiting[g.nextIdx] || [] : [];
     const n = lineOf(g).stops.length;
-    return { idx: g.nextIdx, room, near, cards: q.map((dest, i) => ({ i, dest, short: lineOf(g).stops[dest].short, fare: fareFor(g.line, g.nextIdx, dest, n) })) };
+    return { idx: g.nextIdx, cards: q.map((dest, i) => ({ i, dest, short: lineOf(g).stops[dest].short, fare: fareFor(g.line, g.nextIdx, dest, n) })) };
   }
   function renderCards() {
     const el = document.getElementById("cards");
     if (!el) return;
     const info = stopCards(game);
     const picks = game.picks || [];
-    if (!info || !info.near || !info.cards.length || (save.shifts === 0 && game.stops === 0)) {
+    if (!info || !info.cards.length || (save.shifts === 0 && game.stops === 0)) {
       if (cardsKey !== "off") { cardsKey = "off"; el.className = "cards hide"; el.innerHTML = ""; }
       return;
     }
-    const key = info.idx + "|" + info.cards.map((c) => c.i + c.short + c.fare).join(",") + "|" + picks.join(",");
+    const key = info.idx + info.cards.map((c) => c.i + c.short + c.fare).join(",") + picks.join(",");
     if (key === cardsKey) return;
     cardsKey = key;
     el.className = "cards";
     if (!save.seenCards) {
       save.seenCards = true;
       writeSave(save);
-      game.toast = { text: "\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0644\u064A \u0639\u0627\u064A\u0632\u0647 \u064A\u0637\u0644\u0639", until: game.time + 4.5 };
+      game.toast = { text: "\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0644\u064A \u0639\u0627\u064A\u0632\u0647 \u064A\u0637\u0644\u0639", until: game.time + 4 };
     }
     el.innerHTML = info.cards.map((c) => '<button class="card' + (picks.indexOf(c.i) >= 0 ? " on" : "") + '" type="button" data-i="' + c.i + '"><b>' + c.short + "</b><i>" + egp(c.fare) + "</i></button>").join("");
     for (const b of Array.from(el.querySelectorAll("button[data-i]"))) {
@@ -3950,7 +3946,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
         const dots = Array.from({ length: max }, (_, i) => '<span class="dot' + (i < level ? " on" : "") + '"></span>').join("");
         return '<button class="up' + (can ? "" : " off") + '" type="button" data-up="' + k + '"' + (can ? "" : " disabled") + "><b>" + UPGRADE_LABEL[k] + '</b><span class="lvl">' + dots + '</span><span class="eff">' + (level >= max ? "\u0648\u0635\u0644 \u0644\u0622\u062E\u0631\u0647" : upgradeEffect(k, level)) + "</span><em>" + (level >= max ? "\u0645\u0643\u062A\u0645\u0644" : egp(cost) + " \u062C\u0646\u064A\u0647") + "</em></button>";
       }).join("");
-      veil.innerHTML = '<div class="sheet"><p class="kick">\u0627\u0644\u0634\u064A\u0641\u062A #' + Math.max(1, save.shifts) + " \xB7 " + lineOf(game).name + '</p><h1 class="t">' + rate.title + '</h1><div class="purse"><b>' + r.total + '</b><i>\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i></div><p class="fine">\u0627\u0644\u0634\u064A\u0641\u062A: +' + egp(r.fares + r.lap + r.tips + r.goalBonus + r.repMoney) + " \xB7 \u063A\u0631\u0627\u0645\u0627\u062A: -" + egp(r.fines) + " \xB7 \u0635\u064A\u0627\u0646\u0629: -" + egp(r.repairs) + " \xB7 \u0641\u064A \u062C\u064A\u0628\u0643: " + egp(save.wallet) + ' \u062C\u0646\u064A\u0647</p><div class="bd"><div><i>\u0623\u062C\u0631\u0629</i><b class="pos">' + egp(r.fares) + "</b></div>" + (r.lap > 0 ? '<div><i>\u0628\u062F\u0644 \u0622\u062E\u0631 \u0644\u0641\u0629</i><b class="pos">+' + egp(r.lap) + "</b></div>" : "") + '<div><i>\u0628\u0642\u0634\u064A\u0634</i><b class="pos">' + r.tips + '</b></div><div><i>\u063A\u0631\u0627\u0645\u0627\u062A \u0648\u062A\u0639\u0648\u064A\u0636\u0627\u062A</i><b class="' + (r.fines > 0 ? "neg" : "") + '">' + (r.fines > 0 ? "-" : "") + r.fines + '</b></div><div><i>\u0633\u0645\u0643\u0631\u0629 \u0648\u062D\u0641\u0631</i><b class="' + (r.repairs > 0 ? "neg" : "") + '">' + (r.repairs > 0 ? "-" : "") + r.repairs + "</b></div><div><i>\u0631\u0643\u0627\u0628 \u0646\u0632\u0651\u0644\u0648\u0627</i><b>" + r.served + '</b></div><div><i>\u0648\u0642\u0641\u0627\u062A \u0641\u0627\u062A\u062A</i><b class="' + (r.missed > 0 ? "neg" : "") + '">' + pMissed(r.missed) + '</b></div><div><i>\u0633\u0645\u0639\u0629</i><b class="pos">+' + r.reputation + '</b></div><div><i>\u0641\u0644\u0648\u0633 \u0627\u0644\u0633\u0645\u0639\u0629</i><b class="pos">+' + r.repMoney + '</b></div><p class="fine">\u0643\u0644 \u0646\u0642\u0637\u0629 \u0633\u0645\u0639\u0629 = 2 \u062C\u0646\u064A\u0647 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A.</p><div><i>\u0648\u0642\u0648\u0641 \u0647\u0627\u062F\u064A\u0629</i><b>' + r.happyStops + '</b></div><div><i>\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629</i><b class="pos">\xD7' + r.streak + '</b></div><div><i>\u0623\u062D\u0633\u0646 \u0648\u0642\u0641</i><b class="pos">' + (r.bestStop || "\u0645\u0641\u064A\u0634") + '</b></div><div><i>\u0627\u0644\u0645\u0647\u0645\u0629</i><b class="' + (r.goalBonus > 0 ? "pos" : "neg") + '">' + (r.goalBonus > 0 ? "\u2713 " : "\u2717 ") + r.goal + '</b></div><div><i>\u062E\u0628\u0637\u0627\u062A</i><b class="' + (r.crashes > 0 ? "neg" : "") + '">' + pCrash(r.crashes) + '</b></div></div><div class="fixbox"><p class="label">\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0645\u062E\u0628\u0648\u0637\u0629 ' + Math.round(game.damage) + "% \xB7 \u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + egp(r.repairs) + " \u062C\u0646\u064A\u0647</p>" + (r.repairs > 0 ? repairDeferred ? '<p class="fine">\u0623\u062C\u0651\u0644\u062A \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0648\u062E\u062F\u062A ' + egp(r.repairs) + " \u062C\u0646\u064A\u0647 \u0641\u064A \u062C\u064A\u0628\u0643. \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A \u0647\u062A\u0628\u062F\u0623 \u0648\u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + Math.round(game.damage) + "% \u0648\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0623\u0636\u0639\u0641.</p>" : '<button id="defer" class="cta ghost" type="button">\u0623\u062C\u0651\u0644 \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0648\u062E\u062F ' + egp(r.repairs) + ' \u062C\u0646\u064A\u0647</button><p class="fine">\u0644\u0648 \u0623\u062C\u0651\u0644\u062A\u060C \u0627\u0644\u0640' + egp(r.repairs) + " \u062C\u0646\u064A\u0647 \u0647\u062A\u0641\u0636\u0644 \u0641\u064A \u062C\u064A\u0628\u0643\u060C \u0628\u0633 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0647\u062A\u0641\u0636\u0644 \u0645\u062E\u0628\u0648\u0637\u0629 \u0648\u0647\u062A\u062C\u0631\u064A \u0623\u0628\u0637\u0623 \u0641\u064A \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A.</p>" : '<p class="fine">\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0633\u0644\u064A\u0645\u0629\u060C \u0645\u0641\u064A\u0634 \u0635\u064A\u0627\u0646\u0629.</p>') + '</div><p class="label">\u0637\u0648\u0651\u0631 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \xB7 \u0641\u064A \u062C\u064A\u0628\u0643 ' + egp(save.wallet) + ' \u062C\u0646\u064A\u0647</p><div class="shop">' + shop + '</div><p class="fine">\u0643\u0644 \u062C\u0646\u064A\u0647 \u0641\u064A \u0627\u0644\u062A\u0631\u0642\u064A\u0629 \u0645\u0634 \u0641\u064A \u0627\u0644\u0635\u064A\u0627\u0646\u0629. \u0627\u0644\u0632\u0631\u0627\u0631 \u0627\u0644\u0631\u0645\u0627\u062F\u064A \u0645\u0639\u0646\u0627\u0647 \u0625\u0646 \u0645\u0639\u0627\u0643\u0634 \u0641\u0644\u0648\u0633 \u0643\u0641\u0627\u064A\u0629.</p><p class="fine">' + biggestLoss(r).loss + " \xB7 \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u062C\u0627\u064A\u0629: " + biggestLoss(r).next + '</p>' + (game.daily ? '<p class="shareline">' + dailyLine(game) + '<br><b>' + CARD_URL + '</b></p>' : '') + '<div class="stickybar"><button id="share" class="cta ghost" type="button">\u0634\u0627\u0631\u0643 \u0627\u0644\u0646\u062A\u064A\u062C\u0629</button><button id="again" class="cta" type="button">\u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A</button></div><div id="cardbox" class="cardbox"></div><p class="fine">\u0623\u0639\u0644\u0649 \u0646\u062A\u064A\u062C\u0629: ' + egp(save.best) + " \u062C\u0646\u064A\u0647. \u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632. \xB7 " + VERSION + "</p></div>";
+      veil.innerHTML = '<div class="sheet"><p class="kick">\u0627\u0644\u0634\u064A\u0641\u062A #' + Math.max(1, save.shifts) + " \xB7 " + lineOf(game).name + '</p><h1 class="t">' + rate.title + '</h1><div class="purse"><b>' + r.total + '</b><i>\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u0634\u064A\u0641\u062A</i></div><p class="fine">\u0627\u0644\u0634\u064A\u0641\u062A: +' + egp(r.fares + r.lap + r.tips + r.goalBonus + r.repMoney + r.nearMoney) + " \xB7 \u063A\u0631\u0627\u0645\u0627\u062A: -" + egp(r.fines) + " \xB7 \u0635\u064A\u0627\u0646\u0629: -" + egp(r.repairs) + " \xB7 \u0627\u0644\u0635\u0627\u0641\u064A: " + egp(r.total) + ' \u062C\u0646\u064A\u0647</p><div class="bd"><div><i>\u0623\u062C\u0631\u0629</i><b class="pos">' + egp(r.fares) + "</b></div>" + (r.lap > 0 ? '<div><i>\u0628\u062F\u0644 \u0622\u062E\u0631 \u0644\u0641\u0629</i><b class="pos">+' + egp(r.lap) + "</b></div>" : "") + '<div><i>\u0628\u0642\u0634\u064A\u0634</i><b class="pos">' + r.tips + '</b></div>' + (r.nearMoney > 0 ? '<div><i>\u0642\u0631\u0651\u0628</i><b class="pos">+' + egp(r.nearMoney) + '</b></div>' : '') + '<div><i>\u063A\u0631\u0627\u0645\u0627\u062A \u0648\u062A\u0639\u0648\u064A\u0636\u0627\u062A</i><b class="' + (r.fines > 0 ? "neg" : "") + '">' + (r.fines > 0 ? "-" : "") + r.fines + '</b></div><div><i>\u0633\u0645\u0643\u0631\u0629 \u0648\u062D\u0641\u0631</i><b class="' + (r.repairs > 0 ? "neg" : "") + '">' + (r.repairs > 0 ? "-" : "") + r.repairs + "</b></div><div><i>\u0631\u0643\u0627\u0628 \u0646\u0632\u0651\u0644\u0648\u0627</i><b>" + r.served + '</b></div><div><i>\u0648\u0642\u0641\u0627\u062A \u0641\u0627\u062A\u062A</i><b class="' + (r.missed > 0 ? "neg" : "") + '">' + pMissed(r.missed) + '</b></div><div><i>\u0633\u0645\u0639\u0629</i><b>' + r.reputation + '</b></div><div><i>\u0641\u0644\u0648\u0633 \u0627\u0644\u0633\u0645\u0639\u0629</i><b class="pos">+' + r.repMoney + '</b></div><p class="fine">\u0643\u0644 \u0646\u0642\u0637\u0629 \u0633\u0645\u0639\u0629 = 2 \u062C\u0646\u064A\u0647 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A.</p><div><i>\u0648\u0642\u0648\u0641 \u0647\u0627\u062F\u064A\u0629</i><b>' + r.happyStops + '</b></div><div><i>\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629</i><b class="pos">\xD7' + r.streak + '</b></div><div><i>\u0623\u062D\u0633\u0646 \u0648\u0642\u0641</i><b class="pos">' + (r.bestStop || "\u0645\u0641\u064A\u0634") + '</b></div><div><i>\u0627\u0644\u0645\u0647\u0645\u0629</i><b class="' + (r.goalBonus > 0 ? "pos" : "neg") + '">' + (r.goalBonus > 0 ? "\u2713 " : "\u2717 ") + r.goal + (r.goalBonus > 0 ? " +" + r.goalBonus : "") + '</b></div><div><i>\u062E\u0628\u0637\u0627\u062A</i><b class="' + (r.crashes > 0 ? "neg" : "") + '">' + pCrash(r.crashes) + '</b></div></div><div class="fixbox"><p class="label">\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0645\u062E\u0628\u0648\u0637\u0629 ' + Math.round(game.damage) + "% \xB7 \u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + egp(r.repairs) + " \u062C\u0646\u064A\u0647</p>" + (r.repairs > 0 ? repairDeferred ? '<p class="fine">\u0623\u062C\u0651\u0644\u062A \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0648\u062E\u062F\u062A ' + egp(r.repairs) + " \u062C\u0646\u064A\u0647 \u0641\u064A \u062C\u064A\u0628\u0643. \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A \u0647\u062A\u0628\u062F\u0623 \u0648\u0627\u0644\u0633\u0645\u0643\u0631\u0629 " + Math.round(game.damage) + "% \u0648\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0623\u0636\u0639\u0641.</p>" : '<button id="defer" class="cta ghost" type="button">\u0623\u062C\u0651\u0644 \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0648\u062E\u062F ' + egp(r.repairs) + ' \u062C\u0646\u064A\u0647</button><p class="fine">\u0644\u0648 \u0623\u062C\u0651\u0644\u062A\u060C \u0627\u0644\u0640' + egp(r.repairs) + " \u062C\u0646\u064A\u0647 \u0647\u062A\u0641\u0636\u0644 \u0641\u064A \u062C\u064A\u0628\u0643\u060C \u0628\u0633 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0647\u062A\u0641\u0636\u0644 \u0645\u062E\u0628\u0648\u0637\u0629 \u0648\u0647\u062A\u062C\u0631\u064A \u0623\u0628\u0637\u0623 \u0641\u064A \u0627\u0644\u0634\u064A\u0641\u062A \u0627\u0644\u062C\u0627\u064A.</p>" : '<p class="fine">\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0633\u0644\u064A\u0645\u0629\u060C \u0645\u0641\u064A\u0634 \u0635\u064A\u0627\u0646\u0629.</p>') + '</div><p class="label">\u0637\u0648\u0651\u0631 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \xB7 \u0641\u064A \u062C\u064A\u0628\u0643 ' + egp(save.wallet) + ' \u062C\u0646\u064A\u0647</p><div class="shop">' + shop + '</div><p class="fine">\u0643\u0644 \u062C\u0646\u064A\u0647 \u0641\u064A \u0627\u0644\u062A\u0631\u0642\u064A\u0629 \u0645\u0634 \u0641\u064A \u0627\u0644\u0635\u064A\u0627\u0646\u0629. \u0627\u0644\u0632\u0631\u0627\u0631 \u0627\u0644\u0631\u0645\u0627\u062F\u064A \u0645\u0639\u0646\u0627\u0647 \u0625\u0646 \u0645\u0639\u0627\u0643\u0634 \u0641\u0644\u0648\u0633 \u0643\u0641\u0627\u064A\u0629.</p><p class="fine">' + biggestLoss(r).loss + " \xB7 \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u062C\u0627\u064A\u0629: " + biggestLoss(r).next + '</p>' + (game.daily ? '<p class="shareline">' + dailyLine(game) + '<br><b>' + CARD_URL + '</b></p>' : '') + '<div class="stickybar"><button id="share" class="cta ghost" type="button">\u0634\u0627\u0631\u0643 \u0627\u0644\u0646\u062A\u064A\u062C\u0629</button><button id="again" class="cta" type="button">\u0634\u064A\u0641\u062A \u062A\u0627\u0646\u064A</button></div><div id="cardbox" class="cardbox"></div><p class="fine">\u0623\u0639\u0644\u0649 \u0646\u062A\u064A\u062C\u0629: ' + egp(save.best) + " \u062C\u0646\u064A\u0647. \u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632. \xB7 " + VERSION + "</p></div>";
       for (const b of Array.from(veil.querySelectorAll(".up"))) {
         b.addEventListener("click", () => {
           const k = b.dataset.up;
