@@ -449,6 +449,16 @@
         .pad { min-height: 108px; }
         .app { gap: 6px; }
     }
+
+    /* who boards: cards at the next stop */
+    .cards { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; direction: rtl; min-height: 44px; overflow-x: auto; scrollbar-width: none; }
+    .cards::-webkit-scrollbar { display: none; }
+    .cards.hide { display: none; }
+    .cards .card { flex: 0 0 auto; min-height: 44px; padding: 3px 11px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.07); color: var(--cream); font: 700 12px var(--font); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; }
+    .cards .card b { font-weight: 900; font-size: 12px; }
+    .cards .card i { font-style: normal; font-size: 10px; color: var(--gold2); }
+    .cards .card.on { background: var(--teal); border-color: var(--teal2); color: #08251f; }
+    .cards .card.on i { color: #08251f; }
 </style>
 <meta name="description" content="لعبة ميكروباص سرفيس في المحلة الكبرى: اسحب الركاب، اختار الحارة، ووصّلهم قبل ما الشيفت يخلص.">
 <meta property="og:type" content="website">
@@ -475,6 +485,7 @@
         <span class="bt"><b>ميكروباص المحلة</b><i>سرفيس المحلة الكبرى</i></span>
         <button id="pauseBtn" class="snd" type="button" aria-label="وقفة"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><rect x="5" y="4" width="3.4" height="12" rx="1.1" fill="currentColor"/><rect x="11.6" y="4" width="3.4" height="12" rx="1.1" fill="currentColor"/></svg></button>
     </header>
+    <div class="cards hide" id="cards"></div>
     <div class="horns hide" id="horns"></div>
     <div class="stage">
         <canvas id="c" width="360" height="270" aria-label="شاشة اللعبة: الميكروباص في شارع البحر"></canvas>
@@ -761,6 +772,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       progress: 0,
       lastLap: false,
       lastPush: false,
+      picks: [],
+      leftBehind: 0,
+      nearMiss: 0,
+      nearStreak: 0,
+      nearMoney: 0,
+      laneAt: -9,
       stage: 0,
       upgrades
     };
@@ -804,6 +821,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       return;
     }
     g.targetLane = g.targetLane === 0 ? 1 : 0;
+    g.laneAt = g.time;
     g.toast = { text: g.targetLane === 1 ? "\u0627\u0644\u062D\u0627\u0631\u0629 \u0627\u0644\u0645\u0642\u0627\u0628\u0644\u0629\u060C \u062E\u062F \u0628\u0627\u0644\u0643 \u0645\u0646 \u0627\u0644\u062C\u0627\u064A" : "\u0631\u062C\u0639\u062A \u0644\u062D\u0627\u0631\u062A\u0643", until: g.time + 1.2 };
   }
   function honk(g) {
@@ -1087,6 +1105,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
         o.hit = true;
         g.crashes++;
         g.streak = 0;
+        g.nearStreak = 0;
         g.damage = Math.min(100, g.damage + Math.round(16 - 7 * g.calm));
         g.complaints++;
         g.speed = Math.min(g.speed, o.speed * 0.4);
@@ -1107,6 +1126,20 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
       if (o.honked && !o.hit && o.pos < g.d - 40) {
         o.honked = false;
         g.honkClean++;
+      }
+    }
+    for (const o of g.obstacles) {
+      if (o.passed || o.hit || o.pos >= g.d) continue;
+      o.passed = true;
+      const late = g.time - (g.laneAt || -9) < 0.6;
+      if (o.kind !== "pedestrian" && o.kind !== "zaffa" && late && o.lane !== Math.round(g.targetLane) && g.speed > 105 && g.crashGrace <= 0) {
+        g.nearMiss++;
+        g.nearStreak++;
+        const bonus = 2 + Math.min(4, g.nearStreak - 1);
+        g.money += bonus;
+        g.nearMoney += bonus;
+        g.floats.push({ text: "\u0642\u0631\u0651\u0628! +" + bonus, born: g.time, tone: "good" });
+        sfx.near();
       }
     }
     g.obstacles = g.obstacles.filter((o) => o.pos > g.d - 260 && o.pos < g.d + 2600);
@@ -1220,12 +1253,22 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const queue = g.waiting[idx];
     const room = capacityOf(g) - g.riders.length;
     let taken = 0;
-    while (queue.length > 0 && taken < room) {
-      const dest = queue.shift();
+    const picked = (g.picks || []).filter((i) => i >= 0 && i < queue.length);
+    const order = picked.slice();
+    for (let i = 0; i < queue.length; i++) if (order.indexOf(i) < 0) order.push(i);
+    const left = [];
+    for (const qi of order) {
+      if (taken >= room) {
+        left.push(queue[qi]);
+        continue;
+      }
+      const dest = queue[qi];
       g.boarding.push({ dest, fare: fareFor(g.line, idx, dest, n), trait: rollTrait() });
       taken++;
     }
-    g.waiting[idx] = freshQueue(g.line, idx, n).slice(0, 4);
+    g.leftBehind += left.length;
+    g.picks = [];
+    g.waiting[idx] = left.concat(freshQueue(g.line, idx, n)).slice(0, 4);
     if (taken > 0) {
       const first = g.boarding[0];
       const traitLine = first ? TRAIT_STORY[first.trait] : "";
@@ -1246,6 +1289,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     if (off > 0) parts.push(`\u0646\u0632\u0644 ${off}`);
     if (grumpy > 0) parts.push(`${grumpy} \u0645\u0634\u064A \u0632\u0639\u0644\u0627\u0646`);
     if (taken > 0) parts.push(`\u0637\u0644\u0639 ${taken}`);
+    if (left.length > 0) parts.push("\u0633\u0627\u064A\u0628 " + left.length);
     if (parts.length === 0) parts.push("\u0645\u0641\u064A\u0634 \u062D\u062F \u0647\u0646\u0627");
     parts.push(smooth ? tip > 0 ? "\u0648\u0642\u0641 \u0646\u0636\u064A\u0641\u060C \u0628\u0642\u0634\u064A\u0634 +" + tip : "\u0627\u0644\u0631\u0643\u0627\u0628 \u0645\u0628\u0633\u0648\u0637\u064A\u0646" : "\u0627\u0644\u0631\u0643\u0627\u0628 \u0627\u062A\u062E\u0636\u0648\u0627");
     if (earned + tip > 0) parts.push("+" + (earned + tip) + " \u062C\u0646\u064A\u0647");
@@ -1283,6 +1327,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     g.nextPos += gapOf(g);
     g.nextIdx = (g.nextIdx + 1) % lineOf(g).stops.length;
     g.arriveSpeed = 0;
+    g.picks = [];
   }
   function repairCost(g) {
     const d = Math.max(0, Math.min(100, g.damage));
@@ -1299,7 +1344,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     let bestIdx = 0;
     for (let i = 1; i < g.stopEarn.length; i++) if (g.stopEarn[i] > g.stopEarn[bestIdx]) bestIdx = i;
     const bestStop = g.stopEarn[bestIdx] > 0 ? lineOf(g).stops[bestIdx].short + " \xB7 " + g.stopEarn[bestIdx] + " \u062C\u0646\u064A\u0647" : "";
-    return { money: g.money, fares: g.fares, lap: g.lapBonus, fines: g.fines, tips: g.tips, repairs, total, goalBonus, goal: gi.text, reputation: g.reputation, repMoney: g.reputation * 2, happyStops: g.happyStops, streak: g.maxStreak, served: g.served, missed: g.missed, complaints: g.complaints, damage: g.damage, crashes: g.crashes, cuts: g.cuts, bestStop };
+    return { money: g.money, fares: g.fares, lap: g.lapBonus, fines: g.fines, tips: g.tips, repairs, total, goalBonus, goal: gi.text, reputation: g.reputation, repMoney: g.reputation * 2, happyStops: g.happyStops, streak: g.maxStreak, served: g.served, missed: g.missed, complaints: g.complaints, damage: g.damage, crashes: g.crashes, cuts: g.cuts, bestStop, leftBehind: g.leftBehind, nearMiss: g.nearMiss, nearMoney: g.nearMoney };
   }
   function rating(g) {
     const t = result(g).total;
@@ -1754,6 +1799,10 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     }
   }
   var sfx = {
+    near: () => {
+      tone(880, 0.06, "square", 0.09, 1320);
+      setTimeout(() => tone(1560, 0.05, "triangle", 0.08), 55);
+    },
     door: () => noiseSweep(0.32, 900, 260, 0.09),
     coin: () => {
       tone(1320, 0.1, "triangle", 0.17);
@@ -3265,6 +3314,54 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     const v = Math.round((Number(n) || 0) * 10) / 10;
     return Number.isInteger(v) ? String(v) : v.toFixed(1);
   }
+  var cardsKey = "";
+  function stopCards(g) {
+    if (g.phase !== "road") return null;
+    const idx = g.nextIdx;
+    const n = lineOf(g).stops.length;
+    const room = capacityOf(g) - g.riders.length - g.boarding.length;
+    const dist = g.nextPos - g.d;
+    const near = dist <= 430 && dist >= -20;
+    const q = near ? g.waiting[idx] || [] : [];
+    return {
+      idx,
+      room,
+      near,
+      cards: q.map((dest, i) => ({ i, dest, short: lineOf(g).stops[dest].short, fare: fareFor(g.line, idx, dest, n) }))
+    };
+  }
+  function renderCards() {
+    const el = document.getElementById("cards");
+    if (!el) return;
+    const info = stopCards(game);
+    if (!info || !info.near || info.cards.length === 0) {
+      if (cardsKey !== "off") {
+        cardsKey = "off";
+        el.className = "cards hide";
+        el.innerHTML = "";
+      }
+      return;
+    }
+    const picks = game.picks || [];
+    const key = info.idx + "|" + info.room + "|" + info.near + "|" + info.cards.map((c) => c.i + c.short + c.fare).join(",") + "|" + picks.join(",");
+    if (key === cardsKey) return;
+    cardsKey = key;
+    el.className = "cards";
+    el.innerHTML =
+      info.cards.map((c) => '<button class="card' + (picks.indexOf(c.i) >= 0 ? " on" : "") + '" type="button" data-i="' + c.i + '"><b>' + c.short + "</b><i>" + egp(c.fare) + "</i></button>").join("");
+    for (const b of Array.from(el.querySelectorAll("button[data-i]"))) {
+      b.addEventListener("click", () => {
+        const i = Number(b.dataset.i);
+        const p = (game.picks || []).slice();
+        const at = p.indexOf(i);
+        if (at >= 0) p.splice(at, 1);
+        else p.push(i);
+        game.picks = p;
+        cardsKey = "";
+        renderCards();
+      });
+    }
+  }
   function renderPad() {
     if (phase === "road") {
       horns.className = "horns";
@@ -4119,6 +4216,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRg4aAQBXRUJQVlA4IAIaAQDw6ASd
     renderStrip();
     renderLane();
     renderHud();
+    renderCards();
     engineUpdate(game.speed, game.phase === "road" || game.phase === "stand");
     bedUpdate(game.riders.length / capacityOf(game), game.phase === "road" || game.phase === "stand");
     draw(ctx, canvas, game, t);
