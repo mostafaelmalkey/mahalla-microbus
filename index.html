@@ -1001,7 +1001,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
           if (!save.seenSide) {
             save.seenSide = true;
             writeSave(save);
-            g.coach = "\u0627\u0642\u0641 \u0641\u064A \u0623\u064A \u062D\u062A\u0629 \u0644\u0645\u0627 \u062D\u062F \u064A\u0642\u0648\u0644 \u0639\u0644\u0649 \u062C\u0646\u0628 - \u0647\u064A\u0646\u0632\u0644 \u0648\u064A\u062F\u0641\u0639";
+            g.sideCoachUntil = g.time + 7;
           }
         } else if (r.called && g.time > r.callUntil) {
           r.called = 0;
@@ -1012,6 +1012,12 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     }
     if (g.phase === "stand") stepStand(g, dt);
     else stepRoad(g, dt, input2);
+    if (g.damage >= 100 && g.phase === "road") {
+      g.wrecked = true;
+      g.toast = { text: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0628\u0627\u0638\u062A\u060C \u0627\u0644\u0634\u064A\u0641\u062A \u062E\u0644\u0635", until: g.time + 2.4 };
+      finish(g, "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0628\u0627\u0638\u062A");
+      return;
+    }
     if (g.phase === "road" && g.speed <= 8 && g.doorHold <= 0 && g.time >= (g.sideCd || 0)) {
       const r = g.riders.find((x) => x.called && !x.missed && g.time <= x.callUntil);
       if (r) {
@@ -1024,7 +1030,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
         g.sideCd = g.time + 12;
         g.doorHold = 1.1;
         g.floats.push({ text: "+" + (r.fare + tip), born: g.time, tone: "good" });
-        g.toast = { text: "\u0646\u0632\u0644 \u0639\u0644\u0649 \u062C\u0646\u0628 \u0648\u062F\u0641\u0639 " + r.fare + " \u062C\u0646\u064A\u0647", until: g.time + 2 };
+        g.toast = { text: "\u0646\u0632\u0644 \u0639\u0644\u0649 \u062C\u0646\u0628 \u0648\u062F\u0641\u0639 " + egp(r.fare + tip) + " \u062C\u0646\u064A\u0647", until: g.time + 2 };
       }
     }
     stepDoor(g, dt);
@@ -1236,10 +1242,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
           g.jolt = 1;
           g.floats.push({ text: "\u0645\u0637\u0628", born: g.time, tone: "bad" });
         }
-        if (g.damage >= 100 && !g.wrecked) {
-          g.wrecked = true;
-          g.toast = { text: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0628\u0627\u0638\u062A! \u0628\u062A\u0645\u0634\u064A \u0628\u0627\u0644\u0639\u0627\u0641\u064A\u0629 \u0644\u062D\u062F \u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A", until: g.time + 3 };
-        }
+        if (false) {}
       }
     }
     g.hazards = g.hazards.filter((h) => h.pos > g.d - 200 && h.pos < g.d + 2600);
@@ -3523,6 +3526,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
       return game.riders.length >= 3 ? "\u062F\u0648\u0633 \xAB\u0627\u062A\u062D\u0631\u0643\xBB \u0648\u0627\u0628\u062F\u0623 \u0627\u0644\u0634\u064A\u0641\u062A" : "\u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0631\u0643\u0627\u0628 \u064A\u0631\u0643\u0628\u0648\u0627\u060C \u0648\u0628\u0639\u062F\u064A\u0646 \u062F\u0648\u0633 \xAB\u0627\u062A\u062D\u0631\u0643\xBB";
     }
     if (game.phase !== "road") return "";
+    if (game.sideCoachUntil && game.time < game.sideCoachUntil) return "\u0627\u0642\u0641 \u0641\u064A \u0623\u064A \u062D\u062A\u0629 \u0644\u0645\u0627 \u062D\u062F \u064A\u0642\u0648\u0644 \u0639\u0644\u0649 \u062C\u0646\u0628 - \u0647\u064A\u0646\u0632\u0644 \u0648\u064A\u062F\u0641\u0639";
     const dist = game.nextPos - game.d;
     const stop = lineOf(game).stops[game.nextIdx].short;
     const wants = game.riders.some((r) => r.dest === game.nextIdx && !r.missed);
