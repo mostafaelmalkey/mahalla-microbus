@@ -226,7 +226,7 @@ background: radial-gradient(120% 55% at 50% 0%, #24414e 0%, #12222a 55%, #0b171d
 .veil.show { display: block; }
 .sheet {
 max-width: 460px; margin: 0 auto; min-height: 100%;
-padding: calc(60px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));
+padding: calc(60px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom));
 display: flex; flex-direction: column; gap: 12px;
 }
 .hero { display: flex; align-items: center; gap: 10px; }
@@ -393,7 +393,7 @@ grid-template-rows: auto 1fr;
 .coach { font-size: 9px; padding: 2px 6px; border-radius: 6px; }
 .hud .hrow2:last-child { display: none; }
 .hud .hrow2.goal { display: flex; }
-.sheet { padding: calc(44px + env(safe-area-inset-top)) 14px 12px; gap: 5px; }
+.sheet { padding: calc(44px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom)); gap: 5px; }
 .route .rb i { display: none; }
 .hero .art { width: 54px; }
 .hero .art { width: 62px; }
@@ -597,7 +597,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
       queueMin: 2,
       queueMax: 4,
       density: 1.25,
-      econ: "\u0623\u062C\u0631\u0629 <span dir=ltr>9\u201321</span> \xB7 \u0631\u0643\u0627\u0628 <span dir=ltr>2\u20134</span> \xB7 \u0632\u062D\u0645\u0629 \u0623\u062E\u0641"
+      econ: "\u0623\u062C\u0631\u0629 <span dir=ltr>9\u201321</span> \xB7 \u0631\u0643\u0627\u0628 <span dir=ltr>2\u20134</span> \xB7 \u0632\u062D\u0645\u0629 \u0623\u0643\u062A\u0631"
     },
     {
       name: "\u062E\u0637 \u0637\u0646\u0637\u0627",
@@ -617,7 +617,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
       queueMin: 2,
       queueMax: 4,
       density: 0.82,
-      econ: "\u0623\u062C\u0631\u0629 <span dir=ltr>15\u201327</span> \xB7 \u0631\u0643\u0627\u0628 <span dir=ltr>2\u20134</span> \xB7 \u0632\u062D\u0645\u0629 \u0623\u0634\u062F"
+      econ: "\u0623\u062C\u0631\u0629 <span dir=ltr>15\u201327</span> \xB7 \u0631\u0643\u0627\u0628 <span dir=ltr>2\u20134</span> \xB7 \u0632\u062D\u0645\u0629 \u0623\u062E\u0641"
     }
   ];
   var DAY = 300;
@@ -797,7 +797,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
   function startShift(g, line, upgrades, startDamage = 0, calm = 0, daily = false) {
     Math.random = realRandom;
     if (daily) Math.random = mulberry32(dayNumber() * 31 + line);
-    const dayLen = daily || save.shifts ? DAY : 90;
+    const dayLen = daily ? DAY : save.shifts === 0 ? 90 : save.shifts === 1 ? 180 : DAY;
     const fresh = createGame(line, upgrades, startDamage, calm, dayLen);
     fresh.daily = !!daily;
     fresh.dailyNo = daily ? dailyNumber() : 0;
@@ -813,7 +813,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     g.standWait = 0.5;
     g.standPool = 5 + Math.floor(Math.random() * 3);
     g.rivalWait = 2.6;
-    g.goal = ["serve", "clean", "stops"][Math.floor(Math.random() * 3)];
+    g.goal = (dayLen <= 90 ? ["serve", "stops"] : ["serve", "clean", "stops"])[Math.floor(Math.random() * (dayLen <= 90 ? 2 : 3))];
     g.door = 1;
     const short = LINES[line].stops[d1].short;
     g.shout = { text: `${short}... \u064A\u0627 \u0623\u0633\u0637\u0649 ${short}`, until: 1.6 };
@@ -968,7 +968,7 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
     const stage = g.progress < 0.2 ? 0 : g.progress < 0.45 ? 1 : g.progress < 0.7 ? 2 : g.progress < 0.85 ? 3 : 4;
     if (g.started && stage !== g.stage) {
       g.stage = stage;
-      if (stage === 2) g.toast = { text: "\u0630\u0631\u0648\u0629! \u0627\u0644\u0634\u0627\u0631\u0639 \u0627\u062A\u0642\u0644 \u0648\u0627\u0644\u0631\u0643\u0627\u0628 \u0643\u062A\u064A\u0631", until: g.time + 3 };
+      if (stage === 2 && g.damage < 60) g.toast = { text: "\u0630\u0631\u0648\u0629! \u0627\u0644\u0634\u0627\u0631\u0639 \u0627\u062A\u0642\u0644 \u0648\u0627\u0644\u0631\u0643\u0627\u0628 \u0643\u062A\u064A\u0631", until: g.time + 3 };
       if (stage === 3) g.toast = { text: "\u0627\u0644\u0632\u062D\u0645\u0629 \u062E\u0641\u062A \u0634\u0648\u064A\u0629\u060C \u062E\u062F \u0646\u0641\u0633\u0643", until: g.time + 2.4 };
       if (stage === 4) g.toast = { text: "\u0627\u0644\u0632\u062D\u0645\u0629 \u0631\u062C\u0639\u062A \u062A\u0627\u0646\u064A\u060C \u0627\u0644\u0634\u0627\u0631\u0639 \u0627\u062A\u0642\u0644", until: g.time + 2.6 };
     }
@@ -1179,6 +1179,9 @@ window.__ART={"street": "data:image/webp;base64,UklGRogBAQBXRUJQVlA4IHwBAQAQiQSd
         g.toast = { text: "\u062E\u0628\u0637\u0629! \u062A\u0639\u0648\u064A\u0636 " + paid + " \u062C\u0646\u064A\u0647 \u06484 \u062B\u0648\u0627\u0646\u064A \u0636\u0627\u064A\u0639\u064A\u0646", until: g.time + 2.4 };
         if (g.damage >= 100 && !g.wrecked) {
           g.wrecked = true;
+          g.toast = { text: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0628\u0627\u0638\u062A\u060C \u0627\u0644\u0634\u064A\u0641\u062A \u062E\u0644\u0635", until: g.time + 2.4 };
+          finish(g, "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0628\u0627\u0638\u062A");
+          return;
           g.toast = { text: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0628\u0627\u0638\u062A! \u0628\u062A\u0645\u0634\u064A \u0628\u0627\u0644\u0639\u0627\u0641\u064A\u0629 \u0644\u062D\u062F \u0622\u062E\u0631 \u0627\u0644\u0634\u064A\u0641\u062A", until: g.time + 3 };
         }
       }
